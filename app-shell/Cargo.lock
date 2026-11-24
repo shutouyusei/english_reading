@@ -13,6 +13,9 @@ name = "app_shell"
 version = "0.1.0"
 dependencies = [
  "http",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "serde_json",
  "tao",
  "toefl_core",
