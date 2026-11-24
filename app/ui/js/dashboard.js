@@ -58,7 +58,7 @@ function skillDefinitions() {
       solveUrl: (id) => `reader.html?id=${encodeURIComponent(id)}&mode=solve`,
     },
     {
-      key: "listening", label: "Listening", href: "listening.html",
+      key: "listening", label: "Listening", href: "listening.html", disabled: true,
       indexUrl: "data/listening/index.json", listKey: "items",
       store: ListeningStore, recordsOf: (id) => ListeningStore.attempts(id).map(countedRecord),
       averageLabel: percentLabel, averageCaption: "average score",
@@ -69,7 +69,7 @@ function skillDefinitions() {
     },
     { key: "speaking", label: "Speaking", unavailable: true },
     {
-      key: "writing", label: "Writing", href: "writing.html",
+      key: "writing", label: "Writing", href: "writing.html", disabled: true,
       indexUrl: "data/writing/index.json", listKey: "prompts",
       store: Essays, recordsOf: (id) => Essays.forPrompt(id).map(essayRecord),
       averageLabel: outOfFiveLabel, averageCaption: "average out of 5",
@@ -79,7 +79,7 @@ function skillDefinitions() {
 }
 
 async function loadSkill(skill) {
-  if (skill.unavailable) return skill;
+  if (skill.unavailable || skill.disabled) return { ...skill, items: [], summary: null, error: null };
   try {
     await skill.store.init();
   } catch (err) {
@@ -108,6 +108,12 @@ function skillRowHtml(skill) {
     return `
       <div class="skill-row skill-${skill.key} unavailable">
         <div>${name}<p class="skill-note">Not built yet</p></div>
+      </div>`;
+  }
+  if (skill.disabled) {
+    return `
+      <div class="skill-row skill-${skill.key} unavailable" aria-disabled="true">
+        <div>${name}<p class="skill-note">Temporarily disabled</p></div>
       </div>`;
   }
   if (skill.error) {
@@ -190,6 +196,7 @@ async function buildAnalysis(skills) {
 
   const nextSets = [];
   for (const [skill, candidates] of [[bySkill.reading, reading.candidates], [bySkill.writing, writing.candidates]]) {
+    if (skill.disabled) continue;
     const next = nextSet(candidates);
     if (next) nextSets.push({ skill: skill.label, title: next.item.title, reason: next.reason, url: skill.solveUrl(next.item.id) });
   }
@@ -266,7 +273,11 @@ function statsForAdvisor(skills, analysis) {
     criteria: analysis.writingRows.map((row) => ({ name: row.name, average_out_of_5: row.value })),
     sets: [...setRows("Reading", analysis.readingSets), ...setRows("Listening", analysis.listeningSets)],
     skipped_rushed_attempts: analysis.rushed,
-    not_available_yet: ["Listening practice (the app cannot play audio yet)", "Speaking"],
+    not_available_yet: [
+      "Listening (temporarily disabled)",
+      "Writing (temporarily disabled)",
+      "Speaking",
+    ],
     next_sets: analysis.nextSets.map((next) => ({ skill: next.skill, title: next.title, reason: next.reason })),
   };
 }
