@@ -15,6 +15,7 @@ pub const DEFAULT_VERTEX_LOCATION: &str = "us-central1";
 pub enum LlmTask {
     Grade,
     Advise,
+    Generate,
 }
 
 impl LlmTask {
@@ -22,6 +23,7 @@ impl LlmTask {
         match self {
             LlmTask::Grade => "grade",
             LlmTask::Advise => "advise",
+            LlmTask::Generate => "generate",
         }
     }
 
@@ -29,6 +31,7 @@ impl LlmTask {
         match self {
             LlmTask::Grade => "TOEFL_LLM_GRADE_PROVIDER",
             LlmTask::Advise => "TOEFL_LLM_ADVISE_PROVIDER",
+            LlmTask::Generate => "TOEFL_LLM_GENERATE_PROVIDER",
         }
     }
 }
@@ -36,6 +39,7 @@ impl LlmTask {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProviderKind {
     ClaudeCli,
+    AgyCli,
     GeminiApi,
     GeminiCli,
     GeminiVertex,
@@ -46,6 +50,8 @@ impl ProviderKind {
     pub fn parse(raw: &str) -> Option<Self> {
         match raw.trim().to_ascii_lowercase().as_str() {
             "claude_cli" | "claude-cli" | "claude" => Some(ProviderKind::ClaudeCli),
+            "agy_cli" | "agy-cli" | "agy" | "antigravity" | "antigravity_cli"
+            | "antigravity-cli" => Some(ProviderKind::AgyCli),
             "gemini_api" | "gemini-api" | "gemini" => Some(ProviderKind::GeminiApi),
             "gemini_cli" | "gemini-cli" => Some(ProviderKind::GeminiCli),
             "gemini_vertex" | "gemini-vertex" | "vertex" | "vertex_ai" | "vertex-ai" => {
@@ -61,6 +67,7 @@ impl ProviderKind {
     pub fn as_str(&self) -> &'static str {
         match self {
             ProviderKind::ClaudeCli => "claude_cli",
+            ProviderKind::AgyCli => "agy_cli",
             ProviderKind::GeminiApi => "gemini_api",
             ProviderKind::GeminiCli => "gemini_cli",
             ProviderKind::GeminiVertex => "gemini_vertex",
@@ -71,6 +78,7 @@ impl ProviderKind {
     pub fn default_label(&self) -> &'static str {
         match self {
             ProviderKind::ClaudeCli => "Claude",
+            ProviderKind::AgyCli => "Antigravity (agy)",
             ProviderKind::GeminiApi => "Gemini",
             ProviderKind::GeminiCli => "Gemini CLI",
             ProviderKind::GeminiVertex => "Gemini (Vertex AI)",
@@ -129,7 +137,7 @@ impl ProviderConfig {
             ProviderKind::GeminiApi | ProviderKind::GeminiVertex | ProviderKind::OpenAiCompatible => {
                 Some(DEFAULT_GEMINI_MODEL.to_string())
             }
-            ProviderKind::ClaudeCli | ProviderKind::GeminiCli => None,
+            ProviderKind::ClaudeCli | ProviderKind::AgyCli | ProviderKind::GeminiCli => None,
         };
         let base_url = match kind {
             ProviderKind::GeminiApi => Some(DEFAULT_GEMINI_API_BASE_URL.to_string()),
@@ -296,6 +304,7 @@ impl ProviderConfig {
 pub fn default_preset_providers(config_path: &Path) -> Map<String, Value> {
     let mut map = Map::new();
     let presets = [
+        ("agy-cli", ProviderKind::AgyCli, "Antigravity (agy)"),
         ("gemini-api", ProviderKind::GeminiApi, "Gemini"),
         ("claude-cli", ProviderKind::ClaudeCli, "Claude"),
     ];
@@ -313,6 +322,7 @@ pub fn default_preset_providers(config_path: &Path) -> Map<String, Value> {
 fn default_profile_for_kind(kind: ProviderKind) -> &'static str {
     match kind {
         ProviderKind::ClaudeCli => "claude-cli",
+        ProviderKind::AgyCli => "agy-cli",
         ProviderKind::GeminiApi => "gemini-api",
         ProviderKind::GeminiCli => "gemini-cli",
         ProviderKind::GeminiVertex => "gemini-vertex",
@@ -388,6 +398,7 @@ pub fn load_editable_settings_with_store(
     let mut active = "claude-cli".to_string();
     let mut task_grade = String::new();
     let mut task_advise = String::new();
+    let mut task_generate = String::new();
     let mut config_error: Option<String> = None;
     let exists = config_path.exists();
 
@@ -414,6 +425,9 @@ pub fn load_editable_settings_with_store(
                             }
                             if let Some(a) = tasks.get("advise").and_then(Value::as_str) {
                                 task_advise = a.trim().to_string();
+                            }
+                            if let Some(gen) = tasks.get("generate").and_then(Value::as_str) {
+                                task_generate = gen.trim().to_string();
                             }
                         }
                         if let Some(saved_providers) = obj.get("providers").and_then(Value::as_object) {
@@ -472,6 +486,9 @@ pub fn load_editable_settings_with_store(
     let resolved_advise = resolve_provider_config(data_dir, LlmTask::Advise, env)
         .map(|c| c.to_info_json())
         .unwrap_or(Value::Null);
+    let resolved_generate = resolve_provider_config(data_dir, LlmTask::Generate, env)
+        .map(|c| c.to_info_json())
+        .unwrap_or(Value::Null);
 
     json!({
         "configPath": config_path.display().to_string(),
@@ -481,17 +498,20 @@ pub fn load_editable_settings_with_store(
         "tasks": {
             "grade": task_grade,
             "advise": task_advise,
+            "generate": task_generate,
         },
         "providers": Value::Object(ui_providers),
         "configError": config_error,
         "resolved": {
             "grade": resolved_grade,
             "advise": resolved_advise,
+            "generate": resolved_generate,
         },
         "env": {
             "provider": non_empty_env(env, "TOEFL_LLM_PROVIDER"),
             "gradeProvider": non_empty_env(env, "TOEFL_LLM_GRADE_PROVIDER"),
             "adviseProvider": non_empty_env(env, "TOEFL_LLM_ADVISE_PROVIDER"),
+            "generateProvider": non_empty_env(env, "TOEFL_LLM_GENERATE_PROVIDER"),
             "model": non_empty_env(env, "TOEFL_LLM_MODEL").or_else(|| non_empty_env(env, "TOEFL_GEMINI_MODEL")),
             "hasGeminiApiKey": non_empty_env(env, "GEMINI_API_KEY").is_some() || non_empty_env(env, "GOOGLE_API_KEY").is_some(),
         }
@@ -614,7 +634,7 @@ pub fn save_settings_file_with_store(
     }
 
     let mut clean_tasks = Map::new();
-    for task_key in ["grade", "advise"] {
+    for task_key in ["grade", "advise", "generate"] {
         if let Some(target) = tasks
             .get(task_key)
             .and_then(Value::as_str)
@@ -704,6 +724,7 @@ impl LlmConfigError {
             } => {
                 let mut hints = vec![
                     "claude_cli",
+                    "agy_cli",
                     "gemini_api",
                     "gemini_cli",
                     "gemini_vertex",
@@ -1321,8 +1342,9 @@ mod tests {
         assert!(state["providers"]["gemini-api"].get("api_key").is_none());
         assert_eq!(state["providers"]["gemini-api"]["hasStoredApiKey"], json!(true));
         assert_eq!(state["providers"]["gemini-api"]["apiKeyStorage"], json!("file"));
+        assert!(state["providers"].get("agy-cli").is_some());
         assert!(state["providers"].get("claude-cli").is_some());
-        assert_eq!(state["providers"].as_object().unwrap().len(), 2);
+        assert_eq!(state["providers"].as_object().unwrap().len(), 3);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

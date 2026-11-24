@@ -27,10 +27,23 @@ function listeningProblem(item) {
   };
 }
 
-document.addEventListener("DOMContentLoaded", () => initProblemList({
-  store: ListeningStore,
-  indexUrl: "data/listening/index.json",
-  listKey: "items",
-  emptyText: "No listening sets yet.",
-  toProblem: listeningProblem,
-}));
+function loadListeningList() {
+  return initProblemList({
+    store: ListeningStore,
+    indexUrl: "data/listening/index.json",
+    listKey: "items",
+    emptyText: "No listening sets yet.",
+    toProblem: listeningProblem,
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadListeningList();
+  if (window.SettingsModal) window.SettingsModal.initHeader();
+  const makeBtn = document.querySelector("#make-problem");
+  if (makeBtn && window.GeneratorModal) {
+    makeBtn.addEventListener("click", () => {
+      window.GeneratorModal.open({ skill: "listening", onCreated: loadListeningList });
+    });
+  }
+});

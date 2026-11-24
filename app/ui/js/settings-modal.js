@@ -1,32 +1,35 @@
 "use strict";
 
-/* Simplified in-app AI Settings modal supporting Gemini API and Claude CLI.
+/* Simplified in-app AI Settings modal supporting Antigravity (agy), Gemini API, and Claude CLI.
    Never displays or receives raw stored API keys; new keys are saved to macOS Keychain
    when available. */
 
 (function () {
   const SUPPORTED_PROFILES = [
+    { key: "agy-cli", title: "Antigravity (agy)", type: "agy_cli" },
     { key: "gemini-api", title: "Gemini API", type: "gemini_api" },
     { key: "claude-cli", title: "Claude CLI", type: "claude_cli" },
   ];
 
-  const GEMINI_MODELS = [
+  const VALID_KEYS = new Set(SUPPORTED_PROFILES.map((p) => p.key));
+
+  const GEMINI_API_MODELS = [
     { value: "gemini-3.8-flash", label: "gemini-3.8-flash — Fast & capable (recommended)" },
     { value: "gemini-3.1-flash-lite", label: "gemini-3.1-flash-lite — Lightest" },
-    { value: "gemini-4-argon", label: "gemini-4-argon — Frontier (fast)" },
-    { value: "gemini-4-carbon", label: "gemini-4-carbon — Frontier (highest quality)" },
+    { value: "gemini-4-argon", label: "gemini-4-argon — Paid tier (fast)" },
+    { value: "gemini-4-carbon", label: "gemini-4-carbon — Paid tier (highest quality)" },
   ];
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj || {}));
   }
 
-  function modelSelectHtml(currentModel) {
-    const knownValues = GEMINI_MODELS.map((m) => m.value);
+  function modelSelectHtml(currentModel, models, fallbackDefault) {
+    const knownValues = models.map((m) => m.value);
     const hasCustom = Boolean(currentModel) && !knownValues.includes(currentModel);
-    const selected = hasCustom ? "__custom__" : (currentModel || "gemini-3.8-flash");
+    const selected = hasCustom ? "__custom__" : (currentModel || fallbackDefault);
 
-    const options = GEMINI_MODELS.map((m) =>
+    const options = models.map((m) =>
       `<option value="${escapeHtml(m.value)}"${selected === m.value ? " selected" : ""}>${escapeHtml(m.label)}</option>`);
     options.push(`<option value="__custom__"${selected === "__custom__" ? " selected" : ""}>Custom model…</option>`);
 
@@ -101,6 +104,10 @@
     }
 
     const providers = {
+      "agy-cli": clone((state.providers && state.providers["agy-cli"]) || {
+        type: "agy_cli",
+        label: "Antigravity (agy)",
+      }),
       "gemini-api": clone((state.providers && state.providers["gemini-api"]) || {
         type: "gemini_api",
         label: "Gemini",
@@ -112,13 +119,13 @@
       }),
     };
 
+    const pickTask = (val) => (VALID_KEYS.has(val) ? val : "");
     const draft = {
-      active: state.active === "gemini-api" ? "gemini-api" : "claude-cli",
+      active: VALID_KEYS.has(state.active) ? state.active : "agy-cli",
       tasks: {
-        grade: (state.tasks && (state.tasks.grade === "gemini-api" || state.tasks.grade === "claude-cli"))
-          ? state.tasks.grade : "",
-        advise: (state.tasks && (state.tasks.advise === "gemini-api" || state.tasks.advise === "claude-cli"))
-          ? state.tasks.advise : "",
+        grade: pickTask(state.tasks && state.tasks.grade),
+        advise: pickTask(state.tasks && state.tasks.advise),
+        generate: pickTask(state.tasks && state.tasks.generate),
       },
       providers,
     };
@@ -150,8 +157,9 @@
     if (state.env && state.env.provider) envWarnings.push(`TOEFL_LLM_PROVIDER=${state.env.provider}`);
     if (state.env && state.env.gradeProvider) envWarnings.push(`TOEFL_LLM_GRADE_PROVIDER=${state.env.gradeProvider}`);
     if (state.env && state.env.adviseProvider) envWarnings.push(`TOEFL_LLM_ADVISE_PROVIDER=${state.env.adviseProvider}`);
+    if (state.env && state.env.generateProvider) envWarnings.push(`TOEFL_LLM_GENERATE_PROVIDER=${state.env.generateProvider}`);
 
-    let advancedOpen = Boolean(draft.tasks.grade || draft.tasks.advise);
+    let advancedOpen = Boolean(draft.tasks.grade || draft.tasks.advise || draft.tasks.generate);
 
     function syncActiveDraft() {
       const entry = draft.providers[draft.active];
@@ -163,6 +171,7 @@
         if (preset) {
           const chosen = preset.value === "__custom__" ? (custom ? custom.value.trim() : "") : preset.value;
           if (chosen) entry.model = chosen;
+          else delete entry.model;
         }
         const keyInput = modal.querySelector("#api-key-input");
         if (keyInput) {
@@ -171,7 +180,13 @@
           if (val) secretDraft.clear_api_key = false;
         }
       } else {
-        const binInput = modal.querySelector("#claude-binary-input");
+        const modelInput = modal.querySelector("#cli-model-input");
+        if (modelInput) {
+          const val = modelInput.value.trim();
+          if (val) entry.model = val;
+          else delete entry.model;
+        }
+        const binInput = modal.querySelector("#cli-binary-input");
         if (binInput) {
           const val = binInput.value.trim();
           if (val) entry.binary = val;
@@ -188,8 +203,10 @@
 
       const gradeSel = modal.querySelector("#task-grade-select");
       const adviseSel = modal.querySelector("#task-advise-select");
+      const generateSel = modal.querySelector("#task-generate-select");
       if (gradeSel) draft.tasks.grade = gradeSel.value;
       if (adviseSel) draft.tasks.advise = adviseSel.value;
+      if (generateSel) draft.tasks.generate = generateSel.value;
 
       const advEl = modal.querySelector(".settings-advanced");
       if (advEl) advancedOpen = advEl.open;
@@ -224,14 +241,30 @@
         return `<button type="button" class="provider-choice${on}" data-profile="${p.key}">${escapeHtml(p.title)}</button>`;
       }).join("");
 
-      const mainFields = draft.active === "gemini-api"
-        ? modelSelectHtml(entry.model || "gemini-3.8-flash") + apiKeyFieldHtml(entry, state, secretDraft)
-        : `<p class="hint settings-note">Uses your local Claude Code (<code>claude</code>) login — no API key needed.</p>`;
+      let mainFields = "";
+      if (draft.active === "agy-cli") {
+        mainFields = `
+          <p class="hint settings-note">Uses your local Antigravity CLI (<code>agy</code>) login — no API key needed.</p>
+          <label>
+            <span>Model (optional)</span>
+            <input type="text" id="cli-model-input" value="${val("model")}" placeholder="Leave blank for your default agy model">
+          </label>`;
+      } else if (draft.active === "gemini-api") {
+        mainFields = modelSelectHtml(entry.model || "gemini-3.8-flash", GEMINI_API_MODELS, "gemini-3.8-flash")
+          + apiKeyFieldHtml(entry, state, secretDraft);
+      } else {
+        mainFields = `<p class="hint settings-note">Uses your local Claude Code (<code>claude</code>) login — no API key needed.</p>`;
+      }
 
       const taskOptions = (selected) => `
         <option value=""${!selected ? " selected" : ""}>Same as main</option>
+        <option value="agy-cli"${selected === "agy-cli" ? " selected" : ""}>Antigravity (agy)</option>
         <option value="gemini-api"${selected === "gemini-api" ? " selected" : ""}>Gemini API</option>
         <option value="claude-cli"${selected === "claude-cli" ? " selected" : ""}>Claude CLI</option>`;
+
+      const cliBinPlaceholder = draft.active === "agy-cli"
+        ? "Auto-detect (~/.local/bin/agy)"
+        : "Auto-detect (~/.local/bin/claude)";
 
       modal.innerHTML = `
         <div class="settings-header">
@@ -244,10 +277,10 @@
         <details class="settings-advanced"${advancedOpen ? " open" : ""}>
           <summary>Advanced</summary>
           <div class="settings-advanced-body">
-            ${draft.active === "claude-cli" ? `
+            ${draft.active !== "gemini-api" ? `
               <label>
-                <span>Claude binary path (optional)</span>
-                <input type="text" id="claude-binary-input" value="${val("binary")}" placeholder="Auto-detect (~/.local/bin/claude)">
+                <span>CLI binary path (optional)</span>
+                <input type="text" id="cli-binary-input" value="${val("binary")}" placeholder="${escapeHtml(cliBinPlaceholder)}">
               </label>` : ""}
             <div class="settings-grid">
               <label>
@@ -259,6 +292,10 @@
                 <select id="task-advise-select">${taskOptions(draft.tasks.advise)}</select>
               </label>
             </div>
+            <label>
+              <span>Make Problem generator</span>
+              <select id="task-generate-select">${taskOptions(draft.tasks.generate)}</select>
+            </label>
             <label class="settings-timeout">
               <span>Timeout (seconds)</span>
               <input type="number" id="timeout-input" min="5" max="600" value="${val("timeout_seconds", "180")}">
@@ -352,6 +389,7 @@
             active: draft.active,
             tasks: draft.tasks,
             providers: {
+              "agy-cli": buildSubmitProvider("agy-cli"),
               "gemini-api": buildSubmitProvider("gemini-api"),
               "claude-cli": buildSubmitProvider("claude-cli"),
             },

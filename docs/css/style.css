@@ -166,7 +166,7 @@ mark { background: rgba(21, 101, 192, .25); padding: 0 2px; }
   background: #fff8e1; border: 1px solid #f0d58c; font-size: .85em;
 }
 .provider-switch {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
   background: #f1f3f6; padding: 4px; border-radius: 10px; margin-bottom: 14px;
 }
 .provider-choice {
@@ -351,6 +351,11 @@ a.skill-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 /* Section pages (app): one line per problem, grouped by what there is to do. The block
    at the start of a line is the same mark the dashboard uses for that problem. */
 .page.wide { max-width: 1100px; }
+.list-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 8px 0 4px;
+}
+.list-header .list-title { margin: 0; }
 .list-title {
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   font-size: 1.9em; font-weight: 500; line-height: 1.2; margin: 8px 0 4px;

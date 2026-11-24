@@ -141,6 +141,9 @@ pub fn run_llm_with_env(
         ProviderKind::ClaudeCli => {
             run_claude_cli(config, system_prompt, user_prompt, timeout_seconds, env)
         }
+        ProviderKind::AgyCli => {
+            run_agy_cli(config, system_prompt, user_prompt, timeout_seconds, env)
+        }
         ProviderKind::GeminiCli => {
             run_gemini_cli(config, system_prompt, user_prompt, timeout_seconds, env)
         }
@@ -171,6 +174,7 @@ fn run_subprocess(
     binary: &str,
     args: &[String],
     extra_env: &[(&str, &str)],
+    current_dir: Option<&Path>,
     stdin_data: Option<&[u8]>,
     timeout_seconds: u64,
 ) -> Result<SubprocessOutput, LlmRunnerError> {
@@ -178,6 +182,9 @@ fn run_subprocess(
     cmd.args(args)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    if let Some(dir) = current_dir {
+        cmd.current_dir(dir);
+    }
     if stdin_data.is_some() {
         cmd.stdin(Stdio::piped());
     } else {
@@ -255,6 +262,15 @@ fn run_subprocess(
             })
         }
     }
+}
+
+pub fn default_agy_binary_candidates(home: &str) -> Vec<String> {
+    vec![
+        format!("{home}/.local/bin/agy"),
+        "/opt/homebrew/bin/agy".to_string(),
+        "/usr/local/bin/agy".to_string(),
+        "/usr/bin/agy".to_string(),
+    ]
 }
 
 pub fn default_gemini_binary_candidates(home: &str) -> Vec<String> {
@@ -356,6 +372,44 @@ fn parse_inner_json(provider: &str, body: &str) -> Result<Map<String, Value>, Ll
 // 1. Claude CLI transport
 // ---------------------------------------------------------------------------
 
+/// Builds an augmented PATH for child CLI processes so scripts with `#!/usr/bin/env node`
+/// (such as Homebrew's `/opt/homebrew/bin/gemini`) still find `node` when the app is
+/// launched from macOS Finder with a minimal PATH.
+pub fn augmented_cli_path(binary: &str, env: &HashMap<String, String>) -> String {
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    let mut push_unique = |p: PathBuf| {
+        if !p.as_os_str().is_empty() && !dirs.contains(&p) {
+            dirs.push(p);
+        }
+    };
+
+    if let Some(parent) = Path::new(binary).parent() {
+        push_unique(parent.to_path_buf());
+    }
+    let home = env.get("HOME").map(String::as_str).unwrap_or("");
+    for fixed in [
+        "/opt/homebrew/bin".to_string(),
+        "/usr/local/bin".to_string(),
+        format!("{home}/.local/bin"),
+        format!("{home}/.npm-global/bin"),
+        "/usr/bin".to_string(),
+        "/bin".to_string(),
+    ] {
+        if !fixed.starts_with('/') && home.is_empty() {
+            continue;
+        }
+        push_unique(PathBuf::from(fixed));
+    }
+    if let Some(existing) = env.get("PATH") {
+        for dir in std::env::split_paths(existing) {
+            push_unique(dir);
+        }
+    }
+    std::env::join_paths(dirs)
+        .map(|os| os.to_string_lossy().into_owned())
+        .unwrap_or_else(|_| env.get("PATH").cloned().unwrap_or_default())
+}
+
 fn run_claude_cli(
     config: &ProviderConfig,
     system_prompt: &str,
@@ -382,11 +436,13 @@ fn run_claude_cli(
     }
     args.extend(config.extra_args.iter().cloned());
 
+    let cli_path = augmented_cli_path(&binary, env);
     let output = run_subprocess(
         provider,
         &binary,
         &args,
-        &[],
+        &[("PATH", cli_path.as_str())],
+        None,
         Some(user_prompt.as_bytes()),
         timeout_seconds,
     )?;
@@ -436,6 +492,176 @@ pub fn extract_claude_cli_json(
             provider: provider.to_string(),
             stage: UnreadableStage::InnerResult,
             excerpt: "the result field is not a string".to_string(),
+        });
+    };
+
+    parse_inner_json(provider, body)
+}
+
+// ---------------------------------------------------------------------------
+// 1b. Antigravity CLI (`agy`) transport
+// ---------------------------------------------------------------------------
+
+pub fn agy_cli_arguments(
+    prompt: &str,
+    model: Option<&str>,
+    timeout_seconds: u64,
+    extra_args: &[String],
+) -> Vec<String> {
+    let mut args = vec![
+        "--output-format".to_string(),
+        "json".to_string(),
+        "--disable-slash-commands".to_string(),
+        "--print-timeout".to_string(),
+        format!("{timeout_seconds}s"),
+    ];
+    let has_effort = extra_args
+        .iter()
+        .any(|a| a == "--effort" || a.starts_with("--effort="));
+    if !has_effort {
+        args.push("--effort".to_string());
+        args.push("low".to_string());
+    }
+    if let Some(m) = model.filter(|s| !s.trim().is_empty()) {
+        args.push("--model".to_string());
+        args.push(m.to_string());
+    }
+    args.extend(extra_args.iter().cloned());
+    // Attach the prompt directly to `--print=...` so agy never misinterprets another
+    // flag as the prompt and prompts starting with `-` are never treated as flags.
+    args.push(format!("--print={prompt}"));
+    args
+}
+
+struct TempDirGuard(PathBuf);
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn create_isolated_workdir(prefix: &str) -> Option<TempDirGuard> {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!(
+        "toefl-{prefix}-{}-{nanos}-{}",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&dir).ok()?;
+    Some(TempDirGuard(dir))
+}
+
+fn run_agy_cli(
+    config: &ProviderConfig,
+    system_prompt: &str,
+    user_prompt: &str,
+    timeout_seconds: u64,
+    env: &HashMap<String, String>,
+) -> Result<Map<String, Value>, LlmRunnerError> {
+    let provider = config.display_label();
+    let home = env.get("HOME").map(String::as_str).unwrap_or("");
+    let candidates = default_agy_binary_candidates(home);
+    let binary = resolve_binary(
+        config.binary.as_deref(),
+        "TOEFL_AGY_BIN",
+        "agy",
+        env,
+        is_executable_file,
+        &candidates,
+    )
+    .ok_or_else(|| LlmRunnerError::BinaryNotFound {
+        provider: provider.to_string(),
+        hint: "Check ~/.local/bin/agy, or set TOEFL_AGY_BIN or \"binary\" in llm.json."
+            .to_string(),
+    })?;
+
+    let combined_prompt = format!(
+        "SYSTEM INSTRUCTIONS (follow strictly; do not call any tools or read/write files; \
+         reply with ONLY the requested JSON object):\n{system_prompt}\n\n---\n\n{user_prompt}"
+    );
+    let args = agy_cli_arguments(
+        &combined_prompt,
+        config.model.as_deref(),
+        timeout_seconds,
+        &config.extra_args,
+    );
+    let cli_path = augmented_cli_path(&binary, env);
+    let isolated_dir = create_isolated_workdir("agy");
+    let output = run_subprocess(
+        provider,
+        &binary,
+        &args,
+        &[("PATH", cli_path.as_str())],
+        isolated_dir.as_ref().map(|g| g.0.as_path()),
+        None,
+        timeout_seconds,
+    )?;
+
+    if !output.status.success() {
+        return Err(LlmRunnerError::ProviderError {
+            provider: provider.to_string(),
+            detail: format!(
+                "Run agy in a terminal and check that you are logged in. ({})",
+                subprocess_error_detail(&output)
+            ),
+        });
+    }
+
+    extract_agy_cli_json(provider, &output.stdout)
+}
+
+pub fn extract_agy_cli_json(
+    provider: &str,
+    data: &[u8],
+) -> Result<Map<String, Value>, LlmRunnerError> {
+    let Some(wrapper) = parse_json_object_tolerant(data) else {
+        return Err(LlmRunnerError::UnreadableOutput {
+            provider: provider.to_string(),
+            stage: UnreadableStage::OuterWrapper,
+            excerpt: excerpt_of(data),
+        });
+    };
+
+    if let Some(status) = wrapper.get("status").and_then(Value::as_str) {
+        if !status.eq_ignore_ascii_case("SUCCESS") {
+            let detail = wrapper
+                .get("error")
+                .and_then(|v| match v {
+                    Value::String(s) => Some(s.clone()),
+                    Value::Object(o) => o
+                        .get("message")
+                        .and_then(Value::as_str)
+                        .map(String::from)
+                        .or_else(|| Some(v.to_string())),
+                    _ => None,
+                })
+                .or_else(|| wrapper.get("response").and_then(Value::as_str).map(String::from))
+                .unwrap_or_else(|| format!("status {status}"));
+            return Err(LlmRunnerError::ProviderError {
+                provider: provider.to_string(),
+                detail,
+            });
+        }
+    }
+
+    if let Some(Value::Object(structured)) = wrapper.get("structured_output") {
+        return Ok(structured.clone());
+    }
+
+    let body = wrapper
+        .get("response")
+        .and_then(Value::as_str)
+        .or_else(|| wrapper.get("result").and_then(Value::as_str));
+
+    let Some(body) = body else {
+        return Err(LlmRunnerError::UnreadableOutput {
+            provider: provider.to_string(),
+            stage: UnreadableStage::InnerResult,
+            excerpt: "the response field is missing or not a string".to_string(),
         });
     };
 
@@ -511,7 +737,7 @@ fn run_gemini_cli(
     let args = gemini_cli_arguments(config.model.as_deref(), &config.extra_args);
 
     let _guard;
-    let mut extra_env: Vec<(&str, String)> = Vec::new();
+    let mut extra_env: Vec<(&str, String)> = vec![("PATH", augmented_cli_path(&binary, env))];
     let stdin_prompt: String;
 
     if config.use_system_md {
@@ -539,6 +765,7 @@ fn run_gemini_cli(
         &binary,
         &args,
         &env_refs,
+        None,
         Some(stdin_prompt.as_bytes()),
         timeout_seconds,
     )?;
@@ -720,42 +947,51 @@ fn post_json(
         .timeout(timeout)
         .build();
 
-    let mut req = agent
-        .post(url)
-        .set("Content-Type", "application/json");
-    for (k, v) in headers {
-        req = req.set(k, v);
-    }
-
-    match req.send_string(&body.to_string()) {
-        Ok(resp) => resp.into_string().map_err(|e| LlmRunnerError::UnreadableOutput {
-            provider: provider.to_string(),
-            stage: UnreadableStage::OuterWrapper,
-            excerpt: format!("could not read HTTP response body: {e}"),
-        }),
-        Err(ureq::Error::Status(code, resp)) => {
-            let err_body = resp.into_string().unwrap_or_default();
-            let detail = extract_http_error_message(code, &err_body);
-            Err(LlmRunnerError::ProviderError {
-                provider: provider.to_string(),
-                detail,
-            })
+    let payload = body.to_string();
+    let max_attempts = 3;
+    for attempt in 1..=max_attempts {
+        let mut req = agent.post(url).set("Content-Type", "application/json");
+        for (k, v) in headers {
+            req = req.set(k, v);
         }
-        Err(ureq::Error::Transport(transport)) => {
-            if matches!(transport.kind(), ureq::ErrorKind::Io)
-                && transport.to_string().to_ascii_lowercase().contains("timed out")
-            {
-                return Err(LlmRunnerError::TimedOut {
+
+        match req.send_string(&payload) {
+            Ok(resp) => {
+                return resp.into_string().map_err(|e| LlmRunnerError::UnreadableOutput {
                     provider: provider.to_string(),
-                    seconds: timeout_seconds,
+                    stage: UnreadableStage::OuterWrapper,
+                    excerpt: format!("could not read HTTP response body: {e}"),
                 });
             }
-            Err(LlmRunnerError::LaunchFailed {
-                provider: provider.to_string(),
-                detail: transport.to_string(),
-            })
+            Err(ureq::Error::Status(code, resp)) => {
+                let err_body = resp.into_string().unwrap_or_default();
+                if code == 503 && attempt < max_attempts {
+                    std::thread::sleep(Duration::from_secs(attempt as u64));
+                    continue;
+                }
+                let detail = extract_http_error_message(code, &err_body);
+                return Err(LlmRunnerError::ProviderError {
+                    provider: provider.to_string(),
+                    detail,
+                });
+            }
+            Err(ureq::Error::Transport(transport)) => {
+                if matches!(transport.kind(), ureq::ErrorKind::Io)
+                    && transport.to_string().to_ascii_lowercase().contains("timed out")
+                {
+                    return Err(LlmRunnerError::TimedOut {
+                        provider: provider.to_string(),
+                        seconds: timeout_seconds,
+                    });
+                }
+                return Err(LlmRunnerError::LaunchFailed {
+                    provider: provider.to_string(),
+                    detail: transport.to_string(),
+                });
+            }
         }
     }
+    unreachable!()
 }
 
 fn extract_http_error_message(code: u16, body: &str) -> String {
@@ -859,6 +1095,7 @@ fn fetch_gcloud_access_token(
         &gcloud,
         &args,
         &[],
+        None,
         None,
         GCLOUD_TOKEN_TIMEOUT_SECONDS,
     )?;
@@ -1356,6 +1593,57 @@ echo '{"response": "{\"overall\": 3, \"summary\": \"Solid\"}"}'
         let err = extract_gemini_cli_json("Gemini CLI", data).unwrap_err();
         match err {
             LlmRunnerError::ProviderError { detail, .. } => assert_eq!(detail, "Quota exceeded"),
+            other => panic!("expected ProviderError, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn agy_cli_attaches_prompt_to_print_flag_and_parses_json_envelope() {
+        let args = agy_cli_arguments("HELLO", Some("gemini-3.8-flash"), 60, &[]);
+        assert_eq!(args[0], "--output-format");
+        assert_eq!(args[1], "json");
+        assert_eq!(args.last().map(String::as_str), Some("--print=HELLO"));
+
+        let dir = temp_dir("agy-cli");
+        let fake_agy = dir.join("agy");
+        write_executable(
+            &fake_agy,
+            r#"#!/bin/sh
+FOUND=0
+for arg in "$@"; do
+  case "$arg" in
+    --print=*)
+      echo "$arg" | grep -q "SYS_PROMPT" || exit 1
+      echo "$arg" | grep -q "USER_PROMPT" || exit 1
+      FOUND=1
+      ;;
+  esac
+done
+[ "$FOUND" -eq 1 ] || exit 2
+printf '%s\n' '{"status":"SUCCESS","response":"```json\n{\"ok\": true, \"score\": 5}\n```"}'
+"#,
+        );
+
+        let mut cfg = ProviderConfig::default_for(
+            ProviderKind::AgyCli,
+            "agy-cli",
+            PathBuf::from("/tmp/llm.json"),
+        );
+        cfg.binary = Some(fake_agy.to_str().unwrap().to_string());
+
+        let result =
+            run_llm_with_env(&cfg, "SYS_PROMPT", "USER_PROMPT", 10, &HashMap::new()).unwrap();
+        assert_eq!(result.get("ok"), Some(&json!(true)));
+        assert_eq!(result.get("score"), Some(&json!(5)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn agy_cli_non_success_status_becomes_provider_error() {
+        let data = br#"{"status":"ERROR","error":"Not authenticated"}"#;
+        let err = extract_agy_cli_json("Antigravity (agy)", data).unwrap_err();
+        match err {
+            LlmRunnerError::ProviderError { detail, .. } => assert_eq!(detail, "Not authenticated"),
             other => panic!("expected ProviderError, got {other:?}"),
         }
     }

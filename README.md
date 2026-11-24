@@ -36,15 +36,16 @@ TOEFL_REPO_ROOT="$(pwd)" app-shell/target/release/app_shell
 
 ### AI provider configuration
 
-Click **AI Settings** in the top bar of the app (Dashboard or Writing) to switch between **Gemini API** and **Claude CLI**, enter your Gemini API key, test the connection, and save. On macOS, API keys entered in the app are stored encrypted in **macOS Keychain** (not plaintext in `llm.json`), and non-secret settings are saved to `~/Documents/TOEFLReading/llm.json` (`~/.local/share/toefl-reading/llm.json` on Linux, mode `0600`).
+Click **AI Settings** in the top bar of the app to switch between **Antigravity (`agy`)**, **Gemini API**, and **Claude CLI**, enter your Gemini API key (if using Gemini API), test the connection, and save. On macOS, API keys entered in the app are stored encrypted in **macOS Keychain** (not plaintext in `llm.json`), and non-secret settings are saved to `~/Documents/TOEFLReading/llm.json` (`~/.local/share/toefl-reading/llm.json` on Linux, mode `0600`).
 
-You can also edit `llm.json` by hand (or point `TOEFL_LLM_CONFIG` to any JSON file). Define multiple named profiles in `providers`, pick one with `active`, and optionally override per task (`tasks.grade`, `tasks.advise`). See [`docs/llm.example.json`](docs/llm.example.json) for a full template.
+You can also edit `llm.json` by hand (or point `TOEFL_LLM_CONFIG` to any JSON file). Define multiple named profiles in `providers`, pick one with `active`, and optionally override per task (`tasks.grade`, `tasks.advise`, `tasks.generate`). See [`docs/llm.example.json`](docs/llm.example.json) for a full template.
 
 Supported provider `type` values:
 
 | `type` | How it connects | Key settings / env vars |
 |---|---|---|
 | `claude_cli` *(default)* | Local Claude Code `claude -p` subprocess | `binary` / `TOEFL_CLAUDE_BIN`, `model` |
+| `agy_cli` | Local Antigravity CLI (`agy --print --output-format json`) | `binary` / `TOEFL_AGY_BIN`, `model` |
 | `gemini_api` | Gemini Developer REST API (`generativelanguage.googleapis.com`) | `api_key` or `api_key_env` (default `GEMINI_API_KEY` / `GOOGLE_API_KEY`), `model` (default `gemini-3.8-flash`) |
 | `gemini_cli` | Local Gemini CLI (`gemini -p "" --output-format json`) | `binary` / `TOEFL_GEMINI_BIN`, `model`, `use_system_md` (default `true`) |
 | `gemini_vertex` | Google Cloud Vertex AI REST API | `project` / `GOOGLE_CLOUD_PROJECT`, `location` (default `us-central1` or `global`), `auth` (`auto`, `gcloud`, `bearer`, `api_key`) |
@@ -71,13 +72,8 @@ AnkiConnect's `webCorsOriginList`
 
 ## Add questions
 
-Run one of these in Claude Code. The app picks up new files without a rebuild.
-
-| Command | Adds to |
-|---|---|
-| `/new-passage` | `docs/data/reading/` |
-| `/new-listening` | `docs/data/listening/` |
-| `/new-writing` | `docs/data/writing/` |
+- **In the app** (works with **Gemini API** or **Claude CLI**): open **Reading**, **Writing**, or **Listening** and click **+ Make Problem**. The app generates the problem, runs the validator scripts (`scripts/validate_*.py`), saves the JSON under `docs/data/`, and refreshes `index.json` automatically.
+- **In Claude Code**: you can also run `/new-passage`, `/new-listening`, or `/new-writing`. The app picks up new files without a rebuild.
 
 ## Tests
 

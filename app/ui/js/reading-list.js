@@ -18,10 +18,23 @@ function readingProblem(passage) {
   };
 }
 
-document.addEventListener("DOMContentLoaded", () => initProblemList({
-  store: Store,
-  indexUrl: "data/reading/index.json",
-  listKey: "passages",
-  emptyText: "No passages yet.",
-  toProblem: readingProblem,
-}));
+function loadReadingList() {
+  return initProblemList({
+    store: Store,
+    indexUrl: "data/reading/index.json",
+    listKey: "passages",
+    emptyText: "No passages yet.",
+    toProblem: readingProblem,
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadReadingList();
+  if (window.SettingsModal) window.SettingsModal.initHeader();
+  const makeBtn = document.querySelector("#make-problem");
+  if (makeBtn && window.GeneratorModal) {
+    makeBtn.addEventListener("click", () => {
+      window.GeneratorModal.open({ skill: "reading", onCreated: loadReadingList });
+    });
+  }
+});

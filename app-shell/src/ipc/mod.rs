@@ -1,6 +1,7 @@
 mod advisor;
 mod anki;
 mod essays;
+mod generator;
 mod grader;
 mod placeholder;
 mod settings;
@@ -18,6 +19,7 @@ pub enum Handler {
     Advisor,
     Speech,
     Settings,
+    Generator,
 }
 
 #[derive(Debug, PartialEq)]
@@ -62,6 +64,7 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
         "advisor" => Handler::Advisor,
         "speech" => Handler::Speech,
         "settings" => Handler::Settings,
+        "generator" => Handler::Generator,
         other => return Err(IpcParseError::UnknownHandler(other.to_string())),
     };
 
@@ -128,6 +131,7 @@ pub fn dispatch(request: &IpcRequest, root: &Path, data_dir: &Path) -> String {
         }
         Handler::Speech => placeholder::handle_speech(&request.payload).map(Some),
         Handler::Settings => settings::handle_settings(&request.payload, data_dir).map(Some),
+        Handler::Generator => generator::handle_generator(&request.payload, root, data_dir).map(Some),
     };
 
     match result {
@@ -164,6 +168,7 @@ mod tests {
             ("advisor", Handler::Advisor),
             ("speech", Handler::Speech),
             ("settings", Handler::Settings),
+            ("generator", Handler::Generator),
         ] {
             let raw = format!(r#"{{"requestId":"1","handler":"{name}","action":"x"}}"#);
             let parsed = parse_ipc_request(&raw).unwrap();
