@@ -1,4 +1,5 @@
-use crate::claude_runner::{run_prompt_template, ClaudeRunnerError};
+use crate::llm_config::LlmTask;
+use crate::llm_runner::{run_prompt_template, LlmRunnerError};
 use crate::path_resolver::writing_prompt_path;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -30,19 +31,20 @@ pub fn describe_discussion(discussion: Option<&Value>) -> String {
     lines.join("\n")
 }
 
-/// Loads the question and the grading template, then runs claude -p to grade.
+/// Loads the question and the grading template, then runs the configured LLM provider to grade.
 /// promptId comes from JS, so it goes through writing_prompt_path to make sure it
 /// cannot point outside the repository or outside docs/data/writing.
 pub fn grade_essay(
     root: &Path,
+    data_dir: &Path,
     prompt_id: &str,
     prompt_type: &str,
     essay_text: &str,
-) -> Result<Map<String, Value>, ClaudeRunnerError> {
+) -> Result<Map<String, Value>, LlmRunnerError> {
     let prompt_path = writing_prompt_path(root, prompt_id)
-        .ok_or_else(|| ClaudeRunnerError::PromptUnavailable(format!("the prompt ID \"{prompt_id}\" is not valid")))?;
+        .ok_or_else(|| LlmRunnerError::PromptUnavailable(format!("the prompt ID \"{prompt_id}\" is not valid")))?;
     let prompt_failure = || {
-        ClaudeRunnerError::PromptUnavailable(format!("the prompt file for \"{prompt_id}\" could not be read"))
+        LlmRunnerError::PromptUnavailable(format!("the prompt file for \"{prompt_id}\" could not be read"))
     };
     let prompt_data = std::fs::read(&prompt_path).map_err(|_| prompt_failure())?;
     let prompt: Map<String, Value> = match serde_json::from_slice(&prompt_data) {
@@ -78,10 +80,22 @@ pub fn grade_essay(
     values.insert("essay".to_string(), essay_text.to_string());
 
     let started = Instant::now();
-    run_prompt_template(root, template_name, &values, GRADING_TIMEOUT_SECONDS).map(|mut grade| {
+    run_prompt_template(
+        root,
+        data_dir,
+        LlmTask::Grade,
+        template_name,
+        &values,
+        GRADING_TIMEOUT_SECONDS,
+    )
+    .map(|(mut grade, provider)| {
         grade.insert(
             "runnerMs".to_string(),
             Value::from(started.elapsed().as_millis() as i64),
+        );
+        grade.insert(
+            "provider".to_string(),
+            Value::from(provider.display_label().to_string()),
         );
         grade
     })

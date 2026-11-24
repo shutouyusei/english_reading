@@ -3,6 +3,7 @@ mod anki;
 mod essays;
 mod grader;
 mod placeholder;
+mod settings;
 mod store;
 
 use serde_json::{Map, Value};
@@ -16,6 +17,7 @@ pub enum Handler {
     Anki,
     Advisor,
     Speech,
+    Settings,
 }
 
 #[derive(Debug, PartialEq)]
@@ -59,6 +61,7 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
         "anki" => Handler::Anki,
         "advisor" => Handler::Advisor,
         "speech" => Handler::Speech,
+        "settings" => Handler::Settings,
         other => return Err(IpcParseError::UnknownHandler(other.to_string())),
     };
 
@@ -114,16 +117,17 @@ pub fn dispatch(request: &IpcRequest, root: &Path, data_dir: &Path) -> String {
             let log = JsonLinesFile::new(data_dir, "essays.jsonl");
             essays::handle_essays(&request.payload, &log)
         }
-        Handler::Grader => grader::handle_grader(&request.payload, root).map(Some),
+        Handler::Grader => grader::handle_grader(&request.payload, root, data_dir).map(Some),
         Handler::Anki => {
             let client = AnkiClient::default();
             anki::handle_anki(&request.payload, &client).map(Some)
         }
         Handler::Advisor => {
             let log = JsonLinesFile::new(data_dir, "advice.jsonl");
-            advisor::handle_advisor(&request.payload, root, &log).map(Some)
+            advisor::handle_advisor(&request.payload, root, data_dir, &log).map(Some)
         }
         Handler::Speech => placeholder::handle_speech(&request.payload).map(Some),
+        Handler::Settings => settings::handle_settings(&request.payload, data_dir).map(Some),
     };
 
     match result {
@@ -159,6 +163,7 @@ mod tests {
             ("anki", Handler::Anki),
             ("advisor", Handler::Advisor),
             ("speech", Handler::Speech),
+            ("settings", Handler::Settings),
         ] {
             let raw = format!(r#"{{"requestId":"1","handler":"{name}","action":"x"}}"#);
             let parsed = parse_ipc_request(&raw).unwrap();

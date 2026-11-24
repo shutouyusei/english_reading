@@ -5,4 +5,7 @@ pub mod claude_runner;
 pub mod content_scheme;
 pub mod grade;
 pub mod jsonlines_log;
+pub mod llm_config;
+pub mod llm_runner;
 pub mod path_resolver;
+pub mod secret_store;

@@ -2,7 +2,11 @@ use serde_json::{Map, Value};
 use std::path::Path;
 use toefl_core::grade::grade_essay;
 
-pub fn handle_grader(payload: &Map<String, Value>, root: &Path) -> Result<Value, String> {
+pub fn handle_grader(
+    payload: &Map<String, Value>,
+    root: &Path,
+    data_dir: &Path,
+) -> Result<Value, String> {
     let action = payload.get("action").and_then(Value::as_str).unwrap_or("");
     if action != "grade" {
         return Err(format!("unknown action: {action}"));
@@ -13,7 +17,7 @@ pub fn handle_grader(payload: &Map<String, Value>, root: &Path) -> Result<Value,
     let prompt_type = payload.get("promptType").and_then(Value::as_str).ok_or_else(bad_shape)?;
     let essay_text = payload.get("essayText").and_then(Value::as_str).ok_or_else(bad_shape)?;
 
-    grade_essay(root, prompt_id, prompt_type, essay_text)
+    grade_essay(root, data_dir, prompt_id, prompt_type, essay_text)
         .map(Value::Object)
         .map_err(|e| e.user_message())
 }
@@ -30,7 +34,7 @@ mod tests {
             .as_object()
             .unwrap()
             .clone();
-        let result = handle_grader(&payload, &PathBuf::from("/tmp"));
+        let result = handle_grader(&payload, &PathBuf::from("/tmp"), &PathBuf::from("/tmp"));
         assert_eq!(result, Err("The grading request is malformed".to_string()));
     }
 }

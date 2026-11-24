@@ -1,17 +1,35 @@
-use crate::claude_runner::{run_prompt_template, ClaudeRunnerError};
+use crate::llm_config::{resolve_provider_config, LlmConfigError, LlmTask, ProviderConfig};
+use crate::llm_runner::{run_prompt_template, LlmRunnerError};
 use serde_json::{Map, Value};
 use std::collections::HashMap;
 use std::path::Path;
 
 const ADVICE_TIMEOUT_SECONDS: u64 = 180;
 
-/// Asks claude -p for study advice. `stats` is the summary the dashboard computed from
-/// the learner's records; it is pasted into app/prompts/advise.md as JSON.
-pub fn study_advice(root: &Path, stats: &Map<String, Value>) -> Result<Map<String, Value>, ClaudeRunnerError> {
+/// Asks the configured LLM provider for study advice. `stats` is the summary the dashboard
+/// computed from the learner's records; it is pasted into app/prompts/advise.md as JSON.
+pub fn study_advice(
+    root: &Path,
+    data_dir: &Path,
+    stats: &Map<String, Value>,
+) -> Result<(Map<String, Value>, ProviderConfig), LlmRunnerError> {
     let stats_json = serde_json::to_string_pretty(stats).unwrap_or_else(|_| "{}".to_string());
     let mut values = HashMap::new();
     values.insert("stats".to_string(), stats_json);
-    run_prompt_template(root, "advise", &values, ADVICE_TIMEOUT_SECONDS)
+    run_prompt_template(
+        root,
+        data_dir,
+        LlmTask::Advise,
+        "advise",
+        &values,
+        ADVICE_TIMEOUT_SECONDS,
+    )
+}
+
+/// Resolves the currently configured provider for study advice so the UI can show its name.
+pub fn advisor_provider(data_dir: &Path) -> Result<ProviderConfig, LlmConfigError> {
+    let env: HashMap<String, String> = std::env::vars().collect();
+    resolve_provider_config(data_dir, LlmTask::Advise, &env)
 }
 
 #[cfg(test)]

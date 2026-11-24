@@ -251,10 +251,10 @@ function nextPanelHtml(analysis) {
       : `<p class="hint">Every set is done with a full score.</p>`}`;
 }
 
-// ---- Advice from Claude -----------------------------------------------------------
+// ---- Advice from AI ---------------------------------------------------------------
 
-/** What is sent to Claude: numbers and titles only, never the learner's essays. */
-function statsForClaude(skills, analysis) {
+/** What is sent to the AI provider: numbers and titles only, never the learner's essays. */
+function statsForAdvisor(skills, analysis) {
   const typeRows = (rows) => rows.map((row) => ({ type: row.name, correct: row.value, answered: row.max }));
   const setRows = (skill, sets) => sets.map((set) => ({
     skill, title: set.title, topic: set.topic, score: set.score, total: set.total, seconds: set.seconds,
@@ -271,57 +271,68 @@ function statsForClaude(skills, analysis) {
   };
 }
 
-// The advice is whatever JSON Claude returned, with no type guarantee, so only strings
+// The advice is whatever JSON the LLM returned, with no type guarantee, so only strings
 // are shown and everything goes through escapeHtml.
-function adviceBodyHtml(row) {
+function adviceBodyHtml(row, fallbackProvider) {
   const advice = row && row.advice ? row.advice : {};
+  const author = (row && typeof row.provider === "string" && row.provider.trim())
+    ? row.provider.trim()
+    : (fallbackProvider || "AI");
   const text = (value) => (typeof value === "string" ? escapeHtml(value) : "");
   const focus = (Array.isArray(advice.focus) ? advice.focus : [])
     .filter((entry) => entry && typeof entry.area === "string" && typeof entry.advice === "string")
     .map((entry) => `<li><b>${escapeHtml(entry.area)}</b> ${escapeHtml(entry.advice)}</li>`);
   if (!text(advice.summary) && !focus.length && !text(advice.next_step)) {
-    return `<p class="error">Claude's answer could not be read. Ask again.</p>`;
+    return `<p class="error">${escapeHtml(author)}'s answer could not be read. Ask again.</p>`;
   }
   return `
     <p>${text(advice.summary)}</p>
     ${focus.length ? `<ul class="advice">${focus.join("")}</ul>` : ""}
     ${text(advice.next_step) ? `<p><b>Next session</b> ${text(advice.next_step)}</p>` : ""}
-    <p class="hint">Written by Claude on ${escapeHtml(dateLabel(String(row.createdAt || "")))}. AI advice can be wrong.</p>`;
+    <p class="hint">Written by ${escapeHtml(author)} on ${escapeHtml(dateLabel(String(row.createdAt || "")))}. AI advice can be wrong.</p>`;
 }
 
-const ASK_CLAUDE_TITLE =
-  "Sends your scores and set titles (no essay text) to Claude Code on this computer. Takes 10 to 20 seconds.";
-
-function advicePanelHtml(action, body) {
-  return `<div class="panel-heading"><h2>Advice from Claude</h2>${action}</div>${body}`;
+function askProviderTitle(providerLabel) {
+  return `Sends your scores and set titles (no essay text) to ${providerLabel}. Takes 10 to 20 seconds.`;
 }
 
-function renderAdvicePanel(container, stats, row, errorMessage) {
+function advicePanelHtml(providerLabel, action, body) {
+  return `<div class="panel-heading"><h2>Advice from ${escapeHtml(providerLabel)}</h2>${action}</div>${body}`;
+}
+
+function renderAdvicePanel(container, stats, row, errorMessage, providerLabel, onRowUpdate) {
+  const label = providerLabel || "AI";
   const hasData = stats.sets.length > 0 || stats.criteria.length > 0;
   const error = errorMessage ? `<p class="error">Could not get advice: ${escapeHtml(errorMessage)}</p>` : "";
-  const saved = row ? adviceBodyHtml(row) : "";
+  const saved = row ? adviceBodyHtml(row, label) : "";
   const empty = hasData
-    ? `<p class="hint">Claude reads the numbers on this page and writes a short plan. It takes 10 to 20 seconds.</p>`
-    : `<p class="hint">Finish a question set first; Claude needs some results to work from.</p>`;
+    ? `<p class="hint">${escapeHtml(label)} reads the numbers on this page and writes a short plan. It takes 10 to 20 seconds.</p>`
+    : `<p class="hint">Finish a question set first; ${escapeHtml(label)} needs some results to work from.</p>`;
   const action = hasData
-    ? `<button id="ask-claude" class="primary" title="${ASK_CLAUDE_TITLE}">${row ? "Ask again" : "Ask Claude"}</button>`
+    ? `<button id="ask-advisor" class="primary" title="${escapeHtml(askProviderTitle(label))}">${row ? "Ask again" : `Ask ${escapeHtml(label)}`}</button>`
     : "";
-  container.innerHTML = advicePanelHtml(action, error + (saved || empty));
+  container.innerHTML = advicePanelHtml(label, action, error + (saved || empty));
 
-  const button = container.querySelector("#ask-claude");
+  const button = container.querySelector("#ask-advisor");
   if (!button) return;
   button.addEventListener("click", async () => {
     const started = Date.now();
     container.innerHTML = advicePanelHtml(
-      `<span class="meta">Asking Claude… <span id="advice-elapsed">0</span>s</span>`, saved);
+      label,
+      `<span class="meta">Asking ${escapeHtml(label)}… <span id="advice-elapsed">0</span>s</span>`,
+      saved,
+    );
     const tick = setInterval(() => {
-      const label = container.querySelector("#advice-elapsed");
-      if (label) label.textContent = String(Math.floor((Date.now() - started) / 1000));
+      const elapsed = container.querySelector("#advice-elapsed");
+      if (elapsed) elapsed.textContent = String(Math.floor((Date.now() - started) / 1000));
     }, 1000);
     try {
-      renderAdvicePanel(container, stats, await Advisor.advise(stats), null);
+      const updated = await Advisor.advise(stats);
+      const nextLabel = (updated && typeof updated.provider === "string" && updated.provider) || label;
+      if (typeof onRowUpdate === "function") onRowUpdate(updated);
+      renderAdvicePanel(container, stats, updated, null, nextLabel, onRowUpdate);
     } catch (err) {
-      renderAdvicePanel(container, stats, row, err && err.message ? err.message : String(err));
+      renderAdvicePanel(container, stats, row, err && err.message ? err.message : String(err), label, onRowUpdate);
     } finally {
       clearInterval(tick);
     }
@@ -338,12 +349,42 @@ async function initDashboard() {
   document.querySelector("#analysis-next").innerHTML = nextPanelHtml(analysis);
 
   let latest = null;
+  let providerLabel = "AI";
+  let configError = null;
   try {
     latest = await Advisor.latest();
   } catch (err) {
     console.warn("Could not load the saved advice:", err);
   }
-  renderAdvicePanel(document.querySelector("#ai-advice"), statsForClaude(skills, analysis), latest, null);
+  if (typeof Advisor.info === "function") {
+    try {
+      const info = await Advisor.info();
+      if (info && typeof info.provider === "string" && info.provider.trim()) {
+        providerLabel = info.provider.trim();
+      }
+    } catch (err) {
+      configError = err && err.message ? err.message : String(err);
+    }
+  }
+  const adviceContainer = document.querySelector("#ai-advice");
+  const adviceStats = statsForAdvisor(skills, analysis);
+  const drawAdvice = (row, err, label) => {
+    latest = row;
+    providerLabel = label;
+    renderAdvicePanel(adviceContainer, adviceStats, row, err, label, (updated) => {
+      latest = updated;
+    });
+  };
+
+  drawAdvice(latest, configError, providerLabel);
+
+  if (window.SettingsModal) {
+    window.SettingsModal.initHeader((saved) => {
+      const resolvedAdvise = saved && saved.resolved && saved.resolved.advise;
+      const nextLabel = (resolvedAdvise && resolvedAdvise.provider) || "AI";
+      drawAdvice(latest, null, nextLabel);
+    });
+  }
 }
 
 if (typeof document !== "undefined") {
