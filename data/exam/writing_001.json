@@ -1,0 +1,119 @@
+{
+  "id": "writing_001",
+  "title": "Writing Practice Test 1",
+  "minutes": 23,
+  "added": "2026-12-25",
+  "modules": [
+    {
+      "minutes": 6,
+      "parts": [
+        {
+          "type": "sentence",
+          "prompt": "Did you find the book you needed?",
+          "reply": "No, the librarian [told] [me] [that] [it] [had been] [checked out].",
+          "extra": [
+            "say"
+          ]
+        },
+        {
+          "type": "sentence",
+          "prompt": "Our train leaves at six tomorrow morning.",
+          "reply": "Do you [know] [how early] [we] [can get into] [the station]?",
+          "extra": []
+        },
+        {
+          "type": "sentence",
+          "prompt": "Kenji has moved to a new apartment.",
+          "reply": "Did he [tell] [you] [how much] [the rent] [is]?",
+          "extra": []
+        },
+        {
+          "type": "sentence",
+          "prompt": "Why was the lecture canceled?",
+          "reply": "The professor who was supposed [to speak] [to] [us] [is] [ill].",
+          "extra": []
+        },
+        {
+          "type": "sentence",
+          "prompt": "What did Elena ask you after class?",
+          "reply": "She [wanted] [to know] [when] [the next] [quiz] [would be].",
+          "extra": []
+        },
+        {
+          "type": "sentence",
+          "prompt": "I can't get this printer to work.",
+          "reply": "Have you [tried] [turning] [it] [off] [and on again]?",
+          "extra": []
+        },
+        {
+          "type": "sentence",
+          "prompt": "These cookies are delicious!",
+          "reply": "They [were] [made] [by] [a bakery] [that] [opened last month].",
+          "extra": []
+        },
+        {
+          "type": "sentence",
+          "prompt": "I thought the museum was free for everyone.",
+          "reply": "Actually, students are [the only] [visitors] [who] [can enter] [without paying].",
+          "extra": []
+        },
+        {
+          "type": "sentence",
+          "prompt": "How do you like your new job?",
+          "reply": "It [is] [much] [more interesting] [than] [I] [expected].",
+          "extra": [
+            "then"
+          ]
+        },
+        {
+          "type": "sentence",
+          "prompt": "The heater in my room is broken again.",
+          "reply": "You [should] [ask] [the landlord] [to have] [it] [repaired].",
+          "extra": [
+            "repairs"
+          ]
+        }
+      ]
+    },
+    {
+      "minutes": 7,
+      "parts": [
+        {
+          "type": "email",
+          "situation": "You signed up and paid for a photography workshop at a community center. Yesterday you learned that you have an exam on the same day, so you cannot go. The center does not give refunds, but the same workshop will be offered again next month.",
+          "instruction": "Write an email to the coordinator of the community center.",
+          "points": [
+            "Tell the coordinator why you were looking forward to the workshop.",
+            "Explain why you cannot attend.",
+            "Ask whether you can use your payment for next month's workshop."
+          ],
+          "to": "coordinator@riverside.example",
+          "subject": "Photography workshop"
+        }
+      ]
+    },
+    {
+      "minutes": 10,
+      "parts": [
+        {
+          "type": "discussion",
+          "course": "business",
+          "professor": {
+            "name": "Dr. Okafor",
+            "text": "This week we are looking at how companies organize working time. Some companies have tried a four-day week: employees work one day less, without longer hours on the other days, and receive the same salary. Supporters say that people get more rest and waste less time at work. Others doubt that every kind of business can operate this way. What do you think? Should more companies offer a four-day week for the same pay? Why or why not?"
+          },
+          "students": [
+            {
+              "name": "Hana",
+              "text": "I think more companies should try it. When people know they have only four days, they plan better and hold fewer unnecessary meetings. They also have a free day for doctor's appointments or family, so they come back to work with more energy. After all, tired employees do not produce good work."
+            },
+            {
+              "name": "Daniel",
+              "text": "I'm not convinced. It may be fine for an office, but a hospital or a restaurant needs people there every day. Employers like these would have to hire extra staff, and customers would probably pay for that in higher prices. It also seems unfair if only office workers get the shorter week."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
