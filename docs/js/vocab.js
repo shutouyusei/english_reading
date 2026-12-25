@@ -116,14 +116,9 @@ function renderVocabTab(source) {
     <div class="label">Role in the passage</div><p>${escapeHtml(entry.usage_in_passage)}</p>
     <div class="label">Related words</div><p>${entry.related_terms.map(escapeHtml).join(" · ")}</p>
     <div class="btn-row">
-      <button id="anki-add" class="anki">+ Add to Anki</button>
       <a class="button" href="${cambridge}" target="_blank" rel="noopener">Cambridge ↗</a>
-      <button id="anki-settings-open" title="Anki settings">⚙</button>
     </div>
-    <p id="anki-status" class="hint"></p>
     ${historyHtml()}`;
-  qs("#anki-add").addEventListener("click", () => addToAnki(source, word, entry));
-  qs("#anki-settings-open").addEventListener("click", () => openAnkiSettings());
 }
 
 function historyHtml() {

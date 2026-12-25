@@ -1,5 +1,4 @@
 mod advisor;
-mod anki;
 mod essays;
 mod generator;
 mod grader;
@@ -16,7 +15,6 @@ pub enum Handler {
     Listening,
     Essays,
     Grader,
-    Anki,
     Advisor,
     Speech,
     Settings,
@@ -62,7 +60,6 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
         "listening" => Handler::Listening,
         "essays" => Handler::Essays,
         "grader" => Handler::Grader,
-        "anki" => Handler::Anki,
         "advisor" => Handler::Advisor,
         "speech" => Handler::Speech,
         "settings" => Handler::Settings,
@@ -101,11 +98,10 @@ pub fn format_parse_failure_script(raw: &str, error: &IpcParseError) -> Option<S
 }
 
 use std::path::Path;
-use toefl_core::anki_client::AnkiClient;
 use toefl_core::jsonlines_log::JsonLinesFile;
 
 /// Runs the request and returns the JS string that calls `window.__toeflIpcResolve(...)`.
-/// All handlers, including grader/anki, are expected to run synchronously here. The
+/// All handlers, including the grader, are expected to run synchronously here. The
 /// caller (main.rs) always calls this from a background thread, so the UI thread is not
 /// blocked (see the error handling section of
 /// docs/superpowers/specs/2026-09-03-cross-platform-shell-design.md).
@@ -124,10 +120,6 @@ pub fn dispatch(request: &IpcRequest, root: &Path, data_dir: &Path) -> String {
             essays::handle_essays(&request.payload, &log)
         }
         Handler::Grader => grader::handle_grader(&request.payload, root, data_dir).map(Some),
-        Handler::Anki => {
-            let client = AnkiClient::default();
-            anki::handle_anki(&request.payload, &client).map(Some)
-        }
         Handler::Advisor => {
             let log = JsonLinesFile::new(data_dir, "advice.jsonl");
             advisor::handle_advisor(&request.payload, root, data_dir, &log).map(Some)
@@ -171,7 +163,6 @@ mod tests {
             ("listening", Handler::Listening),
             ("essays", Handler::Essays),
             ("grader", Handler::Grader),
-            ("anki", Handler::Anki),
             ("advisor", Handler::Advisor),
             ("speech", Handler::Speech),
             ("settings", Handler::Settings),

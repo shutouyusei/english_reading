@@ -23,7 +23,7 @@ test("postMessage sends the handler, a requestId and the payload", () => {
 
 test("the promise rejects when the reply carries an error", async () => {
   const { sent } = loadShim();
-  const promise = window.webkit.messageHandlers.anki.postMessage({ action: "request" });
+  const promise = window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
   const requestId = sent[0].requestId;
   window.__toeflIpcResolve(requestId, null, "cannot connect");
   await assert.rejects(promise, /cannot connect/);
