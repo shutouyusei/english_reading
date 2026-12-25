@@ -289,6 +289,34 @@ a.skill-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
   .dash-column > .sheet, .dash-column > .panel.fill { flex: 0 0 auto; }
 }
 
+/* --- Practice test --- */
+/* Leaving in the middle loses the answers, so only "Quit" leaves. */
+.exam-running .brand { pointer-events: none; }
+.gap-text { font-size: 1.05em; line-height: 2.3; }
+.gap { white-space: nowrap; }
+.gap-input {
+  width: calc(var(--letters) * 1.3ch + 6px); padding: 1px 2px; margin-left: 1px;
+  font: 1em ui-monospace, Menlo, Consolas, monospace; letter-spacing: .3ch;
+  color: var(--accent); background: #eef4ff;
+  border: none; border-bottom: 2px solid var(--accent); border-radius: 3px 3px 0 0;
+}
+.gap-input::placeholder { color: var(--muted); opacity: .6; }
+.gap-input:focus { outline: 2px solid rgba(21, 101, 192, .4); }
+.gap-ok { color: var(--accent-green); }
+.gap-ng { color: var(--danger); }
+.gap-text del { color: var(--muted); margin: 0 3px; }
+.daily-text {
+  max-width: 560px; padding: 16px 20px; line-height: 1.6; white-space: pre-line;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+}
+.check-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 44px)); gap: 8px; }
+.check-number { padding: 6px 0; border-style: dashed; }
+.check-number.answered { border-style: solid; border-color: var(--accent); background: rgba(21, 101, 192, .08); }
+.review-text { margin: 28px 0 12px; }
+.result-card .breakdown { margin: 18px 0; text-align: left; }
+.result-card .breakdown li { padding: 3px 0; }
+.error-text { color: var(--danger); }
+
 /* --- Reading Summary Training & Review --- */
 .summary-sentence {
   border-radius: 3px;
