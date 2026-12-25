@@ -37,16 +37,22 @@ async function saveResult(attempt) {
   setButtons({ next: { label: "Home", run: goHome } });
 }
 
+function timeUpText() {
+  const { exam, finished } = examState;
+  if (!isListening(exam)) return finished[finished.length - 1].timedOut ? TIME_UP_TEXT : "";
+  const timeouts = finished.reduce((sum, module) => sum + module.timeouts, 0);
+  return timeouts ? `The time ran out on ${timeouts} question${timeouts === 1 ? "" : "s"}. ` : "";
+}
+
 function renderResult(result, elapsedSec) {
   const { finished } = examState;
   const row = (label, { score, total }) => `<tr><td>${label}</td><td>${score} of ${total}</td></tr>`;
-  const endedByTime = finished[finished.length - 1].timedOut;
   setModuleName("");
   show(`
     <div class="exam-page-text">
       <h1>Result</h1>
       <p class="exam-score">${result.score} of ${result.total}</p>
-      <p>${endedByTime ? TIME_UP_TEXT : ""}Time ${formatElapsed(elapsedSec)}</p>
+      <p>${timeUpText()}Time ${formatElapsed(elapsedSec)}</p>
       <table>${finished.map((module, i) => row(`Module ${i + 1}`, module)).join("")}</table>
       <table>${result.sections.map((section) => row(section.label, section)).join("")}</table>
       <p class="hint" id="save-status"></p>

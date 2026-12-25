@@ -11,9 +11,14 @@ function testRowHtml(exam) {
   return `
     <li><a class="test-row" href="${examUrl(exam)}">
       <b>${escapeHtml(exam.title)}</b>
-      <span>${total} questions, ${exam.minutes} minutes</span>
+      <span>${total} questions, ${isListening(exam) ? "about " : ""}${exam.minutes} minutes</span>
       <span>${last ? `Last result ${escapeHtml(last.score)} of ${escapeHtml(last.total)}` : "Not taken yet"}</span>
       <span class="home-start">Start</span></a></li>`;
+}
+
+function testGroupHtml(name, exams) {
+  if (!exams.length) return "";
+  return `<li class="test-group">${name}</li>${exams.map(testRowHtml).join("")}`;
 }
 
 /** Every format once, linked to the first test that has it. */
@@ -35,7 +40,9 @@ async function initHome() {
   try {
     const index = await loadData("exam/index.json");
     const exams = await Promise.all(index.exams.map((entry) => loadData(`exam/${encodeURIComponent(entry.id)}.json`)));
-    list.innerHTML = exams.map(testRowHtml).join("") || "<li>There is no practice test in data/exam/ yet.</li>";
+    list.innerHTML = testGroupHtml("Reading", exams.filter((exam) => !isListening(exam)))
+      + testGroupHtml("Listening", exams.filter(isListening))
+      || "<li>There is no practice test in data/exam/ yet.</li>";
     qs("#format-list").innerHTML = formatLinksHtml(exams);
   } catch (err) {
     // A mistake in the structure of a test file ends here too.
