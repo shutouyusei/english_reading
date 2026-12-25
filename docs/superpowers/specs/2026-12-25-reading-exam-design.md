@@ -27,6 +27,13 @@ calculated value for 20 questions, not an official one.
 - A separate screen (`app/ui/exam.html`), not an extension of `reader.js`, which is built
   around one passage. Writing and the other sections can later be added as new part types
 - A missing half is written in place: `mi[ght]`. The gap and its answer come from the same text
+- The screen follows the real test. The bar, its colours and the order of the buttons (Review,
+  Previous, Next at the top right, the time below) come from the ETS sample test; the paragraph
+  across the whole window, the grey gaps, and text left with choices right come from the pictures
+  in the ETS test overview. The sample was not followed as far as a question, so which buttons
+  show there is assumed. Volume and Help are left out because they would do nothing
+- The result is only the score for each task type. Explanations are kept in the data but not shown
+- `exam.html?id=...&part=N` shows one part without time or saving, for development
 - Questions may be left empty. A last step lists what is unanswered before submitting
 - At 0:00 the answers are submitted as they are
 - Results are appended to a new file, `exams.jsonl`. Existing record files are not touched
@@ -38,7 +45,8 @@ calculated value for 20 questions, not an official one.
 2. Exam screen with Complete the Words
 3. The multiple-choice parts
 4. Time limit, automatic submission, result, saving. **Stop here and let the learner try it**
-5. Entry on the dashboard (a plain link on the reading page until then)
+5. Entry on the home page. Done together with the first feedback: the home page now has only the
+   practice test and the list of question formats
 6. `/new-exam` command for more modules
 
 ## Not in this change
@@ -47,4 +55,6 @@ Module 2, adaptive difficulty, the other sections.
 
 Sources: ETS practice test 1
 (<https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf>) and the 2026
-blueprint (<https://www.eu.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf>).
+blueprint (<https://www.eu.ets.org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf>). Layout:
+the test overview (<https://www.ets.org/pdfs/toefl/toefl-ibt-test-overview.pdf>, pages 5 to 8) and
+the interactive sample (<https://www.ets.org/toefl/test-takers/ibt/prepare/sample-test.html>).

@@ -5,19 +5,15 @@
   <title>TOEFL Study</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="dashboard-page">
+<body>
   <header class="site-header">
     <a class="brand" href="index.html">TOEFL Study</a>
   </header>
-  <main class="page dashboard">
-    <h1 id="dash-headline" class="dash-headline">Loading…</h1>
-    <div class="dash-column">
-      <div id="skill-rows" class="sheet"></div>
-      <section id="analysis-next" class="panel"></section>
-    </div>
-    <div class="dash-column">
-      <section id="analysis-breakdown" class="panel fill"></section>
-    </div>
+  <main class="page">
+    <h1 class="list-title">Practice tests</h1>
+    <div id="exam-list"><p class="hint">Loading…</p></div>
+    <h2 class="problem-group">Question formats <span>for development: no time limit, nothing is saved</span></h2>
+    <ul id="format-list" class="problems"></ul>
   </main>
   <footer class="site-footer">
     <p>⚠️ All content is AI-generated. The author is not an English-teaching professional. Unofficial material, not affiliated with ETS or TOEFL.</p>
@@ -27,8 +23,7 @@
   <script src="js/shared/footer.js"></script>
   <script src="js/shared/native-ipc-shim.js"></script>
   <script src="js/shared/stores.js"></script>
-  <script src="js/shared/records.js"></script>
-  <script src="js/home/analysis.js"></script>
-  <script src="js/home/dashboard.js"></script>
+  <script src="js/exam/exam-core.js"></script>
+  <script src="js/home/home.js"></script>
 </body>
 </html>
