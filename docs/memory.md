@@ -25,6 +25,9 @@ Read this at the start of a session. Update it on major decisions.
 - **The home page is the list of practice tests**, simple and in the colours of the test
   (variables at the top of `app/ui/exam.css`). A version where "Start" was a word to complete, with an
   animation, was judged too elaborate (`6e187e6`)
+- **New practice tests come from `/new-exam`.** A fresh agent solves each one without the answers,
+  because the validator cannot see a second right answer. Facts need a source, which goes in the
+  commit message
 - **No explanations after a test for now.** They stay in the JSON files (the validator asks for
   them) and the answers are saved, so a review screen can come back
 - **Records are append-only** and their format must stay readable. `essays.jsonl` and
@@ -34,7 +37,7 @@ Read this at the start of a session. Update it on major decisions.
 
 ## Next
 
-- A `/new-exam` command for more modules, then Module 2 and the other sections
+- Module 2, then the other sections
 
 ## Pitfalls
 

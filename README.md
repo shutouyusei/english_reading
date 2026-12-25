@@ -45,9 +45,8 @@ TOEFL_REPO_ROOT="$(pwd)" app/target/release/app_shell
 
 ## Add problems
 
-There is no command for practice tests yet: add a file to `data/exam/` and check it with
-`scripts/validate_exam.py`.
-For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing` in Claude Code.
+Run `/new-exam` in Claude Code to write and check a new practice test.
+For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing`.
 The app picks up new files without a rebuild.
 
 ## Tests

@@ -49,7 +49,7 @@ calculated value for 20 questions, not an official one.
 4. Time limit, automatic submission, result, saving. **Stop here and let the learner try it**
 5. Entry on the home page. Done together with the first feedback: the home page now has only the
    practice test and the list of question formats
-6. `/new-exam` command for more modules
+6. `/new-exam` command for more modules. Done, and used for test 2
 
 ## Not in this change
 
