@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Validate a passage JSON file against the app schema."""
-import argparse
-import json
+from __future__ import annotations
+
 import sys
-from collections import Counter
-from pathlib import Path
 
 from extract_hard_words import WORD_RE, candidates
+from validation import (
+    CHOICE_KEYS,
+    TOPICS,
+    WORD_COUNT_TOLERANCE,
+    check_answer_spread,
+    missing_fields,
+    run,
+)
 
 REQUIRED_FIELDS = ["id", "title", "topic", "body", "word_count", "added", "questions", "vocab"]
 QUESTION_FIELDS = ["id", "type", "question", "target_word", "choices", "correct", "explanation"]
 QUESTION_TYPES = {"Factual", "Inference", "Vocabulary", "Reference", "Rhetorical Purpose"}
-TOPICS = {"Science", "Society", "History", "Arts", "Environment"}
 VOCAB_FIELDS = ["etymology", "definition", "usage_in_passage", "related_terms", "context_sentence"]
-CHOICE_KEYS = {"A", "B", "C", "D"}
 MAX_SAME_CORRECT = 3
-WORD_COUNT_TOLERANCE = 10
 TARGET_LENGTH_RANGE = (450, 500)
 
 
@@ -28,11 +31,8 @@ def body_word_forms(body: str) -> set[str]:
 
 
 def _validate_question(q: dict, forms: set[str]) -> list[str]:
-    errors: list[str] = []
     qid = q.get("id", "?")
-    for field in QUESTION_FIELDS:
-        if field not in q:
-            errors.append(f"question {qid}: missing field {field}")
+    errors = [f"question {qid}: {error}" for error in missing_fields(q, QUESTION_FIELDS)]
     if q.get("type") not in QUESTION_TYPES:
         errors.append(f"question {qid}: invalid type {q.get('type')!r}")
     if set(q.get("choices", {})) != CHOICE_KEYS:
@@ -49,10 +49,7 @@ def _validate_question(q: dict, forms: set[str]) -> list[str]:
 
 
 def _validate_vocab(word: str, entry: dict, forms: set[str]) -> list[str]:
-    errors: list[str] = []
-    for field in VOCAB_FIELDS:
-        if field not in entry:
-            errors.append(f"vocab {word!r}: missing field {field}")
+    errors = [f"vocab {word!r}: {error}" for error in missing_fields(entry, VOCAB_FIELDS)]
     if word.lower() not in forms:
         errors.append(f"vocab {word!r}: not found in body")
     if word.lower() not in entry.get("context_sentence", "").lower():
@@ -62,7 +59,7 @@ def _validate_vocab(word: str, entry: dict, forms: set[str]) -> list[str]:
 
 def validate(passage: dict) -> list[str]:
     """Return a list of error messages. Empty list means valid."""
-    errors = [f"missing field: {f}" for f in REQUIRED_FIELDS if f not in passage]
+    errors = missing_fields(passage, REQUIRED_FIELDS)
     if errors:
         return errors
 
@@ -79,40 +76,18 @@ def validate(passage: dict) -> list[str]:
     forms = body_word_forms(passage["body"])
     for q in questions:
         errors.extend(_validate_question(q, forms))
-    counts = Counter(q.get("correct") for q in questions)
-    for letter, n in counts.items():
-        if letter in CHOICE_KEYS and n > MAX_SAME_CORRECT:
-            errors.append(f"correct answer {letter} used {n} times (max {MAX_SAME_CORRECT})")
+    errors.extend(check_answer_spread(questions, MAX_SAME_CORRECT))
 
     for word, entry in passage["vocab"].items():
         errors.extend(_validate_vocab(word, entry, forms))
     return errors
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("passage_json", type=Path, help="Path to a passage JSON file")
-    args = parser.parse_args()
-    try:
-        passage = json.loads(args.passage_json.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"ERROR: cannot read passage: {exc}", file=sys.stderr)
-        return 1
-    errors = validate(passage)
+def length_warning(passage: dict) -> str | None:
     actual = len(WORD_RE.findall(passage.get("body", "")))
     low, high = TARGET_LENGTH_RANGE
-    if not low <= actual <= high:
-        print(f"WARNING: body has {actual} words (target {low}-{high})", file=sys.stderr)
-    if errors:
-        for error in errors:
-            print(f"ERROR: {error}", file=sys.stderr)
-        return 1
-    print(
-        f"OK: {passage['id']} is valid ({actual} words, "
-        f"{len(passage['questions'])} questions, {len(passage['vocab'])} vocab entries)"
-    )
-    return 0
+    return None if low <= actual <= high else f"body has {actual} words (target {low}-{high})"
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(run(__doc__, lambda data, _stem: validate(data), length_warning))
