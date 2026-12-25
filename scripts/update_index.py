@@ -24,6 +24,7 @@ SKILLS = {
     "reading": Skill("passage", "passages", ("id", "title", "topic", "word_count", "added")),
     "listening": Skill("listening", "items", ("id", "type", "title", "topic", "word_count", "added")),
     "writing": Skill("writing", "prompts", ("id", "type", "title", "target_minutes", "added")),
+    "exam": Skill("reading", "exams", ("id", "title", "minutes", "added")),
 }
 
 

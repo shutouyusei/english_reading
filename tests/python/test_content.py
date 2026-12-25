@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import validate_exam
 import validate_listening
 import validate_passage
 import validate_writing
@@ -25,6 +26,7 @@ class DataTest(unittest.TestCase):
             "reading": lambda path, data: validate_passage.validate(data),
             "listening": lambda path, data: validate_listening.validate(data),
             "writing": lambda path, data: validate_writing.validate_prompt(data, path.stem),
+            "exam": lambda path, data: validate_exam.validate_exam(data, path.stem),
         }
         for name, check in checks.items():
             paths = sorted((DATA_DIR / name).glob(f"{SKILLS[name].file_prefix}_*.json"))
@@ -66,6 +68,11 @@ class ValidatorTest(unittest.TestCase):
     def test_id_that_does_not_match_the_file_name_is_reported(self):
         errors = validate_writing.validate_prompt(load("writing/writing_001.json"), "writing_999")
         self.assert_reported(errors, "does not match filename")
+
+    def test_gap_that_does_not_hide_the_second_half_is_reported(self):
+        data = load("exam/reading_001.json")
+        data["parts"][0]["text"] = data["parts"][0]["text"].replace("sm[all]", "smal[l]")
+        self.assert_reported(validate_exam.validate_exam(data, "reading_001"), "must be sm[all]")
 
 
 class HardWordsTest(unittest.TestCase):
