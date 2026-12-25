@@ -2,12 +2,14 @@
 
 Read this at the start of a session. Update it on major decisions.
 
-## Current state (2026-12-25)
+## Current state (2026-12-26)
 
 - Desktop app only. No public site, no Anki, no AI calls inside the app
   (design: `superpowers/specs/2026-12-25-app-only-design.md`)
-- The practice test (`app/ui/exam.html`) is the only feature on the home page: a reading,
-  listening, writing or speaking section from start to result. The home page also opens each question format on its own
+- The home page has only full practice tests: the four sections with the same number, one after the other,
+  each saved on its own with the same `run` (`superpowers/specs/2026-12-26-full-test-design.md`). `reading_002`
+  waits for the other three. Folded up below: every question format on its own, for development
+- The sections run in `app/ui/exam.html`
   (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md`, `2026-12-25-reading-module-2-design.md`,
   `2026-12-25-listening-exam-design.md`, `2026-12-25-writing-exam-design.md` and
   `2026-12-25-speaking-exam-design.md`)
@@ -24,8 +26,9 @@ Read this at the start of a session. Update it on major decisions.
   than anything in it (about 200 words)
 - **The practice test copies the layout of the real one**: buttons at the top right, time below
   them, one task in the whole window. Sources are in the design document
-- **The home page is the list of practice tests**, simple and in the colours of the test
-  (variables at the top of `app/ui/exam.css`). A version where "Start" was a word to complete, with an
+- **The home page is the list of full practice tests**, simple and in the colours of the test
+  (variables at the top of `app/ui/exam.css`). The learner found the list of single sections ugly and does not
+  want a mode for training one section yet. A version where "Start" was a word to complete, with an
   animation, was judged too elaborate (`6e187e6`)
 - **New practice tests come from `/new-exam`.** A fresh agent solves each one without the answers,
   because the validator cannot see a second right answer. Facts need a source, which goes in the

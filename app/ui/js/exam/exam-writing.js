@@ -10,7 +10,7 @@ function renderWritingStart() {
     `<tr><td>${moduleName(exam, i)}</td><td>${module.minutes} minutes</td></tr>`);
   show(`
     <div class="exam-page-text">
-      <h1>${escapeHtml(exam.title)}</h1>
+      ${startHeadingHtml()}
       <p>${countQuestions(exam).total} questions, ${exam.minutes} minutes, in ${exam.modules.length} tasks. The clock
         starts when you select <b>Continue</b>.</p>
       <table>${rows.join("")}</table>

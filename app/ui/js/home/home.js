@@ -1,30 +1,37 @@
 "use strict";
 
-/* Home: choose a practice test from the list, or open one question format on its own to look
-   at it while it is being developed. */
+/* Home: the full practice tests, each with its four sections, how far the learner is, and one
+   button. Below them, folded up, every question format on its own, to look at it while it is
+   being developed. */
 
-const examUrl = (exam) => `exam.html?id=${encodeURIComponent(exam.id)}`;
-
-/** The app scores neither the texts of a writing test nor the recordings of a speaking test. */
-function lastResultHtml(exam, last) {
-  if (isSpeaking(exam)) return `Taken on ${new Date(last.finishedAt).toLocaleDateString("en-CA")}`; // 2026-12-25
-  return `${isWriting(exam) ? "Sentences" : "Last result"} ${escapeHtml(last.score)} of ${escapeHtml(last.total)}`;
-}
-
-function testRowHtml(exam) {
-  const { total } = countQuestions(exam);
-  const last = Exams.latest(exam.id);
+function sectionHtml(entry, row) {
   return `
-    <li><a class="test-row" href="${examUrl(exam)}">
-      <b>${escapeHtml(exam.title)}</b>
-      <span>${total} questions, ${hasAudio(exam) ? "about " : ""}${exam.minutes} minutes</span>
-      <span>${last ? lastResultHtml(exam, last) : "Not taken yet"}</span>
-      <span class="home-start">Start</span></a></li>`;
+    <li${row ? ' class="done"' : ""}><b>${sectionOf(entry)}</b>
+      <span>${row ? escapeHtml(rowResult(row)) : `${entry.minutes} min`}</span></li>`;
 }
 
-function testGroupHtml(name, exams) {
-  if (!exams.length) return "";
-  return `<li class="test-group">${name}</li>${exams.map(testRowHtml).join("")}`;
+/** The line below the name of the test. */
+function statusText({ done, next }, sections) {
+  if (!done.size) return `About ${sections.reduce((sum, entry) => sum + entry.minutes, 0)} minutes`;
+  if (next) return `${done.size} of ${sections.length} sections finished`;
+  const last = [...done.values()].map((row) => row.finishedAt).sort().pop();
+  return `Finished on ${new Date(last).toLocaleDateString("en-CA")}`; // 2026-12-25
+}
+
+function testHtml({ number, sections }) {
+  const progress = testProgress(number, sections.flatMap((entry) => Exams.attempts(entry.id)));
+  const { run, done, next } = progress;
+  const fresh = sectionUrl(sections[0].id, newRecordId(`test_${number}`));
+  const underway = Boolean(run && next);
+  return `
+    <article class="test">
+      <div class="test-head">
+        <div><h2>${testTitle(number)}</h2><p>${statusText(progress, sections)}</p></div>
+        ${underway ? `<a class="start-over" href="${fresh}">Start over</a>` : ""}
+        <a class="test-button" href="${underway ? sectionUrl(next, run) : fresh}">${underway ? "Continue" : run ? "Start again" : "Start"}</a>
+      </div>
+      <ol class="test-sections">${sections.map((entry) => sectionHtml(entry, done.get(entry.id))).join("")}</ol>
+    </article>`;
 }
 
 /** Every format once, linked to the first test that has it. */
@@ -34,26 +41,38 @@ function formatLinksHtml(exams) {
     exam.modules.forEach((module, moduleIndex) => module.parts.forEach((part, index) => {
       const label = `${PART_LABELS[part.type]}${part.format ? `: ${part.format}` : ""}`;
       if (links.has(label)) return;
-      links.set(label, `<a href="${examUrl(exam)}&module=${moduleIndex}&part=${index}">${escapeHtml(label)}</a>`);
+      links.set(label, `<a href="exam.html?id=${encodeURIComponent(exam.id)}&module=${moduleIndex}&part=${index}">${escapeHtml(label)}</a>`);
     }));
   }
   return [...links.values()].join("");
+}
+
+async function showFormats(entries) {
+  const list = qs("#format-list");
+  if (!qs("#formats").open || list.querySelector("a")) return;
+  try {
+    const exams = await Promise.all(entries.map((entry) => loadData(`exam/${encodeURIComponent(entry.id)}.json`)));
+    list.innerHTML = formatLinksHtml(exams);
+  } catch (err) {
+    // A mistake in the structure of a test file ends here too.
+    list.textContent = `Could not load the question formats (${err.message}).`;
+  }
 }
 
 async function initHome() {
   await loadRecords(Exams);
   const list = qs("#test-list");
   try {
-    const index = await loadData("exam/index.json");
-    const exams = await Promise.all(index.exams.map((entry) => loadData(`exam/${encodeURIComponent(entry.id)}.json`)));
-    list.innerHTML = ["Reading", "Listening", "Writing", "Speaking"]
-      .map((name) => testGroupHtml(name, exams.filter((exam) => sectionOf(exam) === name))).join("")
-      || "<li>There is no practice test in data/exam/ yet.</li>";
-    qs("#format-list").innerHTML = formatLinksHtml(exams);
+    const { exams } = await loadData("exam/index.json");
+    list.innerHTML = fullTests(exams).map(testHtml).join("")
+      || "<p>There is no complete practice test in data/exam/ yet.</p>";
+    qs("#formats").addEventListener("toggle", () => showFormats(exams));
+    showFormats(exams); // it can be open already
   } catch (err) {
-    // A mistake in the structure of a test file ends here too.
-    list.innerHTML = `<li>Could not load the practice tests (${escapeHtml(err.message)}).</li>`;
+    list.innerHTML = `<p>Could not load the practice tests (${escapeHtml(err.message)}).</p>`;
   }
 }
 
 document.addEventListener("DOMContentLoaded", initHome);
+// With Back the old page can return, whose buttons belong to a section that is finished by now.
+window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });

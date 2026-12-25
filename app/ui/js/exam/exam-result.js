@@ -4,13 +4,13 @@
    Uses the frame and the state of exam.js. */
 
 async function finishExam() {
-  const { exam, finished } = examState;
+  const { exam, finished, run } = examState;
   if (isSpeaking(exam)) await collectRecordings();
   const result = combineResults(finished);
   const elapsedSec = finished.reduce((sum, module) => sum + module.elapsedSec, 0);
-  renderResult(result, elapsedSec);
-  await saveResult({
+  const attempt = {
     examId: exam.id,
+    ...(run && { run }),
     score: result.score,
     total: result.total,
     elapsedSec,
@@ -19,13 +19,22 @@ async function finishExam() {
     modules: finished.map(({ score, total, elapsedSec: seconds, timedOut }) =>
       ({ score, total, elapsedSec: seconds, timedOut })),
     finishedAt: new Date().toISOString(),
-  });
+  };
+  if (nextSection()) renderSectionEnd();
+  else if (run) renderFullResult(attempt);
+  else renderResult(result, elapsedSec);
+  await saveResult(attempt);
 }
 
 async function saveResult(attempt) {
   const status = qs("#save-status");
+  const next = nextSection();
+  // The next section opens only after this one was saved.
+  const leave = (saved) => setButtons(next
+    ? { quit: { label: "Home", run: goHome }, next: { label: "Continue", run: saved && (() => { location.href = sectionUrl(next, examState.run); }) } }
+    : { next: { label: "Home", run: goHome } });
   status.textContent = "Saving…";
-  setButtons({ next: { label: "Home", run: null } });
+  setButtons({ next: { label: next ? "Continue" : "Home", run: null } });
   // When the time ends during a click on "Next", that click must not leave the result.
   const lock = new Promise((done) => setTimeout(done, BREAK_LOCK_MS));
   try {
@@ -33,14 +42,15 @@ async function saveResult(attempt) {
     await Exams.saveAttempt(attempt);
     status.textContent = "Saved.";
     await lock;
+    leave(true);
   } catch (err) {
     await lock;
     status.innerHTML = `<span class="error-text">Could not save the result: ${escapeHtml(err.message)}.
       It is lost if you leave this page.</span>
       <button id="retry-save">Save again</button>`;
     status.querySelector("#retry-save").addEventListener("click", () => saveResult(attempt));
+    leave(false);
   }
-  setButtons({ next: { label: "Home", run: goHome } });
 }
 
 function timeUpText() {

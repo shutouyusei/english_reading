@@ -57,7 +57,7 @@ function renderListeningStart() {
   const { exam } = examState;
   show(`
     <div class="exam-page-text">
-      <h1>${escapeHtml(exam.title)}</h1>
+      ${startHeadingHtml()}
       <p>${countQuestions(exam).total} questions, about ${exam.minutes} minutes, in ${exam.modules.length} modules.</p>
       <p><button id="play-sample">Play a sample</button> <span id="sample-status">Set the volume before you start.</span></p>
       ${taskTableHtml(exam)}

@@ -1,5 +1,5 @@
 ---
-description: Generate a new TOEFL speaking practice test (two tasks, 11 questions), check it, make its audio, and add it to the list on the home page
+description: Generate a new TOEFL speaking practice test (two tasks, 11 questions), check it, make its audio, and add it to the full test with its number
 ---
 
 # /new-speaking-exam — add a new speaking practice test
@@ -66,6 +66,9 @@ misread, reword the sentence and run both again. The audio stays on this compute
 
 ## 7. Update the index
 `python3 scripts/update_index.py exam`
+
+The home page shows a test only when all four sections with the same number are in `data/exam/`. Tell the
+user which of them are still missing.
 `python3 -m unittest discover -s tests/python`
 
 The app picks up the new test without a rebuild.

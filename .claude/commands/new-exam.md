@@ -1,5 +1,5 @@
 ---
-description: Generate a new TOEFL reading practice test (two modules, 40 questions), check it, and add it to the list on the home page
+description: Generate a new TOEFL reading practice test (two modules, 40 questions), check it, and add it to the full test with its number
 ---
 
 # /new-exam — add a new reading practice test
@@ -92,6 +92,9 @@ clearly settles it, then repeat step 3. After larger changes, repeat this step w
 
 ## 5. Update the index and look at it
 `python3 scripts/update_index.py exam`
+
+The home page shows a test only when all four sections with the same number are in `data/exam/`. Tell the
+user which of them are still missing.
 `python3 -m unittest discover -s tests/python`
 
 The app picks up the new test without a rebuild.

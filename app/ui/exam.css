@@ -45,6 +45,8 @@ body.exam-page { height: 100vh; overflow: hidden; background: #fff; }
 .exam-page-text table { width: 100%; border-collapse: collapse; margin: 16px 0; }
 .exam-page-text td { padding: 8px 4px; border-bottom: 1px solid #eee; }
 .exam-page-text td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.exam-page-text h2 { margin: 32px 0 0; font-size: 1.15em; }
+.full-result { font-size: 1.2em; }
 .exam-score { margin: 20px 0 0; font-size: 2.2em; font-weight: 700; color: var(--teal-deep); }
 .error-text { color: var(--danger); }
 .check-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
