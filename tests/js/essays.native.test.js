@@ -12,7 +12,7 @@ function loadEssays(rows, options = {}) {
         essays: {
           postMessage: async (payload) => {
             if (payload.action === "loadAll") return rows;
-            if (payload.action === "saveEssay" || payload.action === "saveGrade") {
+            if (payload.action === "saveEssay") {
               if (options.saveRejects) throw new Error("write failed: permission denied");
               return null;
             }
@@ -68,6 +68,4 @@ test("a failed save rejects and leaves the cache unchanged", async () => {
   await Essays.init();
   await assert.rejects(() => Essays.saveEssay(essayNew), /write failed/);
   assert.equal(Essays.forPrompt("writing_001").length, 1);
-  await assert.rejects(() => Essays.saveGrade(gradeFirst), /write failed/);
-  assert.equal(Essays.get("e_1").grade, null);
 });

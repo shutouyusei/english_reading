@@ -170,11 +170,10 @@ test("summarizer.native.js pairs summaries with their latest analysis", async ()
     window: {
       webkit: {
         messageHandlers: {
-          summarizer: {
+          summaries: {
             async postMessage(payload) {
               calls.push(payload);
               if (payload.action === "loadAll") return rows;
-              if (payload.action === "analyze") return { score: 9, overall: "Great." };
               return null;
             },
           },
@@ -189,11 +188,4 @@ test("summarizer.native.js pairs summaries with their latest analysis", async ()
   const latest = context.window.Summaries.latest("passage_001");
   assert.equal(latest.summary.summaryId, "s1");
   assert.equal(latest.analysis.score, 8);
-
-  const analyzed = await context.window.Summaries.analyze({
-    passageId: "passage_001",
-    summaryText: "Peat holds carbon.",
-  });
-  assert.equal(analyzed.score, 9);
-  assert.equal(calls[1].action, "analyze");
 });

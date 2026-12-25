@@ -1,25 +1,18 @@
-mod advisor;
-mod essays;
-mod generator;
-mod grader;
 mod placeholder;
-mod settings;
-mod store;
-mod summarizer;
+mod records;
 
+use records::{handle_records, RecordLog, ESSAYS, LISTENING, READING, SUMMARIES};
 use serde_json::{Map, Value};
+use std::path::Path;
+use toefl_core::jsonlines_log::JsonLinesFile;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Handler {
     Store,
     Listening,
     Essays,
-    Grader,
-    Advisor,
     Speech,
-    Settings,
-    Generator,
-    Summarizer,
+    Summaries,
 }
 
 #[derive(Debug, PartialEq)]
@@ -59,12 +52,8 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
         "store" => Handler::Store,
         "listening" => Handler::Listening,
         "essays" => Handler::Essays,
-        "grader" => Handler::Grader,
-        "advisor" => Handler::Advisor,
         "speech" => Handler::Speech,
-        "settings" => Handler::Settings,
-        "generator" => Handler::Generator,
-        "summarizer" => Handler::Summarizer,
+        "summaries" => Handler::Summaries,
         other => return Err(IpcParseError::UnknownHandler(other.to_string())),
     };
 
@@ -97,40 +86,19 @@ pub fn format_parse_failure_script(raw: &str, error: &IpcParseError) -> Option<S
     Some(format_resolve_script(request_id, None, Some(&message)))
 }
 
-use std::path::Path;
-use toefl_core::jsonlines_log::JsonLinesFile;
-
 /// Runs the request and returns the JS string that calls `window.__toeflIpcResolve(...)`.
-/// All handlers, including the grader, are expected to run synchronously here. The
-/// caller (main.rs) always calls this from a background thread, so the UI thread is not
-/// blocked (see the error handling section of
-/// docs/superpowers/specs/2026-09-03-cross-platform-shell-design.md).
-pub fn dispatch(request: &IpcRequest, root: &Path, data_dir: &Path) -> String {
+/// Handlers run synchronously. The caller (main.rs) always calls this from a background
+/// thread, so the UI thread is not blocked.
+pub fn dispatch(request: &IpcRequest, data_dir: &Path) -> String {
+    let records = |spec: &RecordLog| {
+        handle_records(&request.payload, spec, &JsonLinesFile::new(data_dir, spec.file_name))
+    };
     let result = match request.handler {
-        Handler::Store => {
-            let log = JsonLinesFile::new(data_dir, "attempts.jsonl");
-            store::handle_log_store(&request.payload, &log)
-        }
-        Handler::Listening => {
-            let log = JsonLinesFile::new(data_dir, "listening.jsonl");
-            store::handle_log_store(&request.payload, &log)
-        }
-        Handler::Essays => {
-            let log = JsonLinesFile::new(data_dir, "essays.jsonl");
-            essays::handle_essays(&request.payload, &log)
-        }
-        Handler::Grader => grader::handle_grader(&request.payload, root, data_dir).map(Some),
-        Handler::Advisor => {
-            let log = JsonLinesFile::new(data_dir, "advice.jsonl");
-            advisor::handle_advisor(&request.payload, root, data_dir, &log).map(Some)
-        }
+        Handler::Store => records(&READING),
+        Handler::Listening => records(&LISTENING),
+        Handler::Essays => records(&ESSAYS),
+        Handler::Summaries => records(&SUMMARIES),
         Handler::Speech => placeholder::handle_speech(&request.payload).map(Some),
-        Handler::Settings => settings::handle_settings(&request.payload, data_dir).map(Some),
-        Handler::Generator => generator::handle_generator(&request.payload, root, data_dir).map(Some),
-        Handler::Summarizer => {
-            let log = JsonLinesFile::new(data_dir, "summaries.jsonl");
-            summarizer::handle_summarizer(&request.payload, root, data_dir, &log)
-        }
     };
 
     match result {
@@ -162,12 +130,8 @@ mod tests {
             ("store", Handler::Store),
             ("listening", Handler::Listening),
             ("essays", Handler::Essays),
-            ("grader", Handler::Grader),
-            ("advisor", Handler::Advisor),
             ("speech", Handler::Speech),
-            ("settings", Handler::Settings),
-            ("generator", Handler::Generator),
-            ("summarizer", Handler::Summarizer),
+            ("summaries", Handler::Summaries),
         ] {
             let raw = format!(r#"{{"requestId":"1","handler":"{name}","action":"x"}}"#);
             let parsed = parse_ipc_request(&raw).unwrap();
@@ -197,19 +161,19 @@ mod tests {
             r#"{"requestId":"1","handler":"listening","action":"saveAttempt","attempt":{"listeningId":"l1"}}"#,
         )
         .unwrap();
-        dispatch(&save, &dir, &dir);
+        dispatch(&save, &dir);
 
         let store_load = parse_ipc_request(r#"{"requestId":"2","handler":"store","action":"loadAll"}"#).unwrap();
-        assert_eq!(dispatch(&store_load, &dir, &dir), r#"window.__toeflIpcResolve("2", [], null)"#);
+        assert_eq!(dispatch(&store_load, &dir), r#"window.__toeflIpcResolve("2", [], null)"#);
 
         let listening_load =
             parse_ipc_request(r#"{"requestId":"3","handler":"listening","action":"loadAll"}"#).unwrap();
-        let script = dispatch(&listening_load, &dir, &dir);
+        let script = dispatch(&listening_load, &dir);
         assert!(script.contains("l1"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    fn uuid_like() -> String {
+    pub(crate) fn uuid_like() -> String {
         use std::sync::atomic::{AtomicU64, Ordering};
         use std::time::{SystemTime, UNIX_EPOCH};
         static COUNTER: AtomicU64 = AtomicU64::new(0);

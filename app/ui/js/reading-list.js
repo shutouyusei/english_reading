@@ -29,13 +29,4 @@ function loadReadingList() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadReadingList();
-  if (window.SettingsModal) window.SettingsModal.initHeader();
-  const makeBtn = document.querySelector("#make-problem");
-  if (makeBtn && window.GeneratorModal) {
-    makeBtn.addEventListener("click", () => {
-      window.GeneratorModal.open({ skill: "reading", onCreated: loadReadingList });
-    });
-  }
-});
+document.addEventListener("DOMContentLoaded", loadReadingList);

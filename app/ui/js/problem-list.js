@@ -15,7 +15,7 @@ const STATUS_BLOCK_CLASS = { todo: "block", retry: "block pending", done: "block
 
 /** records: the problem's records as {ratio, label}, newest first (see records.js).
     doneAt: the ratio from which the problem counts as done.
-    A problem tried without a score yet (awaiting grading, or finished too fast to count)
+    A problem tried without a score yet (not graded, or finished too fast to count)
     is worth a retry. */
 function problemStatus(records, doneAt = 1) {
   if (!records.length) return { status: "todo", label: "" };

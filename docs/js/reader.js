@@ -18,12 +18,10 @@ async function init() {
   } catch (err) {
     console.warn("Could not load study records:", err);
   }
-  if (window.Summaries) {
-    try {
-      await window.Summaries.init();
-    } catch (err) {
-      console.warn("Could not load summary records:", err);
-    }
+  try {
+    await Summaries.init();
+  } catch (err) {
+    console.warn("Could not load summary records:", err);
   }
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "";
@@ -59,7 +57,7 @@ function renderError(message) {
 
 function startSolveMode() {
   stopTimer();
-  if (typeof stopSummaryTimers === "function") stopSummaryTimers();
+  stopSummaryTimers();
   state.current = 0;
   state.answers = state.passage.questions.map(() => null);
   state.startedAt = Date.now();
@@ -211,7 +209,7 @@ async function finishSolve() {
 
 function startStudyMode() {
   stopTimer();
-  if (typeof stopSummaryTimers === "function") stopSummaryTimers();
+  stopSummaryTimers();
   qs("#header-status").innerHTML =
     `<a href="#" id="resolve-link">✏️ Solve again</a> · ` +
     `<a href="#" id="study-summarize-link">📝 Summarize</a>`;

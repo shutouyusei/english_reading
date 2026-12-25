@@ -42,13 +42,4 @@ function loadWritingList() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadWritingList();
-  if (window.SettingsModal) window.SettingsModal.initHeader();
-  const makeBtn = document.querySelector("#make-problem");
-  if (makeBtn && window.GeneratorModal) {
-    makeBtn.addEventListener("click", () => {
-      window.GeneratorModal.open({ skill: "writing", onCreated: loadWritingList });
-    });
-  }
-});
+document.addEventListener("DOMContentLoaded", loadWritingList);

@@ -41,7 +41,7 @@ test("an ungraded essay counts as done but does not enter the average", () => {
   const invalid = essayRecord({
     essay: { writtenAt: "2026-08-15T00:00:00.000Z" }, grade: { overall: "high" },
   });
-  assert.equal(ungraded.label, "Awaiting grading");
+  assert.equal(ungraded.label, "Not graded");
   assert.equal(invalid.ratio, null);
 
   const summary = summarize(ITEMS, recordsFrom({ passage_001: [ungraded, graded], passage_002: [invalid] }));

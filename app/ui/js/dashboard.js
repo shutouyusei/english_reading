@@ -1,8 +1,8 @@
 "use strict";
 
 /* Dashboard (app home), laid out to fit one window without scrolling: a score sheet
-   with one row per skill in the order of the test, an analysis of where points are
-   lost (rules from analysis.js) and, on request, written advice from Claude.
+   with one row per skill in the order of the test, and an analysis of where points are
+   lost with what to do next (rules from analysis.js).
    summarize is pure and exported for tests; the rest loads the data and renders the
    page. Record helpers come from records.js. */
 
@@ -145,8 +145,6 @@ function headlineText(skills) {
   return `${done} of ${total} question sets done.`;
 }
 
-// ---- Analysis (rules) -------------------------------------------------------------
-
 /** Reading and listening: pairs the latest real attempt at each set with that set's
     questions. A set whose question file cannot be loaded is left out. */
 async function collectAnswered(skill) {
@@ -161,11 +159,7 @@ async function collectAnswered(skill) {
       const res = await fetch(`${window.DATA_BASE || ""}${skill.detailUrl(item.id)}`, { cache: "no-cache" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const detail = await res.json();
-      result.sets.push({
-        title: item.title, topic: item.topic, questions: detail.questions,
-        answers: usable.answers || [], score: usable.score, total: usable.total,
-        seconds: usable.elapsedSec,
-      });
+      result.sets.push({ questions: detail.questions, answers: usable.answers || [] });
     } catch (err) {
       console.warn(`Could not load the questions of ${item.id}:`, err);
     }
@@ -173,7 +167,7 @@ async function collectAnswered(skill) {
   return result;
 }
 
-/** Writing: the latest valid grade of each prompt. An essay still awaiting grading
+/** Writing: the latest valid grade of each prompt. An essay without a grade
     counts as tried, so it is not offered again as "new". */
 function collectWriting(skill) {
   const grades = [];
@@ -204,8 +198,6 @@ async function buildAnalysis(skills) {
     readingRows: typeBreakdown(reading.sets),
     listeningRows: typeBreakdown(listening.sets),
     writingRows: criteriaBreakdown(writing.grades),
-    readingSets: reading.sets,
-    listeningSets: listening.sets,
     setsAnalysed: reading.sets.length + listening.sets.length,
     rushed: reading.rushed + listening.rushed,
     nextSets,
@@ -258,98 +250,6 @@ function nextPanelHtml(analysis) {
       : `<p class="hint">Every set is done with a full score.</p>`}`;
 }
 
-// ---- Advice from AI ---------------------------------------------------------------
-
-/** What is sent to the AI provider: numbers and titles only, never the learner's essays. */
-function statsForAdvisor(skills, analysis) {
-  const typeRows = (rows) => rows.map((row) => ({ type: row.name, correct: row.value, answered: row.max }));
-  const setRows = (skill, sets) => sets.map((set) => ({
-    skill, title: set.title, topic: set.topic, score: set.score, total: set.total, seconds: set.seconds,
-  }));
-  return {
-    skills: skills.filter((skill) => skill.summary)
-      .map((skill) => ({ skill: skill.label, done: skill.summary.done, total: skill.summary.total })),
-    question_types: { reading: typeRows(analysis.readingRows), listening: typeRows(analysis.listeningRows) },
-    criteria: analysis.writingRows.map((row) => ({ name: row.name, average_out_of_5: row.value })),
-    sets: [...setRows("Reading", analysis.readingSets), ...setRows("Listening", analysis.listeningSets)],
-    skipped_rushed_attempts: analysis.rushed,
-    not_available_yet: [
-      "Listening (temporarily disabled)",
-      "Writing (temporarily disabled)",
-      "Speaking",
-    ],
-    next_sets: analysis.nextSets.map((next) => ({ skill: next.skill, title: next.title, reason: next.reason })),
-  };
-}
-
-// The advice is whatever JSON the LLM returned, with no type guarantee, so only strings
-// are shown and everything goes through escapeHtml.
-function adviceBodyHtml(row, fallbackProvider) {
-  const advice = row && row.advice ? row.advice : {};
-  const author = (row && typeof row.provider === "string" && row.provider.trim())
-    ? row.provider.trim()
-    : (fallbackProvider || "AI");
-  const text = (value) => (typeof value === "string" ? escapeHtml(value) : "");
-  const focus = (Array.isArray(advice.focus) ? advice.focus : [])
-    .filter((entry) => entry && typeof entry.area === "string" && typeof entry.advice === "string")
-    .map((entry) => `<li><b>${escapeHtml(entry.area)}</b> ${escapeHtml(entry.advice)}</li>`);
-  if (!text(advice.summary) && !focus.length && !text(advice.next_step)) {
-    return `<p class="error">${escapeHtml(author)}'s answer could not be read. Ask again.</p>`;
-  }
-  return `
-    <p>${text(advice.summary)}</p>
-    ${focus.length ? `<ul class="advice">${focus.join("")}</ul>` : ""}
-    ${text(advice.next_step) ? `<p><b>Next session</b> ${text(advice.next_step)}</p>` : ""}
-    <p class="hint">Written by ${escapeHtml(author)} on ${escapeHtml(dateLabel(String(row.createdAt || "")))}. AI advice can be wrong.</p>`;
-}
-
-function askProviderTitle(providerLabel) {
-  return `Sends your scores and set titles (no essay text) to ${providerLabel}. Takes 10 to 20 seconds.`;
-}
-
-function advicePanelHtml(providerLabel, action, body) {
-  return `<div class="panel-heading"><h2>Advice from ${escapeHtml(providerLabel)}</h2>${action}</div>${body}`;
-}
-
-function renderAdvicePanel(container, stats, row, errorMessage, providerLabel, onRowUpdate) {
-  const label = providerLabel || "AI";
-  const hasData = stats.sets.length > 0 || stats.criteria.length > 0;
-  const error = errorMessage ? `<p class="error">Could not get advice: ${escapeHtml(errorMessage)}</p>` : "";
-  const saved = row ? adviceBodyHtml(row, label) : "";
-  const empty = hasData
-    ? `<p class="hint">${escapeHtml(label)} reads the numbers on this page and writes a short plan. It takes 10 to 20 seconds.</p>`
-    : `<p class="hint">Finish a question set first; ${escapeHtml(label)} needs some results to work from.</p>`;
-  const action = hasData
-    ? `<button id="ask-advisor" class="primary" title="${escapeHtml(askProviderTitle(label))}">${row ? "Ask again" : `Ask ${escapeHtml(label)}`}</button>`
-    : "";
-  container.innerHTML = advicePanelHtml(label, action, error + (saved || empty));
-
-  const button = container.querySelector("#ask-advisor");
-  if (!button) return;
-  button.addEventListener("click", async () => {
-    const started = Date.now();
-    container.innerHTML = advicePanelHtml(
-      label,
-      `<span class="meta">Asking ${escapeHtml(label)}… <span id="advice-elapsed">0</span>s</span>`,
-      saved,
-    );
-    const tick = setInterval(() => {
-      const elapsed = container.querySelector("#advice-elapsed");
-      if (elapsed) elapsed.textContent = String(Math.floor((Date.now() - started) / 1000));
-    }, 1000);
-    try {
-      const updated = await Advisor.advise(stats);
-      const nextLabel = (updated && typeof updated.provider === "string" && updated.provider) || label;
-      if (typeof onRowUpdate === "function") onRowUpdate(updated);
-      renderAdvicePanel(container, stats, updated, null, nextLabel, onRowUpdate);
-    } catch (err) {
-      renderAdvicePanel(container, stats, row, err && err.message ? err.message : String(err), label, onRowUpdate);
-    } finally {
-      clearInterval(tick);
-    }
-  });
-}
-
 async function initDashboard() {
   const skills = await Promise.all(skillDefinitions().map(loadSkill));
   document.querySelector("#dash-headline").textContent = headlineText(skills);
@@ -358,44 +258,6 @@ async function initDashboard() {
   const analysis = await buildAnalysis(skills);
   document.querySelector("#analysis-breakdown").innerHTML = breakdownPanelHtml(analysis);
   document.querySelector("#analysis-next").innerHTML = nextPanelHtml(analysis);
-
-  let latest = null;
-  let providerLabel = "AI";
-  let configError = null;
-  try {
-    latest = await Advisor.latest();
-  } catch (err) {
-    console.warn("Could not load the saved advice:", err);
-  }
-  if (typeof Advisor.info === "function") {
-    try {
-      const info = await Advisor.info();
-      if (info && typeof info.provider === "string" && info.provider.trim()) {
-        providerLabel = info.provider.trim();
-      }
-    } catch (err) {
-      configError = err && err.message ? err.message : String(err);
-    }
-  }
-  const adviceContainer = document.querySelector("#ai-advice");
-  const adviceStats = statsForAdvisor(skills, analysis);
-  const drawAdvice = (row, err, label) => {
-    latest = row;
-    providerLabel = label;
-    renderAdvicePanel(adviceContainer, adviceStats, row, err, label, (updated) => {
-      latest = updated;
-    });
-  };
-
-  drawAdvice(latest, configError, providerLabel);
-
-  if (window.SettingsModal) {
-    window.SettingsModal.initHeader((saved) => {
-      const resolvedAdvise = saved && saved.resolved && saved.resolved.advise;
-      const nextLabel = (resolvedAdvise && resolvedAdvise.provider) || "AI";
-      drawAdvice(latest, null, nextLabel);
-    });
-  }
 }
 
 if (typeof document !== "undefined") {

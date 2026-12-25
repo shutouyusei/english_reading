@@ -1,8 +1,7 @@
 "use strict";
 
-/* Switches between writing -> grading -> result on one screen.
-   Pressing the grade button saves the essay first, and only then starts grading.
-   With this order, the written text survives even if the app dies during grading. */
+/* Switches between writing and the saved essay on one screen. An essay graded by an
+   earlier version of the app still shows its grade. */
 
 const state = {
   prompt: null,
@@ -39,8 +38,8 @@ async function initEditor() {
   const previous = Essays.latest(promptId);
   if (previous && previous.grade) {
     showResult(previous.essay, previous.grade);
-  } else if (previous && !previous.grade) {
-    showUngraded(previous.essay);
+  } else if (previous) {
+    showSubmitted(previous.essay);
   } else {
     showWriting();
   }
@@ -82,14 +81,13 @@ function showWriting(initialText = "") {
     </div>
     <textarea id="essay-input" placeholder="Write your essay here">${esc(initialText)}</textarea>
     <p class="meta"><span id="word-count">0</span> words</p>
-    <button id="submit-button" class="button primary" disabled>Grade</button>`;
+    <button id="submit-button" class="button primary" disabled>Finish</button>`;
 
   const input = document.querySelector("#essay-input");
   const button = document.querySelector("#submit-button");
   const syncCounter = () => {
     const words = countWords(input.value);
     document.querySelector("#word-count").textContent = words;
-    // Sending empty text to Claude returns no meaningful grade. Do not waste the quota.
     button.disabled = words === 0;
   };
   input.addEventListener("input", syncCounter);
@@ -124,7 +122,7 @@ function formatMinSec(sec) {
   return `${Math.floor(sec / 60)}m ${sec % 60}s`;
 }
 
-// --- Submit and grade ---
+// --- Submit ---
 
 async function submitEssay(text) {
   stopTimer();
@@ -136,13 +134,17 @@ async function submitEssay(text) {
     elapsedSec: state.elapsedSec,
     writtenAt: new Date().toISOString(),
   };
+  await saveEssay(essay);
+}
+
+async function saveEssay(essay) {
   try {
     await Essays.saveEssay(essay);
   } catch (err) {
-    showError(essay, `Could not save: ${err.message}`);
+    showSaveError(essay, err.message);
     return;
   }
-  await runGrading(essay);
+  showSubmitted(essay);
 }
 
 function newEssayId() {
@@ -151,53 +153,10 @@ function newEssayId() {
   return `e_${stamp}_${salt}`;
 }
 
-async function runGrading(essay) {
-  showGrading();
-  let grade;
-  try {
-    grade = await Grader.grade({
-      promptId: essay.promptId,
-      promptType: essay.promptType,
-      essayText: essay.text,
-    });
-  } catch (err) {
-    showError(essay, err.message || String(err));
-    return;
-  }
-  const row = { ...grade, essayId: essay.essayId, gradedAt: new Date().toISOString() };
-  try {
-    await Essays.saveGrade(row);
-  } catch (err) {
-    showError(essay, `Could not save the grading result: ${err.message}`);
-    return;
-  }
-  showResult(essay, row);
-}
-
-function showGrading() {
-  document.querySelector("#header-status").textContent = "";
-  const startedAt = Date.now();
-  document.querySelector("#right-pane").innerHTML = `
-    <div class="grading">
-      <p>Grading…</p>
-      <p class="meta">Usually takes 15-20 seconds. <span id="grading-elapsed">0</span>s elapsed</p>
-      <p class="hint">Your essay is already saved, so you can close this screen.<br>
-        It stays in the list as "Awaiting grading".</p>
-      <div class="card-actions">
-        <a class="button" href="writing.html">Back to the list</a>
-      </div>
-    </div>`;
-  const tick = setInterval(() => {
-    const label = document.querySelector("#grading-elapsed");
-    if (!label) { clearInterval(tick); return; }
-    label.textContent = Math.floor((Date.now() - startedAt) / 1000);
-  }, 1000);
-}
-
 // --- Result ---
 
-// The grade is the JSON the grading AI returned, as is, and its types are guaranteed
-// nowhere (it is saved verbatim to essays.jsonl and re-read on every launch).
+// The grade is JSON an AI returned, saved verbatim to essays.jsonl, and its types are
+// guaranteed nowhere.
 // Always escape it before inserting it into innerHTML.
 // If overall is not a finite number from 0 to 5, fall back to showing "?"
 // (same idea as badgeHtml in app/ui/js/writing-list.js).
@@ -241,34 +200,32 @@ function showResult(essay, grade) {
     .addEventListener("click", () => { state.elapsedSec = 0; showWriting(); });
 }
 
-function showUngraded(essay) {
+function showSubmitted(essay) {
+  document.querySelector("#header-status").textContent = "";
   document.querySelector("#right-pane").innerHTML = `
-    <div class="pane-header"><h3>Awaiting grading</h3></div>
-    <p class="meta">Written in ${formatMinSec(essay.elapsedSec)} · ${countWords(essay.text)} words</p>
+    <div class="pane-header"><h3>Saved</h3></div>
+    <p class="meta">Written in ${formatMinSec(essay.elapsedSec)} · ${countWords(essay.text)} words · Not graded</p>
     <pre class="essay-text">${esc(essay.text)}</pre>
     <div class="card-actions">
-      <button id="grade-button" class="button primary">Grade</button>
-      <button id="rewrite-button" class="button">Revise</button>
+      <button id="rewrite-button" class="button primary">Revise</button>
+      <a class="button" href="writing.html">Back to the list</a>
     </div>`;
-  document.querySelector("#grade-button")
-    .addEventListener("click", () => runGrading(essay));
   document.querySelector("#rewrite-button")
     .addEventListener("click", () => { state.elapsedSec = 0; showWriting(essay.text); });
 }
 
-function showError(essay, message) {
+function showSaveError(essay, message) {
   document.querySelector("#header-status").textContent = "";
   document.querySelector("#right-pane").innerHTML = `
-    <div class="pane-header"><h3>Could not grade</h3></div>
+    <div class="pane-header"><h3>Could not save</h3></div>
     <p class="error">${esc(message)}</p>
-    <p class="hint">Your essay is saved.</p>
+    <p class="hint">Your essay is not saved yet. Try again, or copy the text below.</p>
     <pre class="essay-text">${esc(essay.text)}</pre>
     <div class="card-actions">
-      <button id="retry-button" class="button primary">Grade again</button>
-      <a class="button" href="writing.html">Back to the list</a>
+      <button id="retry-button" class="button primary">Save again</button>
     </div>`;
   document.querySelector("#retry-button")
-    .addEventListener("click", () => runGrading(essay));
+    .addEventListener("click", () => saveEssay(essay));
 }
 
 // HTML escaping uses escapeHtml from docs/js/escape.js.

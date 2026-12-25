@@ -2,9 +2,9 @@
 
 /* Storage layer (writing, app build). The native side (app-shell) appends to
    essays.jsonl in the data directory.
-   The file mixes essay rows and grade rows, so they are matched by essayId into
-   {essay, grade} pairs. It is append-only, so re-grading only adds another
-   grade row. The one with the latest gradedAt is used. */
+   The app adds essay rows. Grade rows come from earlier versions of the app, which
+   could grade; they are matched by essayId into {essay, grade} pairs, and the one with
+   the latest gradedAt is used. */
 
 const _byPrompt = new Map();   // promptId -> Entry[] (newest first)
 const _byEssayId = new Map();  // essayId  -> Entry
@@ -64,10 +64,5 @@ window.Essays = {
     const list = _byPrompt.get(essay.promptId) || [];
     list.unshift(entry);
     _byPrompt.set(essay.promptId, list);
-  },
-  async saveGrade(grade) {
-    await _callEssays({ action: "saveGrade", grade });
-    const entry = _byEssayId.get(grade.essayId);
-    if (entry) entry.grade = grade;
   },
 };

@@ -40,7 +40,7 @@ function essayRecord(entry) {
   return {
     at: String(entry.essay.writtenAt || ""),
     ratio: valid ? overall / 5 : null,
-    label: valid ? `${overall}/5` : "Awaiting grading",
+    label: valid ? `${overall}/5` : "Not graded",
   };
 }
 

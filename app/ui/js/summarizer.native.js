@@ -1,14 +1,14 @@
 "use strict";
 
-/* Storage and AI analysis bridge for Reading Summary mode (app build).
-   Backed by summaries.jsonl on the native side (app-shell), mixing summary rows
-   and analysis rows matched by summaryId. */
+/* Storage layer (reading summaries). The native side (app-shell) appends to
+   summaries.jsonl. The app adds summary rows. Analysis rows come from earlier versions
+   of the app, which could analyse; they are matched by summaryId. */
 
 const _summaryByPassage = new Map(); // passageId -> Entry[] (newest first)
 const _summaryById = new Map();      // summaryId -> Entry
 
 async function _callSummarizer(payload) {
-  return window.webkit.messageHandlers.summarizer.postMessage(payload);
+  return window.webkit.messageHandlers.summaries.postMessage(payload);
 }
 
 function _latestAnalyses(rows) {
@@ -59,13 +59,5 @@ window.Summaries = {
     const list = _summaryByPassage.get(summary.passageId) || [];
     list.unshift(entry);
     _summaryByPassage.set(summary.passageId, list);
-  },
-  async saveAnalysis(analysis) {
-    await _callSummarizer({ action: "saveAnalysis", analysis });
-    const entry = _summaryById.get(analysis.summaryId);
-    if (entry) entry.analysis = analysis;
-  },
-  async analyze({ passageId, summaryText }) {
-    return _callSummarizer({ action: "analyze", passageId, summaryText });
   },
 };

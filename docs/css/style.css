@@ -442,7 +442,7 @@ a.skill-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3
 .metrics-header h4, .section-heading-row h4 { margin: 0; font-size: .95em; }
 .summary-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
 }
 .metric-card {

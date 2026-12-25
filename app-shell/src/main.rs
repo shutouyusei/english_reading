@@ -34,16 +34,14 @@ fn main() -> wry::Result<()> {
 
     let ipc_handler = {
         let proxy = event_loop.create_proxy();
-        let root = repo_root.clone();
         let data_dir = data_dir.clone();
         move |req: wry::http::Request<String>| {
             let raw = req.body().clone();
             let proxy = proxy.clone();
-            let root = root.clone();
             let data_dir = data_dir.clone();
             std::thread::spawn(move || match ipc::parse_ipc_request(&raw) {
                 Ok(request) => {
-                    let script = ipc::dispatch(&request, &root, &data_dir);
+                    let script = ipc::dispatch(&request, &data_dir);
                     let _ = proxy.send_event(UserEvent::EvaluateScript(script));
                 }
                 Err(error) => {

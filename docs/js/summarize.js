@@ -366,16 +366,16 @@ function startSummarizeMode(options = {}) {
   summaryUiState.editingTargets = false;
   summaryUiState.copyDraft = "";
 
-  const latest = !options.forceNew && window.Summaries ? window.Summaries.latest(passage.id) : null;
-  if (latest && latest.analysis && !options.forceNew) {
+  const latest = options.forceNew ? null : Summaries.latest(passage.id);
+  if (latest) {
     showSummaryReview(latest);
     return;
   }
 
-  renderSummarizeTraining(options.initialText || "", latest);
+  renderSummarizeTraining(options.initialText || "");
 }
 
-function renderSummarizeTraining(initialText, previousEntry) {
+function renderSummarizeTraining(initialText) {
   const passage = state.passage;
   const total = summaryUiState.split.totalSentences;
   const targets = loadSummaryTargets();
@@ -391,25 +391,20 @@ function renderSummarizeTraining(initialText, previousEntry) {
 
   renderBlurrablePassage();
 
-  const reviewLinkHtml = previousEntry && previousEntry.analysis
-    ? `<button id="view-last-review" type="button">View last review</button>`
-    : "";
-
   qs("#right-pane").innerHTML = `
     <div class="summary-editor">
       <div class="summary-editor-top">
         <div>
           <h3 class="summary-heading">Summarize in English</h3>
           <p class="hint">Write one line per sentence (no line break inside a sentence). Press <b>Enter</b> when a sentence ends to blur it. Move up to an earlier line to unblur.</p>
-          <p class="hint">Target: <b>${targets.score}/10</b> · <b>≤ ${formatElapsed(targetSec)}</b> · <b>≥ ${targets.paceWpm} WPM</b></p>
+          <p class="hint">Target: <b>≤ ${formatElapsed(targetSec)}</b> · <b>≥ ${targets.paceWpm} WPM</b></p>
         </div>
       </div>
       <textarea id="summary-input" class="summary-input" placeholder="Line 1: summarize sentence 1 in simple English, then press Enter for sentence 2...">${escapeHtml(initialText)}</textarea>
       <div class="summary-meta-row">
         <span id="summary-line-counter" class="hint">Line 1 of ${total} · 0 words</span>
         <div class="btn-row">
-          ${reviewLinkHtml}
-          <button id="summary-submit" class="primary" disabled>Finish &amp; Analyze</button>
+          <button id="summary-submit" class="primary" disabled>Finish</button>
         </div>
       </div>
     </div>`;
@@ -440,14 +435,6 @@ function renderSummarizeTraining(initialText, previousEntry) {
   }
 
   submitBtn.addEventListener("click", () => finishSummarize(input.value));
-
-  const viewLastBtn = qs("#view-last-review");
-  if (viewLastBtn && previousEntry && previousEntry.analysis) {
-    viewLastBtn.addEventListener("click", () => {
-      stopSummaryTimers();
-      showSummaryReview(previousEntry);
-    });
-  }
 
   summaryUiState.timerId = setInterval(() => {
     summaryUiState.elapsedSec = Math.floor((Date.now() - summaryUiState.startedAt) / 1000);
@@ -517,71 +504,21 @@ async function finishSummarize(summaryText) {
     el.classList.remove("blurred", "current");
   });
 
-  if (!window.Summaries) {
-    showWebSelfReview(summary);
-    return;
-  }
+  await saveAndReview(summary);
+}
 
+async function saveAndReview(summary) {
   try {
-    await window.Summaries.saveSummary(summary);
+    await Summaries.saveSummary(summary);
   } catch (err) {
     showSummaryError(summary, `Could not save your summary: ${err.message}`);
     return;
   }
-
-  await runSummaryAnalysis(summary);
-}
-
-async function runSummaryAnalysis(summary) {
-  showSummaryAnalyzing();
-  let analysis;
-  try {
-    analysis = await window.Summaries.analyze({
-      passageId: summary.passageId,
-      summaryText: summary.text,
-    });
-  } catch (err) {
-    showSummaryError(summary, err.message || String(err));
-    return;
-  }
-
-  const row = {
-    ...analysis,
-    summaryId: summary.summaryId,
-    analyzedAt: new Date().toISOString(),
-  };
-  try {
-    await window.Summaries.saveAnalysis(row);
-  } catch (err) {
-    showSummaryError(summary, `Could not save the analysis: ${err.message}`);
-    return;
-  }
-
-  summaryUiState.copyDraft = "";
-  showSummaryReview({ summary, analysis: row });
-}
-
-function showSummaryAnalyzing() {
-  const startedAt = Date.now();
-  qs("#header-status").innerHTML = `Analyzing… | ${summaryHeaderLinks()}`;
-  bindHeaderModeLinks();
-  qs("#right-pane").innerHTML = `
-    <div class="grading">
-      <p><b>Analyzing your summary…</b></p>
-      <p class="hint">Usually takes 10–20 seconds. <span id="summary-analyzing-elapsed">0</span>s elapsed</p>
-    </div>`;
-  const tick = setInterval(() => {
-    const el = qs("#summary-analyzing-elapsed");
-    if (!el) {
-      clearInterval(tick);
-      return;
-    }
-    el.textContent = String(Math.floor((Date.now() - startedAt) / 1000));
-  }, 1000);
+  showSummaryReview({ summary, analysis: null });
 }
 
 function showSummaryError(summary, message) {
-  qs("#header-status").innerHTML = `⚠ Analysis failed | ${summaryHeaderLinks()}`;
+  qs("#header-status").innerHTML = `⚠ Not saved | ${summaryHeaderLinks()}`;
   bindHeaderModeLinks();
   qs("#right-pane").innerHTML = `
     <div class="summary-review">
@@ -589,26 +526,13 @@ function showSummaryError(summary, message) {
       <p class="hint">Your summary is kept below so you will not lose it.</p>
       <pre class="essay-text">${escapeHtml(summary.text)}</pre>
       <div class="btn-row">
-        <button id="retry-analyze" class="primary">Retry analysis</button>
+        <button id="retry-save" class="primary">Save again</button>
         <button id="edit-summary-again">Edit summary</button>
       </div>
     </div>`;
-  qs("#retry-analyze").addEventListener("click", () => runSummaryAnalysis(summary));
+  qs("#retry-save").addEventListener("click", () => saveAndReview(summary));
   qs("#edit-summary-again").addEventListener("click", () =>
     startSummarizeMode({ forceNew: true, initialText: summary.text }));
-}
-
-function showWebSelfReview(summary) {
-  const entry = {
-    summary,
-    analysis: {
-      score: null,
-      overall: "AI summary analysis is available in the desktop app. You can review your summary alongside the passage and click any word for vocabulary notes.",
-      issues: [],
-      model_summary: "",
-    },
-  };
-  showSummaryReview(entry);
 }
 
 /* ---------- Review Screen ---------- */
@@ -719,11 +643,7 @@ function renderTargetMetricCards(summary, review, targets) {
           <span class="metric-status">${evalResult.score.met ? "✓ Met" : `${evalResult.score.diff} pt`}</span>
         </div>
       </div>`
-    : `<div class="metric-card">
-        <div class="metric-label">Score</div>
-        <div class="metric-value">—</div>
-        <div class="metric-target">Target: ≥ ${evalResult.targets.score}/10</div>
-      </div>`;
+    : "";
 
   const timeCard = `<div class="metric-card ${evalResult.time.met ? "met" : "missed"}">
       <div class="metric-label">Time</div>
@@ -749,9 +669,9 @@ function renderTargetMetricCards(summary, review, targets) {
 
   const targetEditorHtml = summaryUiState.editingTargets
     ? `<form id="targets-form" class="targets-editor">
-        <label>Target score (1–10)
+        ${evalResult.score ? `<label>Target score (1–10)
           <input id="target-score-input" type="number" min="1" max="10" value="${evalResult.targets.score}">
-        </label>
+        </label>` : ""}
         <label>Target pace (WPM)
           <input id="target-pace-input" type="number" min="40" max="300" step="5" value="${evalResult.targets.paceWpm}">
         </label>
@@ -848,8 +768,9 @@ function renderSummaryReviewTab(source, entry, review) {
       e.preventDefault();
       const copyEl = qs("#copy-input");
       if (copyEl) summaryUiState.copyDraft = copyEl.value;
+      const scoreInput = qs("#target-score-input");
       saveSummaryTargets({
-        score: Number(qs("#target-score-input").value),
+        score: scoreInput ? Number(scoreInput.value) : targets.score,
         paceWpm: Number(qs("#target-pace-input").value),
       });
       summaryUiState.editingTargets = false;
