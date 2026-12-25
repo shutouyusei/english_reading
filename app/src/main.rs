@@ -9,9 +9,7 @@ mod records;
 mod test_dir;
 
 use std::borrow::Cow;
-use std::cell::RefCell;
 use std::path::PathBuf;
-use std::rc::Rc;
 use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use tao::window::WindowBuilder;
@@ -37,8 +35,6 @@ fn main() -> wry::Result<()> {
         .with_inner_size(tao::dpi::LogicalSize::new(1200.0, 820.0))
         .build(&event_loop)
         .expect("cannot create the window");
-
-    let webview_holder: Rc<RefCell<Option<wry::WebView>>> = Rc::new(RefCell::new(None));
 
     let ipc_handler = {
         let proxy = event_loop.create_proxy();
@@ -81,8 +77,6 @@ fn main() -> wry::Result<()> {
     #[cfg(not(target_os = "linux"))]
     let webview = builder.build(&window).expect("cannot create the WebView");
 
-    *webview_holder.borrow_mut() = Some(webview);
-
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
@@ -94,9 +88,7 @@ fn main() -> wry::Result<()> {
                 *control_flow = ControlFlow::Exit;
             }
             Event::UserEvent(UserEvent::EvaluateScript(script)) => {
-                if let Some(webview) = webview_holder.borrow().as_ref() {
-                    let _ = webview.evaluate_script(&script);
-                }
+                let _ = webview.evaluate_script(&script);
             }
             _ => {}
         }

@@ -70,11 +70,7 @@ async function loadProblemIndex(indexPath, listKey) {
     toProblem(item) turns one index entry into a problem for problemRowHtml. */
 async function initProblemList({ store, indexPath, listKey, emptyText, toProblem }) {
   const container = document.querySelector("#problem-list");
-  try {
-    await store.init();
-  } catch (err) {
-    console.warn("Could not load study records:", err);
-  }
+  await loadRecords(store);
   try {
     const items = await loadProblemIndex(indexPath, listKey);
     container.innerHTML = problemListHtml(items.map(toProblem), emptyText);

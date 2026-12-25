@@ -14,6 +14,7 @@ const DAILY_HEADINGS = {
 };
 const LAST_MINUTE = 60;
 const BREAK_LOCK_MS = 1000;
+const TIME_UP_TEXT = "Time is up. Your answers were submitted automatically. ";
 
 const examState = {
   exam: null,
@@ -35,11 +36,7 @@ async function initExam() {
     renderExamError("No practice test specified.");
     return;
   }
-  try {
-    await Exams.init();
-  } catch (err) {
-    console.warn("Could not load practice test records:", err);
-  }
+  await loadRecords(Exams);
   try {
     examState.exam = await loadData(`exam/${id}.json`);
   } catch (err) {
@@ -303,7 +300,7 @@ function renderBreak(timedOut) {
   show(`
     <div class="exam-page-text">
       <h1>Module ${next} is finished</h1>
-      <p>${timedOut ? "Time is up. Your answers were submitted automatically. " : ""}You cannot go back to it.</p>
+      <p>${timedOut ? TIME_UP_TEXT : ""}You cannot go back to it.</p>
       <p>Module ${next + 1} has ${examState.exam.modules[next].minutes} minutes. The clock starts when you
         select <b>Continue</b>.</p>
     </div>`);

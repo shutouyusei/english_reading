@@ -9,16 +9,8 @@ const state = {
 };
 
 async function init() {
-  try {
-    await Store.init();
-  } catch (err) {
-    console.warn("Could not load study records:", err);
-  }
-  try {
-    await Summaries.init();
-  } catch (err) {
-    console.warn("Could not load summary records:", err);
-  }
+  await loadRecords(Store);
+  await loadRecords(Summaries);
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "";
   const rawMode = params.get("mode");
@@ -79,14 +71,8 @@ function renderSolveHeader() {
     `<span id="q-pos"></span> | ⏱ <span id="timer">0:00</span> | ` +
     `<a href="#" id="summarize-link">📝 Summarize</a> · ` +
     `<a href="#" id="quit-link">Quit and go to study mode</a>`;
-  qs("#summarize-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    startSummarizeMode();
-  });
-  qs("#quit-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    startStudyMode();
-  });
+  onLink("#summarize-link", startSummarizeMode);
+  onLink("#quit-link", startStudyMode);
 }
 
 function renderSolveStep() {
@@ -119,78 +105,28 @@ function renderPassagePlain() {
 }
 
 function renderQuestion() {
-  const idx = state.current;
-  const question = state.passage.questions[idx];
-  const isLast = idx === state.passage.questions.length - 1;
-  const choices = ["A", "B", "C", "D"].map((letter) => {
-    const selected = state.answers[idx] === letter ? " selected" : "";
-    return `<button class="choice${selected}" data-letter="${letter}">` +
-      `<b>${letter}.</b> ${escapeHtml(question.choices[letter])}</button>`;
-  }).join("");
-  qs("#right-pane").innerHTML = `
-    <div class="question-card">
-      <p><b>Q${question.id}.</b> ${escapeHtml(question.question)}</p>
-      <div class="choices">${choices}</div>
-      <div class="nav-row">
-        <button id="back-btn" ${idx === 0 ? "disabled" : ""}>← Back</button>
-        <button id="next-btn" class="primary" ${state.answers[idx] ? "" : "disabled"}>
-          ${isLast ? "Submit" : "Next →"}</button>
-      </div>
-    </div>`;
-  document.querySelectorAll(".choice").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      state.answers[idx] = btn.dataset.letter;
-      renderQuestion();
-    }));
-  qs("#back-btn").addEventListener("click", () => {
-    state.current -= 1;
-    renderSolveStep();
-  });
-  qs("#next-btn").addEventListener("click", () => {
-    if (isLast) {
-      finishSolve();
-    } else {
-      state.current += 1;
+  renderQuestionCard({
+    questions: state.passage.questions,
+    answers: state.answers,
+    index: state.current,
+    submitLabel: "Submit",
+    goTo: (index) => {
+      state.current = index;
       renderSolveStep();
-    }
+    },
+    submit: finishSolve,
   });
 }
 
 async function finishSolve() {
   stopTimer();
-  const questions = state.passage.questions;
-  const score = questions.filter((q, i) => state.answers[i] === q.correct).length;
-  const sec = elapsedSeconds();
-  const wrong = questions
-    .filter((q, i) => state.answers[i] !== q.correct)
-    .map((q) => `Q${q.id} (${q.type})`);
-  const attempt = {
-    passageId: state.passage.id,
-    score,
-    total: questions.length,
-    elapsedSec: sec,
+  await finishQuiz({
+    store: Store,
+    setId: { passageId: state.passage.id },
+    questions: state.passage.questions,
     answers: state.answers,
-    finishedAt: new Date().toISOString(),
-  };
-  // Wait for the save before rendering the result. Otherwise, moving on to review right
-  // away can find Store.latest() still stale and show the "not solved yet" message.
-  let saveError = null;
-  try {
-    await Store.saveAttempt(attempt);
-  } catch (err) {
-    saveError = err;
-  }
-  qs("#header-status").textContent = saveError
-    ? `⚠ Could not save the result: ${saveError.message}`
-    : `⏱ Finished in ${formatElapsed(sec)}`;
-  qs("#right-pane").innerHTML = `
-    <div class="result-card">
-      <p class="score">${score} / ${questions.length} correct</p>
-      <p class="hint">Time ${formatElapsed(sec)}${
-        wrong.length ? ` | Incorrect: ${wrong.join(", ")}` : " | 🎉 All correct"}</p>
-      <button id="to-study" class="primary">📖 Review in study mode</button>
-    </div>`;
-  qs("#to-study").addEventListener("click", () => startStudyMode());
+    elapsedSec: elapsedSeconds(),
+  });
 }
 
 /* ---------- Study mode ---------- */
@@ -201,14 +137,8 @@ function startStudyMode() {
   qs("#header-status").innerHTML =
     `<a href="#" id="resolve-link">✏️ Solve again</a> · ` +
     `<a href="#" id="study-summarize-link">📝 Summarize</a>`;
-  qs("#resolve-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    startSolveMode();
-  });
-  qs("#study-summarize-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    startSummarizeMode();
-  });
+  onLink("#resolve-link", startSolveMode);
+  onLink("#study-summarize-link", startSummarizeMode);
   renderStudy(currentStudySource());
 }
 

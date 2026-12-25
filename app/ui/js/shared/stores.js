@@ -16,6 +16,15 @@ function prependTo(map, key, value) {
   map.set(key, [value, ...(map.get(key) || [])]);
 }
 
+/** Loads the records of a store. A screen still works without them, so a failure is only logged. */
+async function loadRecords(store) {
+  try {
+    await store.init();
+  } catch (err) {
+    console.warn("Could not load study records:", err);
+  }
+}
+
 /** Records of answered question sets. idField names the set an attempt belongs to. */
 function createAttemptStore(handler, idField) {
   const attemptsById = new Map();

@@ -33,31 +33,31 @@ function keepCopyDraft() {
 }
 
 function renderSummaryReviewPanel(source, entry, review) {
-  qs("#right-pane").innerHTML = `
-    <div class="tabs">
-      <button class="tab${summaryUiState.activeTab === "review" ? " on" : ""}" data-tab="review">Summary Review</button>
-      <button class="tab${summaryUiState.activeTab === "vocab" ? " on" : ""}" data-tab="vocab">Vocabulary</button>
-    </div>
-    <div id="panel-body"></div>`;
-
-  document.querySelectorAll("#right-pane .tab").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      keepCopyDraft();
-      summaryUiState.activeTab = btn.dataset.tab;
-      renderSummaryReviewPanel(source, entry, review);
-    }));
-
-  if (summaryUiState.activeTab === "vocab") {
-    renderVocabTab(source);
-  } else {
-    renderSummaryReviewTab(source, entry, review);
-  }
+  const tabs = [{ key: "review", label: "Summary Review" }, { key: "vocab", label: "Vocabulary" }];
+  renderTabs(tabs, summaryUiState.activeTab, (key) => {
+    keepCopyDraft();
+    summaryUiState.activeTab = key;
+    renderSummaryReviewPanel(source, entry, review);
+  });
+  if (summaryUiState.activeTab === "vocab") renderVocabTab(source);
+  else renderSummaryReviewTab(source, entry, review);
 }
 
 function formatSignedSec(diffSec) {
   const abs = Math.abs(diffSec);
   const label = formatElapsed(abs);
   return diffSec > 0 ? `+${label}` : `-${label}`;
+}
+
+function metricCardHtml({ label, value, target, met, gap }) {
+  return `<div class="metric-card ${met ? "met" : "missed"}">
+      <div class="metric-label">${label}</div>
+      <div class="metric-value">${value}</div>
+      <div class="metric-target">
+        Target: ${target}
+        <span class="metric-status">${met ? "✓ Met" : gap}</span>
+      </div>
+    </div>`;
 }
 
 function renderTargetMetricCards(summary, review, targets) {
@@ -69,34 +69,30 @@ function renderTargetMetricCards(summary, review, targets) {
     targets,
   });
 
-  const scoreCard = evalResult.score
-    ? `<div class="metric-card ${evalResult.score.met ? "met" : "missed"}">
-        <div class="metric-label">Score</div>
-        <div class="metric-value">${evalResult.score.actual} <small>/ 10</small></div>
-        <div class="metric-target">
-          Target: ≥ ${evalResult.score.target}/10
-          <span class="metric-status">${evalResult.score.met ? "✓ Met" : `${evalResult.score.diff} pt`}</span>
-        </div>
-      </div>`
+  const { score, time, pace } = evalResult;
+  const scoreCard = score
+    ? metricCardHtml({
+        label: "Score",
+        value: `${score.actual} <small>/ 10</small>`,
+        target: `≥ ${score.target}/10`,
+        met: score.met,
+        gap: `${score.diff} pt`,
+      })
     : "";
-
-  const timeCard = `<div class="metric-card ${evalResult.time.met ? "met" : "missed"}">
-      <div class="metric-label">Time</div>
-      <div class="metric-value">${formatElapsed(evalResult.time.actualSec)}</div>
-      <div class="metric-target">
-        Target: ≤ ${formatElapsed(evalResult.time.targetSec)}
-        <span class="metric-status">${evalResult.time.met ? "✓ Met" : formatSignedSec(evalResult.time.diffSec)}</span>
-      </div>
-    </div>`;
-
-  const paceCard = `<div class="metric-card ${evalResult.pace.met ? "met" : "missed"}">
-      <div class="metric-label">Pace</div>
-      <div class="metric-value">${evalResult.pace.actualWpm} <small>WPM</small></div>
-      <div class="metric-target">
-        Target: ≥ ${evalResult.pace.targetWpm} WPM
-        <span class="metric-status">${evalResult.pace.met ? "✓ Met" : `${evalResult.pace.diffWpm} WPM`}</span>
-      </div>
-    </div>`;
+  const timeCard = metricCardHtml({
+    label: "Time",
+    value: formatElapsed(time.actualSec),
+    target: `≤ ${formatElapsed(time.targetSec)}`,
+    met: time.met,
+    gap: formatSignedSec(time.diffSec),
+  });
+  const paceCard = metricCardHtml({
+    label: "Pace",
+    value: `${pace.actualWpm} <small>WPM</small>`,
+    target: `≥ ${pace.targetWpm} WPM`,
+    met: pace.met,
+    gap: `${pace.diffWpm} WPM`,
+  });
 
   const rereadBadge = summaryUiState.lastRereadWpm
     ? `<p class="hint">⚡ Latest fast re-read: <b>${summaryUiState.lastRereadWpm} WPM</b></p>`
@@ -104,7 +100,7 @@ function renderTargetMetricCards(summary, review, targets) {
 
   const targetEditorHtml = summaryUiState.editingTargets
     ? `<form id="targets-form" class="targets-editor">
-        ${evalResult.score ? `<label>Target score (1–10)
+        ${score ? `<label>Target score (1–10)
           <input id="target-score-input" type="number" min="1" max="10" value="${evalResult.targets.score}">
         </label>` : ""}
         <label>Target pace (WPM)
@@ -243,10 +239,7 @@ function renderSummaryReviewTab(source, entry, review) {
   if (analysed) qs("#view-analysed-btn").addEventListener("click", () => showSummaryReview(analysed));
   qs("#fast-reread-btn").addEventListener("click", () => startFastReread(source, entry, review));
   qs("#summarize-again-btn").addEventListener("click", () => startSummarizeMode({ forceNew: true }));
-  qs("#review-to-solve-btn").addEventListener("click", () => {
-    stopSummaryTimers();
-    startSolveMode();
-  });
+  qs("#review-to-solve-btn").addEventListener("click", startSolveMode);
 }
 
 function startFastReread(source, entry, review) {

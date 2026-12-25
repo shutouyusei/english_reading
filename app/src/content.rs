@@ -52,20 +52,20 @@ fn build_content_response(
         ("Accept-Ranges".to_string(), "bytes".to_string()),
     ];
 
-    let range = parse_byte_range(range_header, data.len() as i64);
-    let (status, body) = match range {
-        ByteRangeRequest::Whole => (200, data.clone()),
+    let total = data.len();
+    let (status, body) = match parse_byte_range(range_header, total as i64) {
+        ByteRangeRequest::Whole => (200, data),
         ByteRangeRequest::Partial { start, end } => {
             headers.push((
                 "Content-Range".to_string(),
-                format!("bytes {start}-{end}/{}", data.len()),
+                format!("bytes {start}-{end}/{total}"),
             ));
             (206, data[start as usize..=end as usize].to_vec())
         }
         ByteRangeRequest::Unsatisfiable => {
             headers.push((
                 "Content-Range".to_string(),
-                format!("bytes */{}", data.len()),
+                format!("bytes */{total}"),
             ));
             (416, Vec::new())
         }

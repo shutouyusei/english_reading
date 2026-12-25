@@ -60,22 +60,8 @@ function summaryHeaderLinks() {
 }
 
 function bindHeaderModeLinks() {
-  const solveLink = qs("#to-solve-mode");
-  if (solveLink) {
-    solveLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      stopSummaryTimers();
-      startSolveMode();
-    });
-  }
-  const studyLink = qs("#to-study-mode");
-  if (studyLink) {
-    studyLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      stopSummaryTimers();
-      startStudyMode();
-    });
-  }
+  onLink("#to-solve-mode", startSolveMode);
+  onLink("#to-study-mode", startStudyMode);
 }
 
 function startSummarizeMode(options = {}) {

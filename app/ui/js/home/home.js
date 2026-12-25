@@ -30,11 +30,7 @@ function formatLinksHtml(exams) {
 }
 
 async function initHome() {
-  try {
-    await Exams.init();
-  } catch (err) {
-    console.warn("Could not load practice test records:", err);
-  }
+  await loadRecords(Exams);
   const list = qs("#test-list");
   try {
     const index = await loadData("exam/index.json");

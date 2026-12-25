@@ -7,20 +7,17 @@ pub fn resolve_content_path(root: &Path, request_path: &str) -> Option<PathBuf> 
     let target = lexically_normalize(&root.join(relative));
     let root_normalized = lexically_normalize(root);
 
-    if target != root_normalized && !target.starts_with(&root_normalized) {
+    if !target.starts_with(&root_normalized) {
         return None;
     }
 
     // Even when the lexical check passes, a symbolic link can still lead outside.
     // Check once more with the real paths (a path that does not exist cannot escape
     // through a symlink, so it is allowed).
-    match (root.canonicalize(), target.canonicalize()) {
-        (Ok(real_root), Ok(real_target)) => {
-            if real_target != real_root && !real_target.starts_with(&real_root) {
-                return None;
-            }
+    if let (Ok(real_root), Ok(real_target)) = (root.canonicalize(), target.canonicalize()) {
+        if !real_target.starts_with(&real_root) {
+            return None;
         }
-        _ => {}
     }
 
     Some(target)

@@ -14,11 +14,7 @@ async function initEditor() {
   const promptId = new URLSearchParams(location.search).get("id");
   const promptPane = qs("#prompt-pane");
 
-  try {
-    await Essays.init();
-  } catch (err) {
-    console.warn("Could not load study records:", err);
-  }
+  await loadRecords(Essays);
 
   try {
     state.prompt = await loadData(`writing/${encodeURIComponent(promptId)}.json`);
