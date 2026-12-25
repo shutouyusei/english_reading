@@ -22,7 +22,8 @@ body {
 /* Only the reader page is fixed to the viewport height. min-height alone is not an upper
    bound: #reader-main grows to fit its content and the panes' overflow never kicks in. */
 body.reader-page { height: 100vh; overflow: hidden; }
-a { color: var(--accent); }
+/* Everything that can be clicked shows the hand. For links this would be left to the WebView. */
+a { color: var(--accent); cursor: pointer; }
 
 .site-header {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
