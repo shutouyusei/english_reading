@@ -46,30 +46,34 @@ function isRight(given, right) {
   return String(given || "").trim().toLowerCase() === right.toLowerCase();
 }
 
+/** Adds up rows of {label, score, total} into {score, total, sections}, with one section per
+    label in the order they first appear. */
+function addUp(rows) {
+  const sections = new Map();
+  const all = { score: 0, total: 0 };
+  for (const { label, score, total } of rows) {
+    const section = sections.get(label) || { label, score: 0, total: 0 };
+    sections.set(label, section);
+    for (const sum of [section, all]) {
+      sum.score += score;
+      sum.total += total;
+    }
+  }
+  return { ...all, sections: [...sections.values()] };
+}
+
 /** {score, total, sections} of one module, with one section per task type in the order of the test. */
 function scoreExam(steps, given) {
-  const sections = new Map();
-  for (const step of steps) {
-    const label = PART_LABELS[step.part.type];
-    const section = sections.get(label) || { label, score: 0, total: 0 };
-    section.score += step.key.filter((right, i) => isRight(given[step.first + i], right)).length;
-    section.total += step.key.length;
-    sections.set(label, section);
-  }
-  const rows = [...sections.values()];
-  const sum = (field) => rows.reduce((total, row) => total + row[field], 0);
-  return { score: sum("score"), total: sum("total"), sections: rows };
+  return addUp(steps.map(({ part, key, first }) => ({
+    label: PART_LABELS[part.type],
+    score: key.filter((right, i) => isRight(given[first + i], right)).length,
+    total: key.length,
+  })));
 }
 
 /** The results of several modules as one, with the points of the same task type added up. */
 function combineResults(results) {
-  const sections = new Map();
-  for (const { label, score, total } of results.flatMap((result) => result.sections)) {
-    const sum = sections.get(label) || { label, score: 0, total: 0 };
-    sections.set(label, { label, score: sum.score + score, total: sum.total + total });
-  }
-  const sum = (field) => results.reduce((all, result) => all + result[field], 0);
-  return { score: sum("score"), total: sum("total"), sections: [...sections.values()] };
+  return addUp(results.flatMap((result) => result.sections));
 }
 
 /** The number of questions of a test, in all and per task type. */

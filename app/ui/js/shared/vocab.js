@@ -73,25 +73,29 @@ function selectWord(word, span) {
   if (!studyState.history.includes(word)) studyState.history.unshift(word);
 }
 
+/** Fills the right pane with a row of tabs and an empty #panel-body.
+    tabs: [{key, label}]. onSelect(key) is called when a tab is clicked. */
+function renderTabs(tabs, activeKey, onSelect) {
+  const buttons = tabs.map(({ key, label }) => `
+      <button class="tab${key === activeKey ? " on" : ""}" data-tab="${key}">${label}</button>`);
+  qs("#right-pane").innerHTML = `
+    <div class="tabs">${buttons.join("")}
+    </div>
+    <div id="panel-body"></div>`;
+  document.querySelectorAll("#right-pane .tab").forEach((btn) =>
+    btn.addEventListener("click", () => onSelect(btn.dataset.tab)));
+}
+
 function renderPanel(source) {
   const result = source.latestResult;
   const quizLabel = result ? `Question explanations (${result.score}/${result.total})` : "Question explanations";
-  qs("#right-pane").innerHTML = `
-    <div class="tabs">
-      <button class="tab${studyState.activeTab === "vocab" ? " on" : ""}" data-tab="vocab">Vocabulary</button>
-      <button class="tab${studyState.activeTab === "quiz" ? " on" : ""}" data-tab="quiz">${quizLabel}</button>
-    </div>
-    <div id="panel-body"></div>`;
-  document.querySelectorAll(".tab").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      studyState.activeTab = btn.dataset.tab;
-      renderPanel(source);
-    }));
-  if (studyState.activeTab === "vocab") {
-    renderVocabTab(source);
-  } else {
-    renderQuizTab(source, result);
-  }
+  const tabs = [{ key: "vocab", label: "Vocabulary" }, { key: "quiz", label: quizLabel }];
+  renderTabs(tabs, studyState.activeTab, (key) => {
+    studyState.activeTab = key;
+    renderPanel(source);
+  });
+  if (studyState.activeTab === "vocab") renderVocabTab(source);
+  else renderQuizTab(source, result);
 }
 
 function renderVocabTab(source) {

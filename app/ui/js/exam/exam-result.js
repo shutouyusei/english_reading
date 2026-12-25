@@ -46,7 +46,7 @@ function renderResult(result, elapsedSec) {
     <div class="exam-page-text">
       <h1>Result</h1>
       <p class="exam-score">${result.score} of ${result.total}</p>
-      <p>${endedByTime ? "Time is up. Your answers were submitted automatically. " : ""}Time ${formatElapsed(elapsedSec)}</p>
+      <p>${endedByTime ? TIME_UP_TEXT : ""}Time ${formatElapsed(elapsedSec)}</p>
       <table>${finished.map((module, i) => row(`Module ${i + 1}`, module)).join("")}</table>
       <table>${result.sections.map((section) => row(section.label, section)).join("")}</table>
       <p class="hint" id="save-status"></p>

@@ -22,10 +22,7 @@ function renderAudioFailure(message) {
   qs("#passage-pane").innerHTML = `
     <p class="error">${escapeHtml(message)}</p>
     <p><a href="#" id="to-study-on-error">Review with the script</a></p>`;
-  qs("#to-study-on-error").addEventListener("click", (e) => {
-    e.preventDefault();
-    startStudyMode();
-  });
+  onLink("#to-study-on-error", startStudyMode);
 }
 
 /** Shape the script into the form passed to Speech.prepare(). The voice changes per
@@ -50,11 +47,7 @@ function utterancesOf(item) {
 }
 
 async function init() {
-  try {
-    await ListeningStore.init();
-  } catch (err) {
-    console.warn("Could not load study records:", err);
-  }
+  await loadRecords(ListeningStore);
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "";
   const mode = params.get("mode") === "study" ? "study" : "solve";
@@ -110,10 +103,7 @@ async function startSolveMode() {
   // empty container is put inside.
   qs("#header-status").innerHTML =
     `<span id="q-status"></span> <a href="#" id="quit-link">Quit and go to study mode</a>`;
-  qs("#quit-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    startStudyMode();
-  });
+  onLink("#quit-link", startStudyMode);
 
   try {
     const { url } = await Speech.prepare(item.id, utterancesOf(item));
@@ -208,82 +198,33 @@ function renderPlayer() {
 }
 
 function renderQuestion() {
-  const idx = playerState.current;
-  const questions = playerState.item.questions;
-  const question = questions[idx];
-  const isLast = idx === questions.length - 1;
+  const { item, answers, current } = playerState;
   // Rewriting with innerHTML would remove the quit-link that startSolveMode put in,
   // so only the inner span is rewritten (same shape as #q-pos in reader.js).
   const statusEl = qs("#q-status");
-  if (statusEl) statusEl.textContent = `Question ${idx + 1} of ${questions.length}`;
-  const choices = ["A", "B", "C", "D"].map((letter) => {
-    const selected = playerState.answers[idx] === letter ? " selected" : "";
-    return `<button class="choice${selected}" data-letter="${letter}">` +
-      `<b>${letter}.</b> ${escapeHtml(question.choices[letter])}</button>`;
-  }).join("");
-  qs("#right-pane").innerHTML = `
-    <div class="question-card">
-      <p><b>Q${question.id}.</b> ${escapeHtml(question.question)}</p>
-      <div class="choices">${choices}</div>
-      <div class="nav-row">
-        <button id="back-btn" ${idx === 0 ? "disabled" : ""}>← Back</button>
-        <button id="next-btn" class="primary" ${playerState.answers[idx] ? "" : "disabled"}>
-          ${isLast ? "Grade" : "Next →"}</button>
-      </div>
-    </div>`;
-  document.querySelectorAll(".choice").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      playerState.answers[idx] = btn.dataset.letter;
+  if (statusEl) statusEl.textContent = `Question ${current + 1} of ${item.questions.length}`;
+  renderQuestionCard({
+    questions: item.questions,
+    answers,
+    index: current,
+    submitLabel: "Grade",
+    goTo: (index) => {
+      playerState.current = index;
       renderQuestion();
-    }));
-  qs("#back-btn").addEventListener("click", () => {
-    playerState.current -= 1;
-    renderQuestion();
-  });
-  qs("#next-btn").addEventListener("click", () => {
-    if (isLast) {
-      finishSolve();
-    } else {
-      playerState.current += 1;
-      renderQuestion();
-    }
+    },
+    submit: finishSolve,
   });
 }
 
 async function finishSolve() {
-  const item = playerState.item;
-  const questions = item.questions;
-  const score = questions.filter((q, i) => playerState.answers[i] === q.correct).length;
-  const elapsedSec = Math.floor((Date.now() - playerState.startedAt) / 1000);
-  const wrong = questions
-    .filter((q, i) => playerState.answers[i] !== q.correct)
-    .map((q) => `Q${q.id} (${q.type})`);
-  const attempt = {
-    listeningId: item.id,
-    score,
-    total: questions.length,
-    elapsedSec,
-    answers: playerState.answers,
-    finishedAt: new Date().toISOString(),
-  };
-  // Wait for the save before rendering. Otherwise a review right after shows the old result.
-  let saveError = null;
-  try {
-    await ListeningStore.saveAttempt(attempt);
-  } catch (err) {
-    saveError = err;
-  }
-  qs("#header-status").textContent = saveError
-    ? `⚠ Could not save: ${saveError.message}`
-    : `⏱ Finished in ${formatElapsed(elapsedSec)}`;
-  qs("#right-pane").innerHTML = `
-    <div class="result-card">
-      <p class="score">${score} / ${questions.length} correct</p>
-      <p class="hint">Time ${formatElapsed(elapsedSec)}${
-        wrong.length ? ` | Wrong: ${wrong.join(", ")}` : " | 🎉 All correct"}</p>
-      <button id="to-study" class="primary">📖 Review in study mode</button>
-    </div>`;
-  qs("#to-study").addEventListener("click", () => startStudyMode());
+  const { item, answers, startedAt } = playerState;
+  await finishQuiz({
+    store: ListeningStore,
+    setId: { listeningId: item.id },
+    questions: item.questions,
+    answers,
+    elapsedSec: Math.floor((Date.now() - startedAt) / 1000),
+  });
 }
 
 /* ---------- Study mode ---------- */
@@ -339,10 +280,7 @@ async function startStudyMode() {
   const item = playerState.item;
   qs("#header-status").innerHTML =
     `<a href="#" id="resolve-link">🎧 Solve again</a>`;
-  qs("#resolve-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    startSolveMode();
-  });
+  onLink("#resolve-link", startSolveMode);
 
   renderStudy(buildListeningSource(item));
   await renderReviewPlayer(item);

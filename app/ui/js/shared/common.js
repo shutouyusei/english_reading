@@ -9,6 +9,14 @@ function qs(selector) {
   return document.querySelector(selector);
 }
 
+/** Runs an action when a link is clicked, instead of following the link. */
+function onLink(selector, run) {
+  qs(selector).addEventListener("click", (event) => {
+    event.preventDefault();
+    run();
+  });
+}
+
 /** Loads one problem file, for example "reading/index.json". Throws with the reason. */
 async function loadData(path) {
   // no-cache: a problem corrected or added while the app is open must be picked up.
