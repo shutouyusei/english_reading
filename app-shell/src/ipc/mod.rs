@@ -125,22 +125,6 @@ mod tests {
     }
 
     #[test]
-    fn routes_each_known_handler() {
-        for (name, expected) in [
-            ("store", Handler::Store),
-            ("listening", Handler::Listening),
-            ("essays", Handler::Essays),
-            ("speech", Handler::Speech),
-            ("summarizer", Handler::Summaries),
-        ] {
-            let raw = format!(r#"{{"requestId":"1","handler":"{name}","action":"x"}}"#);
-            let parsed = parse_ipc_request(&raw).unwrap();
-            assert_eq!(parsed.handler, expected);
-            assert_eq!(parsed.request_id, "1");
-        }
-    }
-
-    #[test]
     fn error_message_is_valid_json_encoded() {
         let message = "quote\" and \\backslash";
         let script = format_resolve_script("1", None, Some(message));

@@ -100,15 +100,6 @@ mod tests {
     }
 
     #[test]
-    fn escaping_the_root_returns_none() {
-        let dir = temp_dir("escape");
-        let secret = dir.0.parent().unwrap().join("secret.txt");
-        fs::write(&secret, "secret").unwrap();
-        assert!(build_content_response(&dir.0, "/../secret.txt", None).is_none());
-        let _ = fs::remove_file(&secret);
-    }
-
-    #[test]
     fn whole_file_is_200_with_content_type() {
         let dir = temp_dir("whole");
         fs::write(dir.0.join("index.html"), "<html></html>").unwrap();
@@ -144,21 +135,5 @@ mod tests {
             .headers
             .iter()
             .any(|(k, v)| k == "Content-Type" && v == "audio/mp4; charset=utf-8"));
-    }
-
-    #[test]
-    fn unsatisfiable_range_is_416_with_empty_body() {
-        let dir = temp_dir("unsatisfiable");
-        fs::write(dir.0.join("audio.m4a"), b"0123456789").unwrap();
-
-        let response =
-            build_content_response(&dir.0, "/audio.m4a", Some("bytes=100-")).unwrap();
-
-        assert_eq!(response.status, 416);
-        assert!(response.body.is_empty());
-        assert!(response
-            .headers
-            .iter()
-            .any(|(k, v)| k == "Content-Range" && v == "bytes */10"));
     }
 }

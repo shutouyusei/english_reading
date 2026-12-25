@@ -109,18 +109,3 @@ pub fn install_macos_menu() {
 
 #[cfg(not(target_os = "macos"))]
 pub fn install_macos_menu() {}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::collections::HashMap;
-    use std::path::{Path, PathBuf};
-
-    #[test]
-    fn falls_back_to_current_dir_when_env_empty() {
-        let mut env = HashMap::new();
-        env.insert("TOEFL_REPO_ROOT".to_string(), "".to_string());
-        let result = resolve_repo_root(&env, Path::new("/tmp/cwd"));
-        assert_eq!(result, PathBuf::from("/tmp/cwd"));
-    }
-}

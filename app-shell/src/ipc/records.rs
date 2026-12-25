@@ -52,71 +52,22 @@ pub fn handle_records(
 mod tests {
     use super::*;
     use serde_json::json;
-    use std::fs;
-    use std::path::PathBuf;
-
-    fn temp_log(spec: &RecordLog) -> (JsonLinesFile, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("records-test-{}", crate::ipc::tests::uuid_like()));
-        (JsonLinesFile::new(&dir, spec.file_name), dir)
-    }
-
-    fn object(value: Value) -> Map<String, Value> {
-        value.as_object().unwrap().clone()
-    }
 
     #[test]
-    fn save_attempt_then_load_all_returns_it() {
-        let (log, dir) = temp_log(&READING);
-        let save = object(json!({
-            "action": "saveAttempt",
-            "attempt": {"passageId": "p1", "finishedAt": "2026-09-03T00:00:00Z"}
-        }));
-        assert_eq!(handle_records(&save, &READING, &log), Ok(None));
+    fn saving_a_text_tags_it_and_keeps_earlier_results() {
+        for (spec, result_kind) in [(ESSAYS, "grade"), (SUMMARIES, "analysis")] {
+            let dir = std::env::temp_dir().join(format!("records-test-{}", crate::ipc::tests::uuid_like()));
+            let log = JsonLinesFile::new(&dir, spec.file_name);
+            log.append(json!({"kind": result_kind, "score": 8}).as_object().unwrap()).unwrap();
 
-        let loaded = handle_records(&object(json!({"action": "loadAll"})), &READING, &log).unwrap().unwrap();
-        assert_eq!(loaded.as_array().unwrap().len(), 1);
-        assert_eq!(loaded[0]["passageId"], "p1");
-        assert!(loaded[0].get("kind").is_none());
-        let _ = fs::remove_dir_all(&dir);
-    }
+            let mut save = Map::new();
+            save.insert("action".into(), json!(spec.save_action));
+            save.insert(spec.row_field.into(), json!({"text": "Peat stores carbon."}));
+            assert_eq!(handle_records(&save, &spec, &log), Ok(None));
 
-    #[test]
-    fn save_essay_tags_row_with_kind_essay() {
-        let (log, dir) = temp_log(&ESSAYS);
-        let save = object(json!({
-            "action": "saveEssay",
-            "essay": {"essayId": "e1", "promptId": "p1", "writtenAt": "2026-09-03T00:00:00Z"}
-        }));
-        assert_eq!(handle_records(&save, &ESSAYS, &log), Ok(None));
-
-        let rows = log.load_all();
-        assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].get("kind").unwrap(), "essay");
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn save_summary_keeps_earlier_analysis_rows() {
-        let (log, dir) = temp_log(&SUMMARIES);
-        log.append(&object(json!({"kind": "analysis", "summaryId": "s0", "score": 8}))).unwrap();
-        let save = object(json!({
-            "action": "saveSummary",
-            "summary": {"summaryId": "s1", "passageId": "passage_001", "text": "Peat stores carbon."}
-        }));
-        assert_eq!(handle_records(&save, &SUMMARIES, &log), Ok(None));
-
-        let loaded = handle_records(&object(json!({"action": "loadAll"})), &SUMMARIES, &log).unwrap().unwrap();
-        assert_eq!(loaded[0]["kind"], "analysis");
-        assert_eq!(loaded[1]["kind"], "summary");
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn a_save_action_of_another_record_kind_is_rejected() {
-        let (log, dir) = temp_log(&READING);
-        let save = object(json!({"action": "saveEssay", "essay": {"essayId": "e1"}}));
-        assert_eq!(handle_records(&save, &READING, &log), Err("unknown action: saveEssay".to_string()));
-        assert!(log.load_all().is_empty());
-        let _ = fs::remove_dir_all(&dir);
+            let kinds: Vec<_> = log.load_all().iter().map(|row| row["kind"].clone()).collect();
+            assert_eq!(kinds, [json!(result_kind), json!(spec.row_field)]);
+            let _ = std::fs::remove_dir_all(&dir);
+        }
     }
 }

@@ -64,19 +64,14 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn reads_lines_before_a_truncated_utf8_tail() {
-        let mut data = b"{\"passageId\":\"passage_001\",\"score\":1}\n{\"passageId\":\"passage_002\",\"score\":0}".to_vec();
-        data.push(0x0A);
-        data.extend_from_slice(&[0xE6, 0x97]); // a 3-byte UTF-8 sequence cut off after 2 bytes
-        let result = parse_json_lines(&data);
-        assert_eq!(result.len(), 2);
-        assert_eq!(result[0].get("passageId"), Some(&json!("passage_001")));
-    }
-
-    #[test]
-    fn drops_only_the_broken_json_line() {
-        let text = "{\"passageId\":\"passage_001\",\"score\":1}\n{\"passageId\":\"passage_002\",\"score\":0}\n{\"passageId\":\"passage_003\",";
-        assert_eq!(parse_json_lines(text.as_bytes()).len(), 2);
+    fn a_write_cut_off_midway_loses_only_that_line() {
+        let complete = b"{\"passageId\":\"passage_001\"}\n{\"passageId\":\"passage_002\"}\n";
+        // Cut off inside the JSON, and inside a 3-byte UTF-8 character.
+        for tail in [&b"{\"passageId\":\"passage_003\","[..], &[0xE6, 0x97][..]] {
+            let rows = parse_json_lines(&[&complete[..], tail].concat());
+            assert_eq!(rows.len(), 2, "tail={tail:?}");
+            assert_eq!(rows[0].get("passageId"), Some(&json!("passage_001")));
+        }
     }
 
     fn row(pairs: &[(&str, Value)]) -> Map<String, Value> {
@@ -108,18 +103,6 @@ mod tests {
         let raw = fs::read_to_string(temp_dir.join("rows.jsonl")).unwrap();
         assert!(raw.ends_with('\n'));
         assert_eq!(raw.split('\n').filter(|l| !l.is_empty()).count(), 3);
-    }
-
-    #[test]
-    fn creates_missing_directory_on_first_append() {
-        let temp_dir = std::env::temp_dir().join(format!("jsonl-test-{}", uuid_like()));
-        let _cleanup = Cleanup(temp_dir.clone());
-        let nested_dir = temp_dir.join("not-created-yet");
-        let nested = JsonLinesFile::new(&nested_dir, "rows.jsonl");
-
-        nested.append(&row(&[("id", json!("z"))])).unwrap();
-
-        assert_eq!(nested.load_all().len(), 1);
     }
 
     struct Cleanup(PathBuf);

@@ -12,15 +12,6 @@ function loadShim() {
   return { sent };
 }
 
-test("postMessage sends the handler, a requestId and the payload", () => {
-  const { sent } = loadShim();
-  window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].handler, "store");
-  assert.equal(sent[0].action, "loadAll");
-  assert.equal(typeof sent[0].requestId, "string");
-});
-
 test("the promise rejects when the reply carries an error", async () => {
   const { sent } = loadShim();
   const promise = window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });

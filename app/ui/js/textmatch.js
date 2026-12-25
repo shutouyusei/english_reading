@@ -43,5 +43,5 @@ function tokenize(text) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { candidates, findVocabKey, tokenize };
+  module.exports = { findVocabKey, tokenize };
 }

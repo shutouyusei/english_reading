@@ -51,39 +51,17 @@ mod tests {
     use std::fs;
 
     #[test]
-    fn resolves_normal_path() {
+    fn only_paths_inside_the_root_resolve() {
         let root = Path::new("/tmp/repo");
-        assert_eq!(
-            resolve_content_path(root, "/docs/index.html"),
-            Some(PathBuf::from("/tmp/repo/docs/index.html"))
-        );
-    }
-
-    #[test]
-    fn rejects_escape_to_parent() {
-        let root = Path::new("/tmp/repo");
-        assert_eq!(resolve_content_path(root, "/../etc/passwd"), None);
-    }
-
-    #[test]
-    fn rejects_dotdot_in_middle() {
-        let root = Path::new("/tmp/repo");
-        assert_eq!(resolve_content_path(root, "/docs/../../etc/passwd"), None);
-    }
-
-    #[test]
-    fn rejects_sibling_dir_with_same_prefix() {
-        let root = Path::new("/tmp/repo");
-        assert_eq!(resolve_content_path(root, "/../repo-evil/secret.txt"), None);
-    }
-
-    #[test]
-    fn allows_dotdot_that_stays_inside_root() {
-        let root = Path::new("/tmp/repo");
-        assert_eq!(
-            resolve_content_path(root, "/app/ui/../../docs/index.html"),
-            Some(PathBuf::from("/tmp/repo/docs/index.html"))
-        );
+        for (request, expected) in [
+            ("/data/index.json", Some("/tmp/repo/data/index.json")),
+            ("/app/ui/../../data/index.json", Some("/tmp/repo/data/index.json")),
+            ("/../etc/passwd", None),
+            ("/data/../../etc/passwd", None),
+            ("/../repo-evil/secret.txt", None),
+        ] {
+            assert_eq!(resolve_content_path(root, request), expected.map(PathBuf::from), "request={request}");
+        }
     }
 
     #[test]

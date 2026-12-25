@@ -32,7 +32,7 @@ function groupProblems(problems) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { problemStatus, groupProblems };
+  module.exports = { problemStatus };
 }
 
 // details and result come from data files and saved records, so they are escaped here.

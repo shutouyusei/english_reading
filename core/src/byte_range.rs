@@ -86,60 +86,23 @@ mod tests {
     use ByteRangeRequest::*;
 
     #[test]
-    fn first_two_bytes() {
-        assert_eq!(
-            parse_byte_range(Some("bytes=0-1"), 100),
-            Partial { start: 0, end: 1 }
-        );
+    fn valid_ranges_are_cut_to_the_file() {
+        for (header, start, end) in [
+            ("bytes=0-1", 0, 1),
+            ("bytes=10-", 10, 99),
+            ("bytes=50-999", 50, 99),
+            ("bytes=-20", 80, 99),
+            ("bytes=-500", 0, 99),
+        ] {
+            assert_eq!(parse_byte_range(Some(header), 100), Partial { start, end }, "header={header:?}");
+        }
     }
 
     #[test]
-    fn open_ended_reads_to_the_end() {
-        assert_eq!(
-            parse_byte_range(Some("bytes=10-"), 100),
-            Partial { start: 10, end: 99 }
-        );
-    }
-
-    #[test]
-    fn end_beyond_length_is_clamped() {
-        assert_eq!(
-            parse_byte_range(Some("bytes=50-999"), 100),
-            Partial { start: 50, end: 99 }
-        );
-    }
-
-    #[test]
-    fn suffix_range_is_last_n_bytes() {
-        assert_eq!(
-            parse_byte_range(Some("bytes=-20"), 100),
-            Partial { start: 80, end: 99 }
-        );
-    }
-
-    #[test]
-    fn suffix_beyond_length_is_whole_file() {
-        assert_eq!(
-            parse_byte_range(Some("bytes=-500"), 100),
-            Partial { start: 0, end: 99 }
-        );
-    }
-
-    #[test]
-    fn start_at_or_past_length_is_unsatisfiable() {
+    fn ranges_past_the_end_are_refused_and_malformed_ones_ignored() {
         assert_eq!(parse_byte_range(Some("bytes=100-"), 100), Unsatisfiable);
-    }
-
-    #[test]
-    fn empty_file_is_unsatisfiable() {
         assert_eq!(parse_byte_range(Some("bytes=0-"), 0), Unsatisfiable);
-    }
-
-    #[test]
-    fn malformed_headers_are_whole() {
-        let headers =
-            ["", "bytes=5-3", "items=0-1", "bytes=abc", "bytes=10", "bytes=0-1,5-6", "bytes=-abc", "bytes=-"];
-        for header in headers {
+        for header in ["", "bytes=5-3", "items=0-1", "bytes=abc", "bytes=10", "bytes=0-1,5-6", "bytes=-abc", "bytes=-"] {
             assert_eq!(parse_byte_range(Some(header), 100), Whole, "header={header:?}");
         }
     }

@@ -112,7 +112,5 @@ function adviceLines({ reading, listening, writing, setsAnalysed }) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = {
-    typeBreakdown, criteriaBreakdown, weakestRows, nextSet, adviceLines,
-  };
+  module.exports = { typeBreakdown, weakestRows, nextSet };
 }

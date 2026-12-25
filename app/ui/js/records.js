@@ -51,5 +51,5 @@ function countedRecord(attempt) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { isRushed, latestUsableAttempt, attemptRecord, essayRecord, countedRecord };
+  module.exports = { attemptRecord, latestUsableAttempt };
 }

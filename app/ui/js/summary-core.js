@@ -251,17 +251,5 @@ function compareCopyText(modelText, typedText) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = {
-    DEFAULT_SUMMARY_TARGETS,
-    splitIntoSentences,
-    cursorLineIndex,
-    sentenceBlurStates,
-    computeWpm,
-    safeSummaryScore,
-    sanitizeSummaryTargets,
-    targetSecondsForPassage,
-    evaluateSummaryTargets,
-    normalizeSummaryReview,
-    compareCopyText,
-  };
+  module.exports = { splitIntoSentences, cursorLineIndex, sentenceBlurStates, evaluateSummaryTargets };
 }
