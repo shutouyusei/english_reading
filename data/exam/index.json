@@ -1,6 +1,12 @@
 {
   "exams": [
     {
+      "id": "reading_002",
+      "title": "Reading Practice Test 2",
+      "minutes": 12,
+      "added": "2026-12-25"
+    },
+    {
       "id": "reading_001",
       "title": "Reading Practice Test 1",
       "minutes": 12,
