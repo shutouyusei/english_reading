@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-// essays.native.js depends on the native bridge. A fake bridge is injected to check
+// stores.js depends on the native bridge. A fake bridge is injected to check
 // how essay rows and grade rows are merged and that a failed save leaves the cache alone.
 
 function loadEssays(rows, options = {}) {
@@ -22,8 +22,8 @@ function loadEssays(rows, options = {}) {
       },
     },
   };
-  delete require.cache[require.resolve("../../app/ui/js/essays.native.js")];
-  require("../../app/ui/js/essays.native.js");
+  delete require.cache[require.resolve("../../app/ui/js/stores.js")];
+  require("../../app/ui/js/stores.js");
   return { Essays: global.window.Essays };
 }
 

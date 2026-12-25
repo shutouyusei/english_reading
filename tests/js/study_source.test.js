@@ -9,7 +9,7 @@ const vm = require("node:vm");
 // buildStudySource does not touch the DOM, which makes this possible.
 function loadBuildStudySource() {
   const source = fs.readFileSync(
-    path.join(__dirname, "../../docs/js/vocab.js"), "utf8");
+    path.join(__dirname, "../../app/ui/js/vocab.js"), "utf8");
   const context = { window: {}, document: undefined, module: { exports: {} } };
   vm.createContext(context);
   // Only function definitions are evaluated; no top-level statement touches the DOM.

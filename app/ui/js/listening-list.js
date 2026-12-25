@@ -30,7 +30,7 @@ function listeningProblem(item) {
 function loadListeningList() {
   return initProblemList({
     store: ListeningStore,
-    indexUrl: "data/listening/index.json",
+    indexPath: "listening/index.json",
     listKey: "items",
     emptyText: "No listening sets yet.",
     toProblem: listeningProblem,

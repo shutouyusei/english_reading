@@ -1,6 +1,6 @@
 "use strict";
 
-/* Speech layer (app build). The native side is meant to synthesize audio from the
+/* Speech layer. The native side is meant to synthesize audio from the
    script, put it in audio/ under the data directory, and return it as an audio:// URL.
    For now the app-shell handler is a placeholder that always returns an error
    (app-shell/src/ipc/placeholder.rs).

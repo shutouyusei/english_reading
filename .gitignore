@@ -4,4 +4,6 @@
 __pycache__/
 *.pyc
 .DS_Store
-app/build/
+.claude/logs/
+.claude/worktrees/
+.nvimlog

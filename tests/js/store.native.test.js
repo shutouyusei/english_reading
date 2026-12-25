@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-// store.native.js depends on the native bridge (window.webkit.messageHandlers.store).
+// stores.js depends on the native bridge (window.webkit.messageHandlers.store).
 // A fake bridge is injected to check sorting and that a failed save leaves the cache
 // alone. After an app restart, whether the list badge shows the latest attempt
 // depends only on the sort in init().
@@ -24,8 +24,8 @@ function loadStore(initialAttempts, options = {}) {
       },
     },
   };
-  delete require.cache[require.resolve("../../app/ui/js/store.native.js")];
-  require("../../app/ui/js/store.native.js");
+  delete require.cache[require.resolve("../../app/ui/js/stores.js")];
+  require("../../app/ui/js/stores.js");
   return { Store: global.window.Store };
 }
 

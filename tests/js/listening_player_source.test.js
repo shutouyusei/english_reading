@@ -10,8 +10,8 @@ const vm = require("node:vm");
 // ListeningStore is only read, so a stub is injected. Same approach as
 // study_source.test.js and listening_player_utterances.test.js.
 function loadBuildListeningSource(listeningStoreStub) {
-  const source = fs.readFileSync(
-    path.join(__dirname, "../../app/ui/js/listening-player.js"), "utf8")
+  const read = (name) => fs.readFileSync(path.join(__dirname, "../../app/ui/js", name), "utf8");
+  const source = (read("common.js") + read("listening-player.js"))
     .replace(/document\.addEventListener\("DOMContentLoaded", init\);\s*$/, "");
   const context = {
     window: {}, document: undefined, module: { exports: {} },

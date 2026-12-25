@@ -16,7 +16,7 @@ const {
   evaluateSummaryTargets,
   normalizeSummaryReview,
   compareCopyText,
-} = require("../../docs/js/summarize.js");
+} = require("../../app/ui/js/summary-core.js");
 
 test("splitIntoSentences splits paragraphs into indexed sentences and keeps abbreviations intact", () => {
   const body =
@@ -155,9 +155,9 @@ test("compareCopyText tracks matched words, in-progress prefix, mismatches, and 
   assert.equal(done.complete, true);
 });
 
-test("summarizer.native.js pairs summaries with their latest analysis", async () => {
+test("the summary store pairs summaries with their latest analysis", async () => {
   const source = fs.readFileSync(
-    path.join(__dirname, "../../app/ui/js/summarizer.native.js"),
+    path.join(__dirname, "../../app/ui/js/stores.js"),
     "utf8"
   );
   const calls = [];

@@ -25,11 +25,16 @@ function buildStudySource(passage, latestResult, solveUrl) {
 }
 
 function renderStudy(source) {
-  renderClickableLines(source);
+  renderClickableLines(source, () => {
+    studyState.activeTab = "vocab";
+    renderPanel(source);
+  });
   renderPanel(source);
 }
 
-function renderClickableLines(source) {
+/** Shows the text with every word clickable. A click selects the word, then calls
+    onSelect so that the screen can show its explanation. */
+function renderClickableLines(source, onSelect) {
   const keys = new Set(Object.keys(source.vocab).map((w) => w.toLowerCase()));
   const pane = qs("#passage-pane");
   pane.innerHTML = "";
@@ -50,23 +55,22 @@ function renderClickableLines(source) {
       const key = findVocabKey(part.text, keys);
       span.textContent = part.text;
       span.className = key ? "w vocab-word" : "w";
-      span.addEventListener("click", () => onWordClick(source, part.text, key, span));
+      span.addEventListener("click", () => {
+        selectWord(key || part.text.toLowerCase(), span);
+        onSelect();
+        qs("#right-pane").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
       p.appendChild(span);
     }
     pane.appendChild(p);
   }
 }
 
-function onWordClick(source, surface, key, span) {
+function selectWord(word, span) {
   document.querySelectorAll(".w.active").forEach((el) => el.classList.remove("active"));
   span.classList.add("active");
-  studyState.selectedWord = key || surface.toLowerCase();
-  studyState.activeTab = "vocab";
-  if (!studyState.history.includes(studyState.selectedWord)) {
-    studyState.history.unshift(studyState.selectedWord);
-  }
-  renderPanel(source);
-  qs("#right-pane").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  studyState.selectedWord = word;
+  if (!studyState.history.includes(word)) studyState.history.unshift(word);
 }
 
 function renderPanel(source) {

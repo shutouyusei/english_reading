@@ -10,8 +10,8 @@ const vm = require("node:vm");
 // listener on the last line of the file touches document, so that line alone is
 // stripped before evaluating. Same approach as study_source.test.js.
 function loadUtterancesOf() {
-  const source = fs.readFileSync(
-    path.join(__dirname, "../../app/ui/js/listening-player.js"), "utf8")
+  const read = (name) => fs.readFileSync(path.join(__dirname, "../../app/ui/js", name), "utf8");
+  const source = (read("common.js") + read("listening-player.js"))
     .replace(/document\.addEventListener\("DOMContentLoaded", init\);\s*$/, "");
   const context = { window: {}, document: undefined, module: { exports: {} } };
   vm.createContext(context);

@@ -1,5 +1,5 @@
 ---
-description: Generate one TOEFL listening item and add it to docs/data/listening/
+description: Generate one TOEFL listening item and add it to data/listening/
 ---
 
 # /new-listening — add a new listening item
@@ -12,16 +12,16 @@ explanations. Do not use any other language.
 
 ## 1. Decide the next ID
 - Take the next sequential ID (`listening_NNN`, zero-padded to 3 digits) from the existing
-  files in `docs/data/listening/`.
-- Check every existing `type`, `topic` and `title` in `docs/data/listening/index.json`.
+  files in `data/listening/`.
+- Check every existing `type`, `topic` and `title` in `data/listening/index.json`.
 
 ## 2. Decide the type, topic and speakers
 - `type`: if the argument says `lecture` or `conversation`, follow it. Otherwise look at
-  the existing files in `docs/data/listening/` and pick the type with fewer items.
+  the existing files in `data/listening/` and pick the type with fewer items.
 - `topic`: exactly one of `Science` / `Society` / `History` / `Arts` / `Environment`,
   choosing one that the existing items use least. The theme must not overlap with an
   existing one. Avoid overlap not only within listening but also with the themes in
-  `docs/data/reading/index.json` (reading).
+  `data/reading/index.json` (reading).
 - `speakers`: 1 for a lecture, 2 for a conversation.
   `role` is shown in the list and at the start of each line in review mode, so write it in
   English with a capital first letter (`Professor`, `Student`, `Office staff`,
@@ -119,7 +119,7 @@ part of the script each of the other 3 contradicts. This is the most costly kind
 
 ## 6. Validate and update the manifest
 ```
-python3 scripts/validate_listening.py docs/data/listening/listening_NNN.json
+python3 scripts/validate_listening.py data/listening/listening_NNN.json
 python3 scripts/update_index.py listening
 ```
 Fix every `ERROR`, of course. **Do not leave a word-count `WARNING` either.** Lengthen or
@@ -142,7 +142,7 @@ section above). Tell the user that the audio was not verified.
 - Show the user: title, type, topic, word count, speakers and voices, breakdown of
   question types, and distribution of correct answers.
 - After the user approves:
-  `git add docs/data/listening && git commit -m "content: add listening_NNN <title>"`
+  `git add data/listening && git commit -m "content: add listening_NNN <title>"`
   If a remote is configured, also run `git push`.
 
 Generation happens inside this session, so no API charges are incurred.

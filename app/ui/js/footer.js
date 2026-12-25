@@ -34,9 +34,6 @@ function makeFooterButton(className, label, title) {
 function initFooter() {
   const footer = document.querySelector(".site-footer");
   if (!footer) return;
-  const linksLine = footer.querySelector("p:last-of-type");
-  if (!linksLine) return;
-  const linksHtml = linksLine.innerHTML;
 
   const full = document.createElement("div");
   full.className = "footer-full";
@@ -48,8 +45,6 @@ function initFooter() {
   mini.className = "footer-mini";
   const expandBtn = makeFooterButton("footer-expand", FOOTER_MINI_LABEL, "Show the full disclaimer");
   mini.appendChild(expandBtn);
-  // linksHtml is our own static HTML (it contains no user input)
-  mini.insertAdjacentHTML("beforeend", ` · ${linksHtml}`);
 
   footer.append(full, mini);
 

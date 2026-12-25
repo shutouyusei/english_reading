@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild docs/data/<skill>/index.json from the item files next to it.
+"""Rebuild data/<skill>/index.json from the item files next to it.
 
 Usage: update_index.py [skill ...]   (no argument rebuilds every skill)
 """
@@ -8,7 +8,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "docs" / "data"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 @dataclass(frozen=True)

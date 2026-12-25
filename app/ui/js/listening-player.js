@@ -10,10 +10,6 @@ const playerState = {
   playbackDone: false,   // after ended, neutralizes the audio element's error listener
 };
 
-function qs(sel) {
-  return document.querySelector(sel);
-}
-
 function renderError(message) {
   qs("#reader-main").innerHTML =
     `<p class="error">${escapeHtml(message)} <a href="listening.html">Back to the list</a></p>`;
@@ -30,10 +26,6 @@ function renderAudioFailure(message) {
     e.preventDefault();
     startStudyMode();
   });
-}
-
-function formatElapsed(sec) {
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 }
 
 /** Shape the script into the form passed to Speech.prepare(). The voice changes per
@@ -71,10 +63,7 @@ async function init() {
     return;
   }
   try {
-    const res = await fetch(`${window.DATA_BASE || ""}data/listening/${id}.json`,
-                            { cache: "no-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    playerState.item = await res.json();
+    playerState.item = await loadData(`listening/${id}.json`);
   } catch (err) {
     renderError(`Could not load the question (${err.message}).`);
     return;
@@ -224,7 +213,7 @@ function renderQuestion() {
   const question = questions[idx];
   const isLast = idx === questions.length - 1;
   // Rewriting with innerHTML would remove the quit-link that startSolveMode put in,
-  // so only the inner span is rewritten (same shape as #q-pos in docs/js/reader.js).
+  // so only the inner span is rewritten (same shape as #q-pos in reader.js).
   const statusEl = qs("#q-status");
   if (statusEl) statusEl.textContent = `Question ${idx + 1} of ${questions.length}`;
   const choices = ["A", "B", "C", "D"].map((letter) => {

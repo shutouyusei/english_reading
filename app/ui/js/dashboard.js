@@ -50,27 +50,27 @@ function skillDefinitions() {
   return [
     {
       key: "reading", label: "Reading", href: "reading.html",
-      indexUrl: "data/reading/index.json", listKey: "passages",
+      indexPath: "reading/index.json", listKey: "passages",
       store: Store, recordsOf: (id) => Store.attempts(id).map(countedRecord),
       averageLabel: percentLabel, averageCaption: "average score",
       attemptsOf: (id) => Store.attempts(id),
-      detailUrl: (id) => `data/reading/${encodeURIComponent(id)}.json`,
+      detailPath: (id) => `reading/${encodeURIComponent(id)}.json`,
       solveUrl: (id) => `reader.html?id=${encodeURIComponent(id)}&mode=solve`,
     },
     {
       key: "listening", label: "Listening", href: "listening.html", disabled: true,
-      indexUrl: "data/listening/index.json", listKey: "items",
+      indexPath: "listening/index.json", listKey: "items",
       store: ListeningStore, recordsOf: (id) => ListeningStore.attempts(id).map(countedRecord),
       averageLabel: percentLabel, averageCaption: "average score",
       attemptsOf: (id) => ListeningStore.attempts(id),
-      detailUrl: (id) => `data/listening/${encodeURIComponent(id)}.json`,
+      detailPath: (id) => `listening/${encodeURIComponent(id)}.json`,
       // No solveUrl: the app cannot play listening audio yet, so no listening set is
       // offered as the next thing to do.
     },
     { key: "speaking", label: "Speaking", unavailable: true },
     {
       key: "writing", label: "Writing", href: "writing.html", disabled: true,
-      indexUrl: "data/writing/index.json", listKey: "prompts",
+      indexPath: "writing/index.json", listKey: "prompts",
       store: Essays, recordsOf: (id) => Essays.forPrompt(id).map(essayRecord),
       averageLabel: outOfFiveLabel, averageCaption: "average out of 5",
       solveUrl: (id) => `writing-editor.html?id=${encodeURIComponent(id)}`,
@@ -86,9 +86,7 @@ async function loadSkill(skill) {
     console.warn("Could not load study records:", err);
   }
   try {
-    const res = await fetch(`${window.DATA_BASE || ""}${skill.indexUrl}`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const items = (await res.json())[skill.listKey];
+    const items = (await loadData(skill.indexPath))[skill.listKey];
     if (!Array.isArray(items)) throw new Error(`index.json has no ${skill.listKey} list`);
     return { ...skill, items, summary: summarize(items, skill.recordsOf), error: null };
   } catch (err) {
@@ -156,9 +154,7 @@ async function collectAnswered(skill) {
     result.candidates.push({ item, ratio: usable ? usable.score / usable.total : null });
     if (!usable) continue;
     try {
-      const res = await fetch(`${window.DATA_BASE || ""}${skill.detailUrl(item.id)}`, { cache: "no-cache" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const detail = await res.json();
+      const detail = await loadData(skill.detailPath(item.id));
       result.sets.push({ questions: detail.questions, answers: usable.answers || [] });
     } catch (err) {
       console.warn(`Could not load the questions of ${item.id}:`, err);

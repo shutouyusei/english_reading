@@ -8,10 +8,6 @@ const state = {
   timerId: null,
 };
 
-function qs(sel) {
-  return document.querySelector(sel);
-}
-
 async function init() {
   try {
     await Store.init();
@@ -32,11 +28,7 @@ async function init() {
     return;
   }
   try {
-    // Makes sure corrections made after publishing also show up (for the reason, see the
-    // matching comment in app.js).
-    const res = await fetch(`${window.DATA_BASE || ""}data/reading/${id}.json`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.passage = await res.json();
+    state.passage = await loadData(`reading/${id}.json`);
   } catch (err) {
     renderError(`Could not load the passage (${err.message}).`);
     return;
@@ -50,7 +42,7 @@ async function init() {
 
 function renderError(message) {
   qs("#reader-main").innerHTML =
-    `<p class="error">${escapeHtml(message)} <a href="index.html">Back to the list</a></p>`;
+    `<p class="error">${escapeHtml(message)} <a href="reading.html">Back to the list</a></p>`;
 }
 
 /* ---------- Solve mode ---------- */
@@ -75,10 +67,6 @@ function stopTimer() {
 
 function elapsedSeconds() {
   return Math.floor((Date.now() - state.startedAt) / 1000);
-}
-
-function formatElapsed(sec) {
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 }
 
 function updateTimer() {
@@ -221,8 +209,13 @@ function startStudyMode() {
     e.preventDefault();
     startSummarizeMode();
   });
-  const solveUrl = `${window.READER_URL}?id=${state.passage.id}&mode=solve`;
-  renderStudy(buildStudySource(state.passage, Store.latest(state.passage.id), solveUrl));
+  renderStudy(currentStudySource());
+}
+
+/** The open passage as a study source, with the latest result. */
+function currentStudySource() {
+  const solveUrl = `reader.html?id=${state.passage.id}&mode=solve`;
+  return buildStudySource(state.passage, Store.latest(state.passage.id), solveUrl);
 }
 
 document.addEventListener("DOMContentLoaded", init);

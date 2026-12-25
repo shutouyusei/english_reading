@@ -1,5 +1,5 @@
 ---
-description: Generate a new TOEFL reading passage, its quiz and its vocabulary notes, and update the site data
+description: Generate a new TOEFL reading passage, its quiz and its vocabulary notes, and update the index
 ---
 
 # /new-passage — add a new reading passage
@@ -12,11 +12,11 @@ vocabulary notes. Do not use any other language.
 
 ## 1. Decide the next ID
 - Take the next sequential ID (`passage_NNN`, zero-padded to 3 digits) from the existing
-  files in `docs/data/reading/`.
-- Check the topics and themes of the existing passages in `docs/data/reading/index.json`.
+  files in `data/reading/`.
+- Check the topics and themes of the existing passages in `data/reading/index.json`.
 
 ## 2. Generate the passage and the quiz
-Build the JSON under the conditions below and save it as `docs/data/reading/passage_NNN.json`:
+Build the JSON under the conditions below and save it as `data/reading/passage_NNN.json`:
 - `body`: academic English of 450-500 words (TOEFL iBT reading difficulty, 3-5 paragraphs,
   paragraphs separated by `\n\n`)
 - `topic`: exactly one of `Science` / `Society` / `History` / `Arts` / `Environment`,
@@ -33,7 +33,7 @@ Build the JSON under the conditions below and save it as `docs/data/reading/pass
   this stage
 
 ## 3. Extract the hard vocabulary
-`python3 scripts/extract_hard_words.py docs/data/reading/passage_NNN.json`
+`python3 scripts/extract_hard_words.py data/reading/passage_NNN.json`
 Remove obvious proper nouns (names of people and places) from the printed list. The rest
 are the words to explain.
 
@@ -49,7 +49,7 @@ notes are in English):
   exactly as it is
 
 ## 5. Validate and update the index
-`python3 scripts/validate_passage.py docs/data/reading/passage_NNN.json`
+`python3 scripts/validate_passage.py data/reading/passage_NNN.json`
 `python3 scripts/update_index.py reading`
 If an error is reported, fix it and run again.
 
@@ -57,5 +57,5 @@ If an error is reported, fix it and run again.
 - Show the user a summary: title, topic, word count, breakdown of question types, and the
   number of vocabulary entries.
 - After the user approves:
-  `git add docs/data && git commit -m "content: add passage_NNN <title>"`
+  `git add data && git commit -m "content: add passage_NNN <title>"`
   If a remote is configured, also run `git push`.

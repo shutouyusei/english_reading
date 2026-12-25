@@ -93,8 +93,8 @@ const minimalItem = {
 };
 
 function loadListeningPlayerInternals() {
-  const source = fs.readFileSync(
-    path.join(__dirname, "../../app/ui/js/listening-player.js"), "utf8")
+  const read = (name) => fs.readFileSync(path.join(__dirname, "../../app/ui/js", name), "utf8");
+  const source = (read("common.js") + read("listening-player.js"))
     .replace(/document\.addEventListener\("DOMContentLoaded", init\);\s*$/, "");
   const registry = {};
   const context = {

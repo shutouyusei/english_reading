@@ -35,7 +35,7 @@ function writingProblem(prompt) {
 function loadWritingList() {
   return initProblemList({
     store: Essays,
-    indexUrl: "data/writing/index.json",
+    indexPath: "writing/index.json",
     listKey: "prompts",
     emptyText: "No writing prompts yet.",
     toProblem: writingProblem,

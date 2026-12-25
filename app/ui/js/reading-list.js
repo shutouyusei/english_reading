@@ -1,6 +1,6 @@
 "use strict";
 
-/* Reading list (app build). The public site keeps its own list in docs/js/app.js. */
+/* Reading list. */
 
 function readingProblem(passage) {
   const attempts = Store.attempts(passage.id);
@@ -22,7 +22,7 @@ function readingProblem(passage) {
 function loadReadingList() {
   return initProblemList({
     store: Store,
-    indexUrl: "data/reading/index.json",
+    indexPath: "reading/index.json",
     listKey: "passages",
     emptyText: "No passages yet.",
     toProblem: readingProblem,

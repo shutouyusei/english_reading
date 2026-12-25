@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-// listening.native.js depends on the native bridge
+// stores.js depends on the native bridge
 // (window.webkit.messageHandlers.listening). A fake bridge is injected to check
 // sorting and that a failed save leaves the cache alone. Whether the list badge
 // shows the latest attempt depends only on the sort in init().
@@ -24,8 +24,8 @@ function loadStore(initialAttempts, options = {}) {
       },
     },
   };
-  delete require.cache[require.resolve("../../app/ui/js/listening.native.js")];
-  require("../../app/ui/js/listening.native.js");
+  delete require.cache[require.resolve("../../app/ui/js/stores.js")];
+  require("../../app/ui/js/stores.js");
   return { ListeningStore: global.window.ListeningStore };
 }
 
