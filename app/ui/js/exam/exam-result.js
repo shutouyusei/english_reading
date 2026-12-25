@@ -25,10 +25,14 @@ async function saveResult(attempt) {
   const status = qs("#save-status");
   status.textContent = "Saving…";
   setButtons({ next: { label: "Home", run: null } });
+  // When the time ends during a click on "Next", that click must not leave the result.
+  const lock = new Promise((done) => setTimeout(done, BREAK_LOCK_MS));
   try {
     await Exams.saveAttempt(attempt);
     status.textContent = "Saved.";
+    await lock;
   } catch (err) {
+    await lock;
     status.innerHTML = `<span class="error-text">Could not save the result: ${escapeHtml(err.message)}.
       It is lost if you leave this page.</span>
       <button id="retry-save">Save again</button>`;
@@ -37,16 +41,22 @@ async function saveResult(attempt) {
   setButtons({ next: { label: "Home", run: goHome } });
 }
 
+function timeUpText() {
+  const { exam, finished } = examState;
+  if (!isListening(exam)) return finished[finished.length - 1].timedOut ? TIME_UP_TEXT : "";
+  const timeouts = finished.reduce((sum, module) => sum + module.timeouts, 0);
+  return timeouts ? `The time ran out on ${timeouts} question${timeouts === 1 ? "" : "s"}. ` : "";
+}
+
 function renderResult(result, elapsedSec) {
   const { finished } = examState;
   const row = (label, { score, total }) => `<tr><td>${label}</td><td>${score} of ${total}</td></tr>`;
-  const endedByTime = finished[finished.length - 1].timedOut;
   setModuleName("");
   show(`
     <div class="exam-page-text">
       <h1>Result</h1>
       <p class="exam-score">${result.score} of ${result.total}</p>
-      <p>${endedByTime ? TIME_UP_TEXT : ""}Time ${formatElapsed(elapsedSec)}</p>
+      <p>${timeUpText()}Time ${formatElapsed(elapsedSec)}</p>
       <table>${finished.map((module, i) => row(`Module ${i + 1}`, module)).join("")}</table>
       <table>${result.sections.map((section) => row(section.label, section)).join("")}</table>
       <p class="hint" id="save-status"></p>

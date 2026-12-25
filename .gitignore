@@ -8,3 +8,5 @@ __pycache__/
 .claude/logs/
 .claude/worktrees/
 .nvimlog
+# Made by scripts/make_audio.py on each computer
+data/audio/

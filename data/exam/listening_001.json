@@ -1,0 +1,752 @@
+{
+  "id": "listening_001",
+  "title": "Listening Practice Test 1",
+  "minutes": 20,
+  "added": "2026-12-25",
+  "modules": [
+    {
+      "parts": [
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "af_heart",
+              "text": "Isn't the cafeteria closed on Sundays?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "I usually have the soup and a salad.",
+                "B": "It's next to the gym.",
+                "C": "Only during the summer break.",
+                "D": "Yes, I closed the door."
+              },
+              "correct": "C",
+              "explanation": "The speaker checks when the cafeteria is closed, and C corrects that. The others answer what someone eats, where it is, or who closed a door."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "bm_george",
+              "text": "How do I get to the registration office?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "It's on the second floor, past the elevators.",
+                "B": "I registered about twenty minutes ago.",
+                "C": "Yes, the office was quite busy this morning.",
+                "D": "I got there before noon."
+              },
+              "correct": "A",
+              "explanation": "The speaker asks for directions, and only A gives them."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "Could you turn the music down a little?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "The concert starts at eight.",
+                "B": "I turned left at the corner by the bank.",
+                "C": "I've never played an instrument.",
+                "D": "Sorry, I didn't realize it was so loud."
+              },
+              "correct": "D",
+              "explanation": "This is a request, and D accepts it with an apology. The others only repeat ideas such as music or turning."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "I can't find my student card anywhere."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "Students pay half price.",
+                "B": "Did you check your coat pockets?",
+                "C": "It's a very good card game.",
+                "D": "I'll mail the postcard tomorrow morning."
+              },
+              "correct": "B",
+              "explanation": "The speaker has lost something, and B suggests where to look."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "af_aoede",
+              "text": "Who's giving the first presentation tomorrow?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "At nine in the morning.",
+                "B": "It was a wonderful present from my aunt.",
+                "C": "The schedule hasn't been posted yet.",
+                "D": "About twenty slides."
+              },
+              "correct": "C",
+              "explanation": "C explains why the speaker cannot be told who it is. The others answer when, or how long, or confuse 'presentation' with 'present'."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "bm_fable",
+              "text": "You've already finished the lab report, haven't you?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "I still have the last section to write.",
+                "B": "The lab is on the third floor.",
+                "C": "Yes, the reporter called me.",
+                "D": "It finishes at half past six."
+              },
+              "correct": "A",
+              "explanation": "A says that the report is not finished yet."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "af_bella",
+              "text": "Would you rather meet before class or after?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "Yes, I would.",
+                "B": "Either one is fine with me.",
+                "C": "We met two years ago.",
+                "D": "The class was quite interesting."
+              },
+              "correct": "B",
+              "explanation": "The speaker offers two times, and B accepts both. 'Yes' does not answer a choice between two things."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "am_fenrir",
+              "text": "Why don't we take the bus instead of walking?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "Because he took the train.",
+                "B": "It takes eleven passengers.",
+                "C": "The bus stop was painted green.",
+                "D": "Good idea. It looks like rain."
+              },
+              "correct": "D",
+              "explanation": "'Why don't we' makes a suggestion here, and D agrees with it. It does not ask for a reason, as A assumes."
+            }
+          ]
+        },
+        {
+          "type": "conversation",
+          "setting": "Listen to a conversation.",
+          "lines": [
+            {
+              "voice": "af_kore",
+              "text": "Is that your bike outside with the flat tire?"
+            },
+            {
+              "voice": "am_michael",
+              "text": "Unfortunately, yes. I rode over some broken glass on Canal Street."
+            },
+            {
+              "voice": "af_kore",
+              "text": "Oh no. And you've got that dentist appointment at four, right?"
+            },
+            {
+              "voice": "am_michael",
+              "text": "I do. I was going to call and move it."
+            },
+            {
+              "voice": "af_kore",
+              "text": "Don't do that. You waited two months for it! Look, I'm driving into town anyway. I can drop you off."
+            },
+            {
+              "voice": "am_michael",
+              "text": "Really? You're a lifesaver. Then I'll fix the tire tonight."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Detail",
+              "question": "What happened to the man?",
+              "choices": {
+                "A": "His bicycle was damaged on the road.",
+                "B": "He forgot about an appointment.",
+                "C": "He hurt himself on some glass.",
+                "D": "His bicycle was stolen on Canal Street."
+              },
+              "correct": "A",
+              "explanation": "The man says \"I rode over some broken glass on Canal Street\", which gave the bicycle a flat tire. He was not hurt, and he remembers the appointment."
+            },
+            {
+              "type": "Prediction",
+              "question": "What will the man probably do this afternoon?",
+              "choices": {
+                "A": "Repair a tire",
+                "B": "Call the dentist to change the time",
+                "C": "Go into town by car",
+                "D": "Borrow the woman's bicycle"
+              },
+              "correct": "C",
+              "explanation": "The woman offers \"I can drop you off\" and he accepts. He will fix the tire \"tonight\", and he no longer needs to call."
+            }
+          ]
+        },
+        {
+          "type": "conversation",
+          "setting": "Listen to a conversation.",
+          "lines": [
+            {
+              "voice": "bf_isabella",
+              "text": "How's the new apartment?"
+            },
+            {
+              "voice": "am_puck",
+              "text": "I love it, except for the upstairs neighbor. He practices the drums."
+            },
+            {
+              "voice": "bf_isabella",
+              "text": "The drums? Every day?"
+            },
+            {
+              "voice": "am_puck",
+              "text": "Every evening, just when I sit down to study. I've started going to the library after dinner."
+            },
+            {
+              "voice": "bf_isabella",
+              "text": "Have you talked to him about it?"
+            },
+            {
+              "voice": "am_puck",
+              "text": "Not yet. I'd rather not start out by complaining."
+            },
+            {
+              "voice": "bf_isabella",
+              "text": "He may have no idea how much you can hear. Just knock on his door and introduce yourself. You can bring it up from there."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Detail",
+              "question": "What is the man's problem?",
+              "choices": {
+                "A": "His apartment is far from the library.",
+                "B": "He cannot find time to practice.",
+                "C": "He has argued with a neighbor.",
+                "D": "He cannot study at home in peace."
+              },
+              "correct": "D",
+              "explanation": "The neighbor plays \"Every evening, just when I sit down to study.\" They have not spoken yet, so there was no argument."
+            },
+            {
+              "type": "Inference",
+              "question": "What does the woman suggest about the neighbor?",
+              "choices": {
+                "A": "He is probably a professional musician.",
+                "B": "He may not know that he is a problem.",
+                "C": "He would rather be left alone.",
+                "D": "He has probably heard complaints before."
+              },
+              "correct": "B",
+              "explanation": "She says \"He may have no idea how much you can hear.\""
+            }
+          ]
+        },
+        {
+          "type": "announcement",
+          "setting": "Listen to an announcement in a classroom.",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "Before you go, a quick word about Thursday's field trip to the harbor. The bus leaves at eight sharp from the north gate, not from the main entrance as it says on your handout. Please wear shoes that can get wet, because we'll be walking along the shore at low tide. Lunch is provided, but bring your own water. And if you haven't handed in your permission form, I need it by tomorrow at noon."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Detail",
+              "question": "What does the speaker correct?",
+              "choices": {
+                "A": "The time when the bus leaves",
+                "B": "The place where the bus leaves",
+                "C": "The day of the trip",
+                "D": "The deadline for a form"
+              },
+              "correct": "B",
+              "explanation": "The bus leaves \"from the north gate, not from the main entrance as it says on your handout.\" The time is stressed, but not corrected."
+            },
+            {
+              "type": "Detail",
+              "question": "What should students bring on the trip?",
+              "choices": {
+                "A": "A packed lunch",
+                "B": "A permission form",
+                "C": "Dry shoes to change into",
+                "D": "Something to drink"
+              },
+              "correct": "D",
+              "explanation": "She says \"bring your own water\". Lunch is provided, the form is due the day before the trip, and nobody mentions a second pair of shoes."
+            }
+          ]
+        },
+        {
+          "type": "talk",
+          "setting": "Listen to a talk on a podcast about business.",
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "Pick up almost anything in your kitchen, and you'll find a small block of black lines on it. The barcode is so ordinary that we don't really see it anymore. But it began with a man sitting on a beach. In the late nineteen forties, Joseph Woodland was looking for a way to record what shoppers bought, automatically, at the checkout. He was stuck. The only code he knew was Morse code, which he'd learned as a Boy Scout. So there he was in Florida, poking dots and dashes into the sand. Then, without much thought, he pulled his fingers down through them. The dots became thin lines, and the dashes became thick ones. And that was it! He and a partner applied for a patent in nineteen forty-nine. So did barcodes take over the stores? Not at all. The idea was ready, but the machines to read it weren't. It wasn't until nineteen seventy-four that a supermarket in Ohio scanned the first product with the kind of barcode we use today. It was a pack of chewing gum. That's a gap of twenty-five years. And I think there's a lesson in it for anyone with a new product. We love to ask whether an idea is good. We should also ask what else has to exist before it can work."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Main Idea",
+              "question": "What is the talk mainly about?",
+              "choices": {
+                "A": "How an invention began and why it took time to spread",
+                "B": "How Morse code changed the way stores work",
+                "C": "Why supermarkets were against a new technology",
+                "D": "How one company became successful with a single product"
+              },
+              "correct": "A",
+              "explanation": "The talk tells how Woodland found the idea and why it took \"twenty-five years\" to reach a shop. The shops are not said to have been against it."
+            },
+            {
+              "type": "Detail",
+              "question": "According to the speaker, what gave Woodland the idea for the lines?",
+              "choices": {
+                "A": "Seeing the marks that waves leave on a beach",
+                "B": "Watching how shoppers waited at the checkout",
+                "C": "Stretching out dots and dashes in the sand",
+                "D": "Reading about codes in a book for Boy Scouts"
+              },
+              "correct": "C",
+              "explanation": "\"The dots became thin lines, and the dashes became thick ones\" when he pulled his fingers down through them."
+            },
+            {
+              "type": "Purpose",
+              "question": "Why does the speaker mention a pack of chewing gum?",
+              "choices": {
+                "A": "To give an example of a product that is hard to scan",
+                "B": "To explain why the code had to be so small",
+                "C": "To show which products people bought most often",
+                "D": "To mark the moment when the idea was finally used"
+              },
+              "correct": "D",
+              "explanation": "It was \"the first product with the kind of barcode we use today\", twenty-five years after the patent application."
+            },
+            {
+              "type": "Inference",
+              "question": "What would the speaker most likely tell someone with a new idea?",
+              "choices": {
+                "A": "To apply for a patent as early as possible",
+                "B": "To check that the things it needs already exist",
+                "C": "To test it first in a small shop",
+                "D": "To keep it simple enough for anyone to understand"
+              },
+              "correct": "B",
+              "explanation": "The speaker says \"We should also ask what else has to exist before it can work.\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "am_puck",
+              "text": "I heard Professor Lin's seminar is already full."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "No thanks, I've just eaten.",
+                "B": "You could put your name on the waiting list.",
+                "C": "Yes, she filled out the form.",
+                "D": "It's a two-hour drive if the roads are clear."
+              },
+              "correct": "B",
+              "explanation": "B offers a way to get into a full seminar. A and C play on other meanings of 'full' and 'fill'."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "bf_isabella",
+              "text": "Aren't you coming to the study group tonight?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "We studied it last semester.",
+                "B": "It's a group of four from my class.",
+                "C": "Yes, they came by taxi.",
+                "D": "I have a shift at the bookstore."
+              },
+              "correct": "D",
+              "explanation": "D gives the reason for not coming without saying 'no'."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "af_nova",
+              "text": "Do you mind if I borrow your charger for a minute?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "Not at all. It's in my bag.",
+                "B": "There's no charge for students.",
+                "C": "I'll remind you tomorrow.",
+                "D": "It only took a minute."
+              },
+              "correct": "A",
+              "explanation": "'Not at all' means that the speaker does not mind."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "bm_fable",
+              "text": "How did your interview go?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "I went by train.",
+                "B": "It's on Main Street.",
+                "C": "I should hear back by Friday.",
+                "D": "The view from there was amazing."
+              },
+              "correct": "C",
+              "explanation": "The speaker wants to know the outcome, and C says when it will be known. A takes 'go' as travel."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "af_heart",
+              "text": "I could really use some help moving this table."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "It's used mostly for meetings.",
+                "B": "I moved here in June.",
+                "C": "A table for two, please.",
+                "D": "Let me just put my coffee down."
+              },
+              "correct": "D",
+              "explanation": "The statement is an indirect request, and D agrees to help in a moment."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "bm_george",
+              "text": "Wasn't the library supposed to stay open until midnight?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "I suppose it was quite a long book.",
+                "B": "That's only during exam week.",
+                "C": "The librarian's name is Grace.",
+                "D": "Yes, I slept until noon."
+              },
+              "correct": "B",
+              "explanation": "B explains why the library is closed now."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "What did you think of the guest speaker?"
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "Honestly, I got lost halfway through.",
+                "B": "The speakers are on the shelf.",
+                "C": "The guests all came by bus.",
+                "D": "I guess it's about ten o'clock."
+              },
+              "correct": "A",
+              "explanation": "The speaker asks for an opinion, and A gives one: the talk was hard to follow."
+            }
+          ]
+        },
+        {
+          "type": "response",
+          "lines": [
+            {
+              "voice": "am_fenrir",
+              "text": "If the printer jams again, I'm going to miss the deadline."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Response",
+              "question": "",
+              "choices": {
+                "A": "I prefer strawberry jam.",
+                "B": "The line at the counter was quite long.",
+                "C": "There's another one in the computer lab.",
+                "D": "I missed you too."
+              },
+              "correct": "C",
+              "explanation": "C offers another printer. The others play on 'jam', 'deadline' and 'miss'."
+            }
+          ]
+        },
+        {
+          "type": "conversation",
+          "setting": "Listen to a conversation.",
+          "lines": [
+            {
+              "voice": "bm_george",
+              "text": "So, are you signing up for the pottery class with me?"
+            },
+            {
+              "voice": "af_bella",
+              "text": "I looked at the website. Forty dollars seemed fine until I saw that the clay is extra."
+            },
+            {
+              "voice": "bm_george",
+              "text": "Oh, that. If you join the arts club, the clay's included. And membership is only five dollars."
+            },
+            {
+              "voice": "af_bella",
+              "text": "Five dollars for the whole term?"
+            },
+            {
+              "voice": "bm_george",
+              "text": "For the whole year, actually."
+            },
+            {
+              "voice": "af_bella",
+              "text": "Well, that changes things. Where do I sign up?"
+            },
+            {
+              "voice": "bm_george",
+              "text": "At the club office. But they close at three, so I wouldn't hang around."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Inference",
+              "question": "Why was the woman unsure about the class?",
+              "choices": {
+                "A": "It would take up too much time.",
+                "B": "She had never worked with clay.",
+                "C": "It cost more than she expected.",
+                "D": "She did not want to join a club."
+              },
+              "correct": "C",
+              "explanation": "She says \"Forty dollars seemed fine until I saw that the clay is extra.\""
+            },
+            {
+              "type": "Function",
+              "question": "What does the man mean when he says \"I wouldn't hang around\"?",
+              "choices": {
+                "A": "The woman should go to the office soon.",
+                "B": "He does not enjoy spending time at the club.",
+                "C": "The woman should wait until tomorrow.",
+                "D": "He cannot go to the office with her."
+              },
+              "correct": "A",
+              "explanation": "The office closes at three, so he advises her to go there without delay."
+            }
+          ]
+        },
+        {
+          "type": "announcement",
+          "setting": "Listen to an announcement at a university theater.",
+          "lines": [
+            {
+              "voice": "am_fenrir",
+              "text": "Good evening, and welcome to the opening night of The Lighthouse. We have one change to the program. Anna Reyes has lost her voice, so the part of the captain will be played tonight by Martin Cole, who learned it in just two days. Anna will be operating the lights instead. There'll be one intermission of fifteen minutes. Anyone who'd like to meet the cast is welcome to stay in their seats after the show."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Purpose",
+              "question": "Why does the speaker say that Martin Cole learned the part \"in just two days\"?",
+              "choices": {
+                "A": "To explain why the show is starting late",
+                "B": "To apologize for changing the story",
+                "C": "To suggest that the part is a short one",
+                "D": "To show that he deserves some credit"
+              },
+              "correct": "D",
+              "explanation": "He took over at the last minute, and the speaker points out what he achieved. The show is not said to be late, short or changed in its story."
+            },
+            {
+              "type": "Detail",
+              "question": "What will Anna Reyes do tonight?",
+              "choices": {
+                "A": "Play a smaller part",
+                "B": "Help behind the scenes",
+                "C": "Watch from the audience",
+                "D": "Speak to visitors during the intermission"
+              },
+              "correct": "B",
+              "explanation": "The speaker says \"Anna will be operating the lights instead.\" Visitors can meet the cast after the show, not in the intermission."
+            }
+          ]
+        },
+        {
+          "type": "talk",
+          "setting": "Listen to a talk in a biology class.",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "Last week we talked about animals that escape the winter, either by leaving or by sleeping somewhere sheltered. Today's animal does neither. The wood frog spends the winter under a thin layer of leaves, and it freezes. I mean that literally. If you picked one up in January, it would be as hard as a stone. No heartbeat, no breathing. Now, normally ice is deadly. It draws water out of the cells, and the crystals can tear blood vessels. So how does the frog get away with it? Well, it doesn't fight the ice. It controls where the ice goes. Ice fills the spaces around the organs and under the skin. Meanwhile, the liver releases huge amounts of glucose, ordinary sugar, into the blood. That thick, sweet solution gets into the cells, helps keep the water in, and stops them from freezing. So you've got ice outside the cells, but not inside. In spring, the frog thaws from the inside out. The heart starts first. What sets it going again? Honestly, nobody's sure yet. But you can see why doctors are interested. A human heart that's been removed for a transplant can usually be kept for only a few hours. If we could freeze one safely, and wake it up again, well, that would change a great deal."
+            }
+          ],
+          "questions": [
+            {
+              "type": "Main Idea",
+              "question": "What is the talk mainly about?",
+              "choices": {
+                "A": "Why some animals sleep through the winter",
+                "B": "How an animal survives being frozen",
+                "C": "How sugar gives frogs energy in winter",
+                "D": "Why frogs are sensitive to the climate"
+              },
+              "correct": "B",
+              "explanation": "The talk explains how the frog freezes and lives on. Sleeping animals were the subject of last week, and the sugar protects the cells here."
+            },
+            {
+              "type": "Purpose",
+              "question": "Why does the speaker mention last week's class?",
+              "choices": {
+                "A": "To correct something she said then",
+                "B": "To remind students of an experiment they did",
+                "C": "To compare two kinds of frog",
+                "D": "To show how this animal is different"
+              },
+              "correct": "D",
+              "explanation": "Those animals \"escape the winter\", and \"Today's animal does neither.\""
+            },
+            {
+              "type": "Detail",
+              "question": "What does the glucose do?",
+              "choices": {
+                "A": "It helps keep water in the cells.",
+                "B": "It melts the ice around the organs.",
+                "C": "It makes the heart start again.",
+                "D": "It hardens the frog's skin."
+              },
+              "correct": "A",
+              "explanation": "The solution \"gets into the cells, helps keep the water in, and stops them from freezing.\" Nobody knows what restarts the heart."
+            },
+            {
+              "type": "Inference",
+              "question": "What does the speaker imply about transplants?",
+              "choices": {
+                "A": "Doctors have already begun to freeze hearts with sugar.",
+                "B": "Hearts from animals may be used one day.",
+                "C": "It would help if hearts could be stored longer.",
+                "D": "Most hearts are damaged while they are removed."
+              },
+              "correct": "C",
+              "explanation": "A heart \"can usually be kept for only a few hours\", and freezing one safely \"would change a great deal.\" This has not been achieved."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,10 @@ const PART_LABELS = {
   words: "Complete the Words",
   daily: "Read in Daily Life",
   academic: "Read an Academic Passage",
+  response: "Listen and Choose a Response",
+  conversation: "Listen to a Conversation",
+  announcement: "Listen to an Announcement",
+  talk: "Listen to an Academic Talk",
 };
 
 /** Splits "We mi[ght] go." into {text: "We "}, {shown: "mi", missing: "ght"}, {text: " go."}.
@@ -86,6 +90,35 @@ function secondsLeft(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
+/* ---------- Listening ---------- */
+
+function isListening(exam) {
+  return exam.id.startsWith("listening_");
+}
+
+/** The time for one question. ETS does not publish it; the design document has the calculation. */
+function answerSeconds(part) {
+  return part.type === "response" ? 20 : 30;
+}
+
+/** The file name of the clip of a part, or null when there is none that was made from exactly
+    these lines. scripts/make_audio.py writes the manifest. */
+function clipFor(manifest, moduleIndex, partIndex, part) {
+  const clip = manifest?.clips?.[`${moduleIndex + 1}-${partIndex + 1}`];
+  const same = clip?.file
+    && (clip.setting || null) === (part.setting || null)
+    && clip.lines?.length === part.lines.length
+    && part.lines.every((line, i) => line.voice === clip.lines[i].voice && line.text === clip.lines[i].text);
+  return same ? clip.file : null;
+}
+
+function audioReady(exam, manifest) {
+  return exam.modules.every((module, m) => module.parts.every((part, p) => clipFor(manifest, m, p, part)));
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { parseGaps, examSteps, scoreExam, combineResults, countQuestions, secondsLeft };
+  module.exports = {
+    parseGaps, examSteps, scoreExam, combineResults, countQuestions, secondsLeft,
+    isListening, answerSeconds, clipFor, audioReady,
+  };
 }

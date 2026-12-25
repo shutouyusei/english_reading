@@ -18,13 +18,14 @@ class Skill:
     file_prefix: str
     index_key: str
     summary_fields: tuple[str, ...]
+    more_prefixes: tuple[str, ...] = ()
 
 
 SKILLS = {
     "reading": Skill("passage", "passages", ("id", "title", "topic", "word_count", "added")),
     "listening": Skill("listening", "items", ("id", "type", "title", "topic", "word_count", "added")),
     "writing": Skill("writing", "prompts", ("id", "type", "title", "target_minutes", "added")),
-    "exam": Skill("reading", "exams", ("id", "title", "minutes", "added")),
+    "exam": Skill("reading", "exams", ("id", "title", "minutes", "added"), more_prefixes=("listening",)),
 }
 
 
@@ -36,7 +37,8 @@ def build_index(skill: Skill, items: list[dict]) -> dict:
 
 
 def load_items(directory: Path, skill: Skill) -> list[dict]:
-    paths = sorted(directory.glob(f"{skill.file_prefix}_*.json"))
+    prefixes = (skill.file_prefix, *skill.more_prefixes)
+    paths = [path for prefix in prefixes for path in sorted(directory.glob(f"{prefix}_*.json"))]
     return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
 
