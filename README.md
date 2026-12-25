@@ -9,8 +9,10 @@ Cambridge Dictionary.
 
 ## What it does
 
-- **Practice test**: the two 20-question modules of the 2026 TOEFL iBT reading section in the layout
-  of the real test, with a 12-minute limit. The result shows the score for each task type
+- **Reading practice test**: two 20-question modules in the layout of the 2026 TOEFL iBT, with 12
+  minutes each. The result shows the score for each task type
+- **Listening practice test**: two modules, 34 questions. Each recording is played once, and each
+  question has its own time
 - **Question formats**: every format on its own, without a time limit and without saving. This
   is for looking at a format while it is being developed
 
@@ -32,20 +34,33 @@ TOEFL_REPO_ROOT="$(pwd)" app/target/release/app_shell
 - **Your records** are appended to `.jsonl` files in `~/Documents/TOEFLReading/` (macOS)
   or `~/.local/share/toefl-reading/` (Linux)
 
+## Audio for the listening tests
+
+The recordings are not in this repository. Make them on your computer with
+[uv](https://docs.astral.sh/uv/), once per computer and after new tests arrive:
+
+```bash
+uv run scripts/make_audio.py
+```
+
+It uses the free speech model [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The
+first run downloads it (about 350 MB, to `~/.cache/toefl-study/`). Nothing is sent anywhere. So far
+this was only tried on macOS.
+
 ## Folders
 
 | Folder | Contents |
 |---|---|
 | `app/ui/` | Every screen: HTML, CSS and plain JavaScript, with no build step. `js/` has one folder per section, and `js/shared/` for the rest |
 | `app/src/` | Rust: the window, the requests from the screens, reading files safely and appending records |
-| `data/` | The problems, one JSON file each, plus an `index.json` per section |
-| `scripts/` | Python: check a problem file and rebuild `index.json` |
+| `data/` | The problems, one JSON file each, plus an `index.json` per section. `data/audio/` is made on your computer |
+| `scripts/` | Python: check a problem file, rebuild `index.json`, make and check audio |
 | `tests/` | JavaScript and Python tests. Rust tests are next to the code |
 | `docs/` | Project notes (`memory.md`) and past design documents |
 
 ## Add problems
 
-Run `/new-exam` in Claude Code to write and check a new practice test.
+Run `/new-exam` (reading) or `/new-listening-exam` in Claude Code to write and check a new practice test.
 For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing`.
 The app picks up new files without a rebuild.
 

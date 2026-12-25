@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10,<3.14"
-# dependencies = ["faster-whisper==1.2.1"]
+# dependencies = ["faster-whisper==1.2.1", "av<16"]
 # ///
 """Turn the clips of a listening test back into text and show where they differ from the script.
 
@@ -17,9 +17,11 @@ import json
 import re
 import sys
 
-from make_audio import AUDIO_DIR
+from make_audio import AUDIO_DIR, PAUSE_AFTER_NARRATOR
 
 RECOGNISER = "small.en"
+RECOGNISER_RATE = 16000
+SILENCE = 0.003
 
 
 def words(text: str) -> list[str]:
@@ -35,19 +37,32 @@ def differences(script: str, heard: str) -> list[str]:
     ]
 
 
+def split_after_narrator(sound) -> list:
+    """Cut at the first long pause. The recogniser sometimes takes it for the end of the clip."""
+    import numpy as np
+
+    loud = np.flatnonzero(np.abs(sound) > SILENCE)
+    gaps = np.flatnonzero(np.diff(loud) > PAUSE_AFTER_NARRATOR * 0.9 * RECOGNISER_RATE)
+    if not len(gaps):
+        return [sound]
+    middle = (loud[gaps[0]] + loud[gaps[0] + 1]) // 2
+    return [sound[:middle], sound[middle:]]
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__, file=sys.stderr)
         return 1
-    from faster_whisper import WhisperModel
+    from faster_whisper import WhisperModel, decode_audio
 
     directory = AUDIO_DIR / argv[1]
     clips = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))["clips"]
     model = WhisperModel(RECOGNISER, device="cpu", compute_type="int8")
     different = 0
     for key, clip in clips.items():
-        segments, _ = model.transcribe(str(directory / clip["file"]), language="en")
-        heard = " ".join(segment.text for segment in segments)
+        sound = decode_audio(str(directory / clip["file"]), sampling_rate=RECOGNISER_RATE)
+        pieces = split_after_narrator(sound) if clip["setting"] else [sound]
+        heard = " ".join(segment.text for piece in pieces for segment in model.transcribe(piece, language="en")[0])
         script = " ".join([clip["setting"] or "", *(line["text"] for line in clip["lines"])])
         found = differences(script, heard)
         different += bool(found)
