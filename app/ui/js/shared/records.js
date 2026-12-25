@@ -1,11 +1,10 @@
 "use strict";
 
 /* Turns saved records into one common shape, {at, ratio, label}, newest first as the
-   stores return them. Shared by the dashboard and the section lists so that both count
-   the same attempts. Pure functions: no DOM, no storage. */
+   stores return them. Shared by the section lists. Pure functions: no DOM, no storage. */
 
 // An attempt finished faster than this cannot have been read and answered for real
-// (trial clicks while testing the app, for example), so it is left out of the analysis.
+// (trial clicks while testing the app, for example), so its score is not counted.
 const RUSHED_SECONDS_PER_QUESTION = 15;
 
 function isRushed(attempt) {
@@ -23,7 +22,7 @@ function isNumberInRange(value, max) {
 }
 
 // Saved records have no schema guarantee, so a record without a usable score keeps its
-// date (it still counts as done) but gets ratio null and is left out of the average.
+// date (it still counts as done) but gets ratio null.
 function attemptRecord(attempt) {
   const valid = isNumberInRange(attempt.total, Infinity) && attempt.total > 0 &&
                 isNumberInRange(attempt.score, attempt.total);
@@ -51,5 +50,5 @@ function countedRecord(attempt) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { attemptRecord, latestUsableAttempt };
+  module.exports = { latestUsableAttempt };
 }

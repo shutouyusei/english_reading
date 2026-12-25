@@ -6,8 +6,11 @@ Read this at the start of a session. Update it on major decisions.
 
 - Desktop app only. No public site, no Anki, no AI calls inside the app
   (design: `superpowers/specs/2026-12-25-app-only-design.md`)
-- Reading works end to end. Writing and listening are switched off on the dashboard
-  (`disabled: true` in `app/ui/js/home/dashboard.js`). Speaking does not exist
+- The practice test (`app/ui/exam.html`) is the only feature on the home page: one reading
+  module from start to score. The home page also opens each question format on its own
+  (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md`)
+- The earlier screens (long reading passages, listening, writing) still work but nothing links
+  to them. The old dashboard is in git at `d67a287`
 
 ## Decisions
 
@@ -15,6 +18,18 @@ Read this at the start of a session. Update it on major decisions.
   prompts, settings screen) is in git at `bd96489`
 - **One Rust program.** `app-shell/` and `core/` were merged into `app/`. The binary keeps the
   name `app_shell`, because macOS stores the settings of the screens under that name
+- **The 2026 TOEFL iBT is the target.** The 450-500 word passages in `data/reading/` are longer
+  than anything in it (about 200 words)
+- **The practice test copies the layout of the real one**: buttons at the top right, time below
+  them, one task in the whole window. Sources are in the design document
+- **The home page is the list of practice tests**, simple and in the colours of the test
+  (variables at the top of `app/ui/exam.css`). A version where "Start" was a word to complete, with an
+  animation, was judged too elaborate (`6e187e6`)
+- **New practice tests come from `/new-exam`.** A fresh agent solves each one without the answers,
+  because the validator cannot see a second right answer. Facts need a source, which goes in the
+  commit message
+- **No explanations after a test for now.** They stay in the JSON files (the validator asks for
+  them) and the answers are saved, so a review screen can come back
 - **Records are append-only** and their format must stay readable. `essays.jsonl` and
   `summaries.jsonl` still hold grade and analysis rows from the time the app had AI
 - Everything new in the repository is written in English. Design documents from before
@@ -22,7 +37,7 @@ Read this at the start of a session. Update it on major decisions.
 
 ## Next
 
-- A mode that runs one full practice test from start to finish. Not designed yet
+- Module 2, then the other sections
 
 ## Pitfalls
 
@@ -32,3 +47,7 @@ Read this at the start of a session. Update it on major decisions.
   (`docs/data/` is now `data/`, `docs/js/` is now `app/ui/js/`, `app-shell/` and `core/` are
   now `app/`)
 - The binary and `app/ui/` must match, so rebuild after pulling (`sh app/build.sh`)
+- On macOS 26 another process can put the arrow back on each mouse move, while WebKit sets the
+  hand only once. `app/src/cursor.rs` sets the wanted cursor again after each move. Which process
+  it is was not proven (WezTerm is the main suspect). Tried without success: CSS, cursor rects,
+  no `acceptsMouseMovedEvents`, and the earlier AppKit handling (`NSTrackingAreaInProcess`)

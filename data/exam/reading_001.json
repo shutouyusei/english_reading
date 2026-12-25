@@ -1,0 +1,155 @@
+{
+  "id": "reading_001",
+  "title": "Reading Practice Test 1",
+  "minutes": 12,
+  "added": "2026-12-25",
+  "parts": [
+    {
+      "type": "words",
+      "text": "Glass appears in so many everyday objects that its long history is easy to overlook. The earl[iest] glass obj[ects] were sm[all] beads, wh[ich] people i[n] Mesopotamia ma[de] more th[an] four thou[sand] years a[go]. Because gl[ass] was difficult to produce, only wealthy families could afford it. The invention of glassblowing around the first century BCE changed this situation, since a skilled worker could now shape a cup in minutes. Glass soon became a common material for bottles, bowls, and jars throughout the Roman world."
+    },
+    {
+      "type": "daily",
+      "format": "notice",
+      "title": "Westbrook Public Library",
+      "body": "Temporary closure for repairs\n\nThe library will close at 3 p.m. on Friday, November 22, and reopen at 9 a.m. on Monday, November 25.\n\nBooks may be returned at any time through the slot beside the main entrance. Items due during the closure may be returned on Monday without a late fee.\n\nE-books and online magazines remain available through our website.",
+      "questions": [
+        {
+          "type": "Main Idea",
+          "question": "What is the main purpose of the notice?",
+          "choices": {
+            "A": "To introduce a new online service",
+            "B": "To announce that the library will be closed for a short time",
+            "C": "To explain how late fees are calculated",
+            "D": "To ask visitors to use a different entrance"
+          },
+          "correct": "B",
+          "explanation": "The heading is \"Temporary closure for repairs\", and the first sentence gives the closing and reopening times. A is only a detail: online items \"remain available\", so they are not new. C and D mention words from the notice but not its purpose."
+        },
+        {
+          "type": "Factual",
+          "question": "What is true about a book that is due on Saturday, November 23?",
+          "choices": {
+            "A": "It must be returned before Friday afternoon.",
+            "B": "It can be borrowed again only through the website.",
+            "C": "It cannot be put in the slot until Monday.",
+            "D": "It can be returned on Monday at no extra cost."
+          },
+          "correct": "D",
+          "explanation": "Saturday falls within the closure, and \"Items due during the closure may be returned on Monday without a late fee.\" C is wrong because books may be returned \"at any time through the slot\". A and B are not stated."
+        }
+      ]
+    },
+    {
+      "type": "daily",
+      "format": "email",
+      "title": "Your request to change rooms",
+      "body": "To: Marcus Lee\nFrom: Dana Whitfield, Student Housing Office\n\nDear Marcus,\n\nThank you for your request to move to a quieter room. A single room on the third floor of Alder Hall will become available on January 10. It is smaller than your current room and has no kitchen, but it faces the garden rather than the street.\n\nIf you would like to take it, please reply by Friday, December 13. After that date, we will offer the room to the next student on the waiting list. There is no charge for the move, but you will need to return your current key before you can collect the new one.\n\nKind regards,\nDana Whitfield",
+      "questions": [
+        {
+          "type": "Main Idea",
+          "question": "Why did Dana Whitfield write the email?",
+          "choices": {
+            "A": "To offer Marcus a different room",
+            "B": "To complain about noise in Alder Hall",
+            "C": "To remind Marcus to pay for his room",
+            "D": "To invite Marcus to visit the housing office"
+          },
+          "correct": "A",
+          "explanation": "The email answers his \"request to move to a quieter room\" and describes one that \"will become available on January 10\". Noise is the reason for his request, not a complaint by the office, and the only mention of money is that \"There is no charge for the move\"."
+        },
+        {
+          "type": "Inference",
+          "question": "What can be inferred about Marcus's current room?",
+          "choices": {
+            "A": "It is on the third floor of Alder Hall.",
+            "B": "It does not have a kitchen.",
+            "C": "It is noisier than the new room.",
+            "D": "It will be given to a student on the waiting list."
+          },
+          "correct": "C",
+          "explanation": "He asked for \"a quieter room\", and the one on offer \"faces the garden rather than the street\", so his current room must be noisier. A and B describe the new room. D confuses the two: the new room goes to the waiting list if he does not take it."
+        },
+        {
+          "type": "Factual",
+          "question": "What must Marcus do before he can get his new key?",
+          "choices": {
+            "A": "Pay a moving fee",
+            "B": "Return the key he has now",
+            "C": "Meet the next student on the list",
+            "D": "Wait until December 13"
+          },
+          "correct": "B",
+          "explanation": "The email says \"you will need to return your current key before you can collect the new one\". A contradicts \"There is no charge for the move\". December 13 is the last day to reply, not a day to wait for."
+        }
+      ]
+    },
+    {
+      "type": "academic",
+      "title": "Why Cities Stay Warm at Night",
+      "body": "On a summer evening, the center of a large city can be several degrees warmer than the countryside around it. Scientists call this the urban heat island effect. The difference is usually small at midday but grows after sunset, a pattern recorded in London as early as the nineteenth century.\n\nThe explanation lies mainly in building materials. Concrete, brick, and asphalt absorb energy from the sun all day and release it slowly through the night. Fields and forests behave differently. Plants draw water from the soil and release it into the air, a process that uses up heat and keeps the surface cool. Tall buildings add to the effect, because the narrow streets between them trap warm air, and their walls block the wind that would otherwise carry it away.\n\nCities have begun to respond. Some paint roofs white so that they reflect sunlight, while others plant trees along streets. White roofs are cheap and work immediately. Trees take years to grow, but they also give shade to people on the ground. For this reason, many planners now combine the two approaches rather than relying on either alone.",
+      "questions": [
+        {
+          "type": "Main Idea",
+          "question": "What is the passage mainly about?",
+          "choices": {
+            "A": "The history of weather records in London",
+            "B": "The advantages of white roofs over trees",
+            "C": "The causes of higher temperatures in cities and ways to lower them",
+            "D": "The best materials for constructing tall buildings"
+          },
+          "correct": "C",
+          "explanation": "The second paragraph explains why cities stay warm (\"The explanation lies mainly in building materials\") and the third describes what they do about it (\"Cities have begun to respond\"). A and B are only details: London is one example, and roofs and trees are compared in a few sentences. D is not discussed."
+        },
+        {
+          "type": "Vocabulary",
+          "question": "The word \"trap\" in the second paragraph is closest in meaning to",
+          "choices": {
+            "A": "measure",
+            "B": "hold",
+            "C": "heat",
+            "D": "move"
+          },
+          "correct": "B",
+          "explanation": "The walls \"block the wind that would otherwise carry it away\", so the warm air stays where it is: it is held. 'Move' is the opposite. 'Heat' is tempting, but the air is already warm."
+        },
+        {
+          "type": "Factual",
+          "question": "According to the passage, how do plants keep the countryside cool?",
+          "choices": {
+            "A": "By releasing water into the air, which uses up heat",
+            "B": "By reflecting sunlight away from the soil",
+            "C": "By blocking wind from nearby cities",
+            "D": "By absorbing energy during the night"
+          },
+          "correct": "A",
+          "explanation": "Plants \"draw water from the soil and release it into the air, a process that uses up heat and keeps the surface cool\". Reflecting sunlight is what white roofs do, and blocking wind is what tall buildings do."
+        },
+        {
+          "type": "Negative Factual",
+          "question": "All of the following are mentioned as reasons why cities stay warm at night EXCEPT:",
+          "choices": {
+            "A": "Building materials release stored energy slowly.",
+            "B": "Narrow streets keep warm air in place.",
+            "C": "Buildings stop the wind from removing warm air.",
+            "D": "Cars and factories produce extra heat."
+          },
+          "correct": "D",
+          "explanation": "A comes from \"release it slowly through the night\", and B and C from \"the narrow streets between them trap warm air, and their walls block the wind\". Cars and factories may add heat in real life, but the passage never mentions them."
+        },
+        {
+          "type": "Inference",
+          "question": "Why do many planners probably combine white roofs and trees?",
+          "choices": {
+            "A": "Each approach has strengths that the other lacks.",
+            "B": "White roofs give people more shade than trees do.",
+            "C": "Trees begin to work sooner than white roofs.",
+            "D": "White roofs cost too much to be used alone."
+          },
+          "correct": "A",
+          "explanation": "White roofs \"work immediately\", while trees \"take years to grow, but they also give shade to people on the ground\". One is fast and the other brings an extra benefit, so each makes up for what the other lacks. B and C reverse these facts, and D contradicts \"White roofs are cheap\"."
+        }
+      ]
+    }
+  ]
+}

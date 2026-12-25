@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Practice test — TOEFL Study</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="exam.css">
+</head>
+<body class="exam-page">
+  <header class="exam-bar">
+    <span class="exam-brand">TOEFL Study</span>
+    <button id="quit-btn" hidden></button>
+    <span class="exam-buttons">
+      <button id="review-btn" hidden></button>
+      <button id="back-btn" hidden></button>
+      <button id="next-btn" class="forward" hidden></button>
+    </span>
+  </header>
+  <div class="exam-subbar">
+    <b>Reading</b>
+    <span id="q-pos"></span>
+    <span id="clock" hidden><span id="timer"></span> <button id="timer-toggle">Hide Timer</button></span>
+  </div>
+  <main id="exam-main" tabindex="-1"></main>
+  <script src="js/shared/escape.js"></script>
+  <script src="js/shared/common.js"></script>
+  <script src="js/shared/native-ipc-shim.js"></script>
+  <script src="js/shared/stores.js"></script>
+  <script src="js/exam/exam-core.js"></script>
+  <script src="js/exam/exam.js"></script>
+</body>
+</html>

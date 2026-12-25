@@ -86,6 +86,7 @@ function createTextStore({ handler, saveAction, textKind, resultKind, textId, gr
 
 window.Store = createAttemptStore("store", "passageId");
 window.ListeningStore = createAttemptStore("listening", "listeningId");
+window.Exams = createAttemptStore("exams", "examId");
 
 const essayStore = createTextStore({
   handler: "essays", saveAction: "saveEssay", textKind: "essay", resultKind: "grade",

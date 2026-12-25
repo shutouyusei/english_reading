@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import validate_exam
 import validate_listening
 import validate_passage
 import validate_writing
@@ -25,6 +26,7 @@ class DataTest(unittest.TestCase):
             "reading": lambda path, data: validate_passage.validate(data),
             "listening": lambda path, data: validate_listening.validate(data),
             "writing": lambda path, data: validate_writing.validate_prompt(data, path.stem),
+            "exam": lambda path, data: validate_exam.validate_exam(data, path.stem),
         }
         for name, check in checks.items():
             paths = sorted((DATA_DIR / name).glob(f"{SKILLS[name].file_prefix}_*.json"))
@@ -66,6 +68,19 @@ class ValidatorTest(unittest.TestCase):
     def test_id_that_does_not_match_the_file_name_is_reported(self):
         errors = validate_writing.validate_prompt(load("writing/writing_001.json"), "writing_999")
         self.assert_reported(errors, "does not match filename")
+
+    def test_broken_gaps_are_reported(self):
+        for right, wrong, message in [
+            ("sm[all]", "smal[l]", "must be sm[all]"),
+            ("obj[ects]", "obj[ect]s", "not part of a gap"),
+            ("sm[all] beads", "small be[ads]", "every second word"),
+        ]:
+            with self.subTest(wrong=wrong):
+                data = load("exam/reading_001.json")
+                words = data["parts"][0]
+                self.assertIn(right, words["text"])
+                words["text"] = words["text"].replace(right, wrong)
+                self.assert_reported(validate_exam.validate_exam(data, "reading_001"), message)
 
 
 class HardWordsTest(unittest.TestCase):

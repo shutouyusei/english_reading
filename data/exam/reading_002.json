@@ -1,0 +1,155 @@
+{
+  "id": "reading_002",
+  "title": "Reading Practice Test 2",
+  "minutes": 12,
+  "added": "2026-12-25",
+  "parts": [
+    {
+      "type": "words",
+      "text": "For much of human history, salt was far more valuable than it is today. Before mod[ern] refrigeration, peo[ple] used i[t] to ke[ep] meat a[nd] fish fr[om] going b[ad]. Towns th[at] sold sa[lt] became ri[ch], and traders carried it over long distances. Governments noticed how much people needed it, and many placed a tax on it. The French salt tax, known as the gabelle, was so unpopular that it was abolished during the Revolution, although Napoleon later brought it back."
+    },
+    {
+      "type": "daily",
+      "format": "message",
+      "title": "Priya and Tom",
+      "body": "Priya, 2:14 p.m.\nHi Tom, my bus is stuck in traffic. I won't get to the lab before 3:30.\n\nTom, 2:16 p.m.\nNo problem. We have the room until 5, so there is still time. Should I start without you?\n\nPriya, 2:17 p.m.\nYes, please. The samples are in the fridge, in the blue box, not the white one. They all need labels before we can measure them.\n\nTom, 2:19 p.m.\nOK, I can do that part now. The measuring will have to wait, though. You have the notebook with the instructions.",
+      "questions": [
+        {
+          "type": "Main Idea",
+          "question": "Why does Priya send her first message to Tom?",
+          "choices": {
+            "A": "To ask him to book the lab until 5",
+            "B": "To find out where the samples are",
+            "C": "To let him know that she will be late",
+            "D": "To suggest meeting on another day"
+          },
+          "correct": "C",
+          "explanation": "Her first message says that her bus \"is stuck in traffic\" and that she \"won't get to the lab before 3:30\". A is wrong because they already \"have the room until 5\". B is wrong because Priya is the one who explains where the samples are. Nobody suggests another day."
+        },
+        {
+          "type": "Inference",
+          "question": "What will Tom most likely do before Priya arrives?",
+          "choices": {
+            "A": "Measure the samples",
+            "B": "Look for her notebook",
+            "C": "Empty the white box",
+            "D": "Put labels on the samples"
+          },
+          "correct": "D",
+          "explanation": "Priya says the samples \"all need labels before we can measure them\", and Tom answers \"I can do that part now\". A is what he puts off: \"The measuring will have to wait\". The notebook is with Priya, and the white box is the wrong one."
+        }
+      ]
+    },
+    {
+      "type": "daily",
+      "format": "post",
+      "title": "Riverside Community Garden",
+      "body": "Our spring planting day is Saturday, May 10, and we need about twenty people to help!\n\nLast year, a late frost killed most of our young tomatoes only a week after we had planted them. This time we have chosen a later date, when the nights should be warmer.\n\nThere is work for everyone: moving soil, painting the tool shed, and planting tomatoes and beans. We have plenty of tools and gloves to share. The water from the outdoor taps is not safe to drink, however, so please bring your own.\n\nNo experience is needed, and children are welcome if an adult stays with them. Everyone who helps will take home a small pot of herbs.\n\nTo join, leave a comment below and tell us when you can arrive. We start at 9 a.m. and finish around 1 p.m.",
+      "questions": [
+        {
+          "type": "Main Idea",
+          "question": "What is the main purpose of the post?",
+          "choices": {
+            "A": "To find people who will help at the garden",
+            "B": "To explain how to protect plants from frost",
+            "C": "To announce the opening of a new garden",
+            "D": "To offer tomatoes and herbs for sale"
+          },
+          "correct": "A",
+          "explanation": "The first sentence says \"we need about twenty people to help\", and the last paragraph explains how to join. The frost is only the reason for the date. The garden is not new, since it was planted \"Last year\" too, and the herbs are a gift, not for sale."
+        },
+        {
+          "type": "Factual",
+          "question": "What are people asked to bring?",
+          "choices": {
+            "A": "A pair of gloves",
+            "B": "A pot for herbs",
+            "C": "Garden tools",
+            "D": "Their own drinks"
+          },
+          "correct": "D",
+          "explanation": "The tap water \"is not safe to drink, however, so please bring your own\". A and C are wrong because the garden has \"plenty of tools and gloves to share\". The pot of herbs is something people take home."
+        },
+        {
+          "type": "Inference",
+          "question": "What can be inferred about last year's planting day?",
+          "choices": {
+            "A": "It had to be stopped because of cold weather.",
+            "B": "It took place earlier in the year than May 10.",
+            "C": "It was only for people with experience.",
+            "D": "It attracted more people than were needed."
+          },
+          "correct": "B",
+          "explanation": "After the frost, the garden has \"chosen a later date\" this time, so last year's date was earlier. A is tempting, but the frost came \"only a week after we had planted them\", not on the day itself. C and D are not suggested anywhere."
+        }
+      ]
+    },
+    {
+      "type": "academic",
+      "title": "Ants of the Sahara",
+      "body": "In the Sahara, some ants leave the nest at the hottest time of day to look for dead insects. An ant may follow a winding path for more than a hundred meters before it finds one. Then it turns around and runs home in an almost straight line.\n\nMany other ants mark their routes with chemicals and follow the smell. On the hot sand this would not work well, because such trails quickly disappear in the heat. Instead, these ants keep track of direction and distance as they walk. They judge direction from the sun and from a pattern of light in the sky that human eyes cannot see.\n\nDistance was harder to explain. In a study published in 2006, researchers caught ants that had just reached a feeding place and changed the length of their legs. Some were given tiny stilts, while others had their legs shortened. When the ants set off for home, those on stilts walked too far, and those with shortened legs did not walk far enough. Both groups had apparently taken the same number of steps as on a normal trip home. The ants may not count as people do, but something in their bodies seems to record each step.",
+      "questions": [
+        {
+          "type": "Main Idea",
+          "question": "What is the passage mainly about?",
+          "choices": {
+            "A": "Why desert ants look for food when it is hot",
+            "B": "How desert ants are able to return to their nest",
+            "C": "How ants use smell to share information about food",
+            "D": "What makes the legs of desert ants so strong"
+          },
+          "correct": "B",
+          "explanation": "The first paragraph describes how an ant \"runs home in an almost straight line\", and the other two explain how it knows the direction and the distance. A and C are details, and C is about other ants. D is not discussed: the legs matter only because of their length."
+        },
+        {
+          "type": "Vocabulary",
+          "question": "The word \"winding\" in the first paragraph is closest in meaning to",
+          "choices": {
+            "A": "curving",
+            "B": "narrow",
+            "C": "hidden",
+            "D": "dusty"
+          },
+          "correct": "A",
+          "explanation": "The way out is contrasted with the way back, which is \"an almost straight line\", so the path out turns many times. The other words could describe a path in the desert, but they do not contrast with 'straight'."
+        },
+        {
+          "type": "Rhetorical Purpose",
+          "question": "Why does the author mention ants that follow chemical trails?",
+          "choices": {
+            "A": "To give an example of an animal that is harmed by heat",
+            "B": "To show that desert ants have a poor sense of smell",
+            "C": "To suggest that desert ants learned from other ants",
+            "D": "To explain why desert ants need a different method"
+          },
+          "correct": "D",
+          "explanation": "The passage says that on the hot sand this method \"would not work well\" and continues with \"Instead, these ants keep track of direction and distance\". In A, it is the trails that the heat destroys, not the ants. B and C are not stated."
+        },
+        {
+          "type": "Factual",
+          "question": "According to the passage, how do desert ants know which direction to take?",
+          "choices": {
+            "A": "They follow marks that they have left on the ground.",
+            "B": "They remember every turn of the path they took.",
+            "C": "They use the sun and the light in the sky.",
+            "D": "They move toward the smell of the nest."
+          },
+          "correct": "C",
+          "explanation": "The passage says they \"judge direction from the sun and from a pattern of light in the sky\". A and D describe ants that follow a smell, which \"would not work well\" on the hot sand. B is not stated: the ants keep track of direction, but the passage never says that they remember each turn."
+        },
+        {
+          "type": "Factual",
+          "question": "According to the passage, what was true of the ants with shortened legs on the way home?",
+          "choices": {
+            "A": "They took fewer steps than the ants on stilts.",
+            "B": "They could no longer tell the direction of the nest.",
+            "C": "They took about as many steps as they normally would.",
+            "D": "They stopped because they were too tired to go on."
+          },
+          "correct": "C",
+          "explanation": "Both groups took \"the same number of steps as on a normal trip home\", and that is also why A is wrong. The ants with shortened legs \"did not walk far enough\" only because each step was shorter. The experiment changed distance, not direction, and tiredness is not mentioned."
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,8 @@ pub const READING: RecordLog =
     RecordLog { file_name: "attempts.jsonl", save_action: "saveAttempt", row_field: "attempt", tag_kind: false };
 pub const LISTENING: RecordLog =
     RecordLog { file_name: "listening.jsonl", save_action: "saveAttempt", row_field: "attempt", tag_kind: false };
+pub const EXAMS: RecordLog =
+    RecordLog { file_name: "exams.jsonl", save_action: "saveAttempt", row_field: "attempt", tag_kind: false };
 pub const ESSAYS: RecordLog =
     RecordLog { file_name: "essays.jsonl", save_action: "saveEssay", row_field: "essay", tag_kind: true };
 pub const SUMMARIES: RecordLog =

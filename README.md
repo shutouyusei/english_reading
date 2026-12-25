@@ -9,16 +9,13 @@ Cambridge Dictionary.
 
 ## What it does
 
-- **Reading**: solve a passage in the real test layout, then study it. Click any word for
-  an English note (etymology, definition, role in the passage). A summary mode trains you to
-  write one line per sentence against the clock
-- **Dashboard**: sets done and average score per section, where you lose points by question
-  type, and a set to do next
-- **Writing** and **Listening**: the screens exist but are switched off on the dashboard for
-  now. Listening has no audio yet
-- **Speaking**: not built yet
+- **Practice test**: one 20-question module of the 2026 TOEFL iBT reading section in the layout
+  of the real test, with a 12-minute limit. The result shows the score for each task type
+- **Question formats**: every format on its own, without a time limit and without saving. This
+  is for looking at a format while it is being developed
 
-The app does not grade writing. Grades and analyses saved by earlier versions are still shown.
+The screens of earlier versions (long reading passages with word notes and a summary mode,
+listening, writing) are still in `app/ui/`, but the home page no longer links to them.
 
 ## Run
 
@@ -48,8 +45,9 @@ TOEFL_REPO_ROOT="$(pwd)" app/target/release/app_shell
 
 ## Add problems
 
-In Claude Code, run `/new-passage`, `/new-listening` or `/new-writing`. The app picks up new
-files without a rebuild.
+Run `/new-exam` in Claude Code to write and check a new practice test.
+For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing`.
+The app picks up new files without a rebuild.
 
 ## Tests
 

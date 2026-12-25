@@ -4,21 +4,19 @@
   <meta charset="utf-8">
   <title>TOEFL Study</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="exam.css">
+  <link rel="stylesheet" href="home.css">
 </head>
-<body class="dashboard-page">
-  <header class="site-header">
-    <a class="brand" href="index.html">TOEFL Study</a>
-  </header>
-  <main class="page dashboard">
-    <h1 id="dash-headline" class="dash-headline">Loading…</h1>
-    <div class="dash-column">
-      <div id="skill-rows" class="sheet"></div>
-      <section id="analysis-next" class="panel"></section>
-    </div>
-    <div class="dash-column">
-      <section id="analysis-breakdown" class="panel fill"></section>
-    </div>
+<body class="home-page">
+  <header class="exam-bar"><span class="exam-brand">TOEFL Study</span></header>
+  <main class="home-tests">
+    <h1>Practice tests</h1>
+    <ul id="test-list"></ul>
   </main>
+  <nav class="home-formats" aria-label="Question formats">
+    <p>Question formats <span class="hint">for development, nothing is saved</span></p>
+    <div id="format-list"></div>
+  </nav>
   <footer class="site-footer">
     <p>⚠️ All content is AI-generated. The author is not an English-teaching professional. Unofficial material, not affiliated with ETS or TOEFL.</p>
   </footer>
@@ -27,8 +25,7 @@
   <script src="js/shared/footer.js"></script>
   <script src="js/shared/native-ipc-shim.js"></script>
   <script src="js/shared/stores.js"></script>
-  <script src="js/shared/records.js"></script>
-  <script src="js/home/analysis.js"></script>
-  <script src="js/home/dashboard.js"></script>
+  <script src="js/exam/exam-core.js"></script>
+  <script src="js/home/home.js"></script>
 </body>
 </html>
