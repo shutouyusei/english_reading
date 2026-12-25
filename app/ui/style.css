@@ -212,9 +212,6 @@ mark { background: rgba(21, 101, 192, .25); padding: 0 2px; }
 .problem-actions .button { padding: 3px 12px; }
 .problems .attempts { margin: -4px 0 8px; padding: 0 16px 0 42px; }
 
-/* Home: a name with one button */
-.home-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 16px; }
-
 /* --- Reading Summary Training & Review --- */
 .summary-sentence {
   border-radius: 3px;

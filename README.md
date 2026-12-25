@@ -11,6 +11,7 @@ Cambridge Dictionary.
 
 - **Practice test**: one 20-question module of the 2026 TOEFL iBT reading section in the layout
   of the real test, with a 12-minute limit. The result shows the score for each task type
+- **Home page**: complete the word "Start", as in the test, or select the Start button
 - **Question formats**: every format on its own, without a time limit and without saving. This
   is for looking at a format while it is being developed
 

@@ -108,7 +108,7 @@ function renderStart() {
   show(`
     <div class="exam-page-text">
       <h1>${escapeHtml(exam.title)}</h1>
-      <p>${total} questions, ${exam.minutes} minutes. Select <b>Start</b> when you are ready.</p>
+      <p>${total} questions, ${exam.minutes} minutes. The clock starts when you select <b>Continue</b>.</p>
       <table>${sections.map((s) => `<tr><td>${s.label}</td><td>${s.total} questions</td></tr>`).join("")}</table>
       <p>You can go back and change your answers until you submit. When the time is up, they are
         submitted as they are.</p>
@@ -116,7 +116,7 @@ function renderStart() {
         estimate, not an official one.</p>
       <p class="hint">⚠️ All content is AI-generated. Unofficial material, not affiliated with ETS or TOEFL.</p>
     </div>`);
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Start", run: startExam } });
+  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: startExam } });
 }
 
 function loadSteps(exam) {

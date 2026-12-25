@@ -1,0 +1,52 @@
+/* Home. The coloured bar of the practice test, opened up to fill the window: starting a
+   test closes it again (see closeField() in home.js). The bar, the grey gap with one line per
+   letter and the oval choices are the ones of the test. */
+body.home-page { background: #fff; }
+.home-field {
+  flex: 1 0 auto; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--teal); color: #fff;
+}
+.home-test { flex: 1; display: flex; flex-direction: column; padding: 30px 56px 36px; }
+.home-test p { margin: 6px 0 0; font-size: 18px; line-height: 1.5; }
+.home-test a { color: inherit; }
+.home-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 6px 40px; }
+.home-top h1 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+#start-hint { text-align: right; }
+
+/* "Start" as a question of the test: the second half of the word is missing. It is as
+   large as the window allows: the word is about 2.5 times as wide as its font size. */
+.home-test .home-word {
+  --size: clamp(110px, min((100vw - 112px) / 2.6, 100vh - 380px), 620px);
+  display: flex; align-items: baseline; align-self: flex-start; margin: auto 0 0 -.035em;
+  font-size: var(--size); font-weight: 700; line-height: .86; letter-spacing: -.035em; white-space: nowrap;
+  cursor: pointer;
+}
+.home-gap {
+  position: relative; display: flex; gap: .035em; margin-left: .03em; padding: 0 .05em .08em;
+  background: var(--gap); color: var(--teal);
+}
+.home-word:hover .home-gap, .home-gap.right { background: #fff; }
+/* The line of the next letter blinks like a text cursor. */
+.home-gap:focus-within .cell.next::after { animation: next-letter 1.1s steps(1) infinite; }
+@keyframes next-letter { 50% { border-color: rgba(8, 106, 109, .25); } }
+/* An invisible copy of the right letter gives each cell its width, in any font. */
+.cell { position: relative; }
+.cell::before { content: attr(data-right); visibility: hidden; }
+.cell::after {
+  content: attr(data-typed); position: absolute; inset: 0 0 -.03em; text-align: center;
+  border-bottom: .026em solid var(--teal);
+}
+/* Takes the typing; what is typed is shown in the cells. */
+.home-gap input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+
+.home-formats { flex: none; padding: 18px 56px 0; }
+.home-formats h2 { display: inline; margin: 0 12px 0 0; font-size: 18px; color: var(--teal-deep); }
+.home-formats .hint { display: inline; }
+#format-list { display: flex; flex-wrap: wrap; gap: 0 40px; margin-top: 10px; }
+#format-list .option { margin: 0 0 10px; font-size: 17px; line-height: 1.6; color: inherit; text-decoration: none; }
+#format-list .option:hover .oval { background: #222; box-shadow: inset 0 0 0 3px #fff; }
+.home-page .site-footer { flex: none; padding: 4px 20px; border: none; }
+
+@media (max-width: 700px) {
+  #start-hint { text-align: left; }
+}
