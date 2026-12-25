@@ -54,6 +54,13 @@ pub fn writing_prompt_path(root: &Path, prompt_id: &str) -> Option<PathBuf> {
     resolve_content_path(&writing_dir, &format!("{prompt_id}.json"))
 }
 
+/// Resolves a reading passage ID to its JSON file inside docs/data/reading/.
+/// Blocks any path traversal attempt outside docs/data/reading/.
+pub fn reading_passage_path(root: &Path, passage_id: &str) -> Option<PathBuf> {
+    let reading_dir = root.join("docs/data/reading");
+    resolve_content_path(&reading_dir, &format!("{passage_id}.json"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,5 +146,21 @@ mod tests {
     fn writing_prompt_rejects_dotdot_in_middle() {
         let root = Path::new("/tmp/repo");
         assert_eq!(writing_prompt_path(root, "a/../../b"), None);
+    }
+
+    #[test]
+    fn reading_passage_resolves_under_reading_dir() {
+        let root = Path::new("/tmp/repo");
+        assert_eq!(
+            reading_passage_path(root, "passage_001"),
+            Some(PathBuf::from("/tmp/repo/docs/data/reading/passage_001.json"))
+        );
+    }
+
+    #[test]
+    fn reading_passage_rejects_escape() {
+        let root = Path::new("/tmp/repo");
+        assert_eq!(reading_passage_path(root, "../../../etc/hosts"), None);
+        assert_eq!(reading_passage_path(root, "a/../../b"), None);
     }
 }

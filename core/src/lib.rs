@@ -10,3 +10,4 @@ pub mod llm_config;
 pub mod llm_runner;
 pub mod path_resolver;
 pub mod secret_store;
+pub mod summarize;

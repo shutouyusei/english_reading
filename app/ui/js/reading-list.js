@@ -14,6 +14,7 @@ function readingProblem(passage) {
     result: usable ? `${state.label} in ${minSecLabel(usable.elapsedSec)}` : state.label,
     actionsHtml: `
       <a class="button primary" href="reader.html?id=${id}&mode=solve">Solve</a>
+      <a class="button" href="reader.html?id=${id}&mode=summarize">Summarize</a>
       <a class="button" href="reader.html?id=${id}&mode=study">Study</a>`,
   };
 }

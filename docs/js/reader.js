@@ -18,9 +18,17 @@ async function init() {
   } catch (err) {
     console.warn("Could not load study records:", err);
   }
+  if (window.Summaries) {
+    try {
+      await window.Summaries.init();
+    } catch (err) {
+      console.warn("Could not load summary records:", err);
+    }
+  }
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "";
-  const mode = params.get("mode") === "study" ? "study" : "solve";
+  const rawMode = params.get("mode");
+  const mode = rawMode === "study" || rawMode === "summarize" ? rawMode : "solve";
   if (!/^passage_\d+$/.test(id)) {
     renderError("No passage specified.");
     return;
@@ -37,7 +45,9 @@ async function init() {
   }
   document.title = `${state.passage.title} — TOEFL Reading`;
   qs("#header-title").textContent = state.passage.title;
-  if (mode === "study") startStudyMode(); else startSolveMode();
+  if (mode === "study") startStudyMode();
+  else if (mode === "summarize") startSummarizeMode();
+  else startSolveMode();
 }
 
 function renderError(message) {
@@ -49,6 +59,7 @@ function renderError(message) {
 
 function startSolveMode() {
   stopTimer();
+  if (typeof stopSummaryTimers === "function") stopSummaryTimers();
   state.current = 0;
   state.answers = state.passage.questions.map(() => null);
   state.startedAt = Date.now();
@@ -80,7 +91,12 @@ function updateTimer() {
 function renderSolveHeader() {
   qs("#header-status").innerHTML =
     `<span id="q-pos"></span> | ⏱ <span id="timer">0:00</span> | ` +
+    `<a href="#" id="summarize-link">📝 Summarize</a> · ` +
     `<a href="#" id="quit-link">Quit and go to study mode</a>`;
+  qs("#summarize-link").addEventListener("click", (e) => {
+    e.preventDefault();
+    startSummarizeMode();
+  });
   qs("#quit-link").addEventListener("click", (e) => {
     e.preventDefault();
     startStudyMode();
@@ -195,11 +211,17 @@ async function finishSolve() {
 
 function startStudyMode() {
   stopTimer();
+  if (typeof stopSummaryTimers === "function") stopSummaryTimers();
   qs("#header-status").innerHTML =
-    `<a href="#" id="resolve-link">✏️ Solve again</a>`;
+    `<a href="#" id="resolve-link">✏️ Solve again</a> · ` +
+    `<a href="#" id="study-summarize-link">📝 Summarize</a>`;
   qs("#resolve-link").addEventListener("click", (e) => {
     e.preventDefault();
     startSolveMode();
+  });
+  qs("#study-summarize-link").addEventListener("click", (e) => {
+    e.preventDefault();
+    startSummarizeMode();
   });
   const solveUrl = `${window.READER_URL}?id=${state.passage.id}&mode=solve`;
   renderStudy(buildStudySource(state.passage, Store.latest(state.passage.id), solveUrl));

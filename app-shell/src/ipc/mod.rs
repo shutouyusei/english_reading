@@ -6,6 +6,7 @@ mod grader;
 mod placeholder;
 mod settings;
 mod store;
+mod summarizer;
 
 use serde_json::{Map, Value};
 
@@ -20,6 +21,7 @@ pub enum Handler {
     Speech,
     Settings,
     Generator,
+    Summarizer,
 }
 
 #[derive(Debug, PartialEq)]
@@ -65,6 +67,7 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
         "speech" => Handler::Speech,
         "settings" => Handler::Settings,
         "generator" => Handler::Generator,
+        "summarizer" => Handler::Summarizer,
         other => return Err(IpcParseError::UnknownHandler(other.to_string())),
     };
 
@@ -132,6 +135,10 @@ pub fn dispatch(request: &IpcRequest, root: &Path, data_dir: &Path) -> String {
         Handler::Speech => placeholder::handle_speech(&request.payload).map(Some),
         Handler::Settings => settings::handle_settings(&request.payload, data_dir).map(Some),
         Handler::Generator => generator::handle_generator(&request.payload, root, data_dir).map(Some),
+        Handler::Summarizer => {
+            let log = JsonLinesFile::new(data_dir, "summaries.jsonl");
+            summarizer::handle_summarizer(&request.payload, root, data_dir, &log)
+        }
     };
 
     match result {
@@ -169,6 +176,7 @@ mod tests {
             ("speech", Handler::Speech),
             ("settings", Handler::Settings),
             ("generator", Handler::Generator),
+            ("summarizer", Handler::Summarizer),
         ] {
             let raw = format!(r#"{{"requestId":"1","handler":"{name}","action":"x"}}"#);
             let parsed = parse_ipc_request(&raw).unwrap();

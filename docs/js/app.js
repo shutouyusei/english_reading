@@ -40,6 +40,7 @@ function cardHtml(meta) {
       </div>
       <div class="card-actions">
         <a class="button primary" href="${window.READER_URL}?id=${meta.id}&mode=solve">✏️ Solve</a>
+        <a class="button" href="${window.READER_URL}?id=${meta.id}&mode=summarize">📝 Summarize</a>
         <a class="button" href="${window.READER_URL}?id=${meta.id}&mode=study">📖 Read in study mode</a>
       </div>
     </div>`;
