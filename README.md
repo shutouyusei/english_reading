@@ -9,15 +9,18 @@ Cambridge Dictionary.
 
 ## What it does
 
-- **Reading practice test**: two 20-question modules in the layout of the 2026 TOEFL iBT, with 12
+The home page has full practice tests: the four sections one after the other, about 75 minutes. Each
+section is saved when it ends, so you can stop between two sections and continue another day.
+
+- **Reading**: two 20-question modules in the layout of the 2026 TOEFL iBT, with 12
   minutes each. The result shows the score for each task type
-- **Listening practice test**: two modules, 34 questions. Each recording is played once, and each
+- **Listening**: two modules, 34 questions. Each recording is played once, and each
   question has its own time
-- **Writing practice test**: ten sentences to put in order, an email and a post in a class discussion,
+- **Writing**: ten sentences to put in order, an email and a post in a class discussion,
   23 minutes. The sentences are scored. The two texts are saved, but not scored
-- **Speaking practice test**: seven sentences to repeat and an interview with four questions, about 8
+- **Speaking**: seven sentences to repeat and an interview with four questions, about 8
   minutes. Your answers are recorded and saved, but not scored. You can listen to them at the end
-- **Question formats**: every format on its own, without a time limit and without saving. This
+- **Question formats** (folded up at the bottom): every format on its own, without a time limit and without saving. This
   is for looking at a format while it is being developed
 
 The screens of earlier versions (long reading passages with word notes and a summary mode,
@@ -68,6 +71,7 @@ this was only tried on macOS.
 
 Run `/new-exam` (reading), `/new-listening-exam`, `/new-writing-exam` or `/new-speaking-exam` in Claude Code to write and check a new practice test.
 For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing`.
+Sections with the same number make one full test. It appears on the home page when all four are there.
 The app picks up new files without a rebuild.
 
 ## Tests

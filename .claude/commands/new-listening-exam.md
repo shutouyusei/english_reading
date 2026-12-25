@@ -1,5 +1,5 @@
 ---
-description: Generate a new TOEFL listening practice test (two modules, 34 questions), check it, make its audio, and add it to the list on the home page
+description: Generate a new TOEFL listening practice test (two modules, 34 questions), check it, make its audio, and add it to the full test with its number
 ---
 
 # /new-listening-exam — add a new listening practice test
@@ -91,6 +91,9 @@ audio stays on this computer and is not committed.
 
 ## 6. Update the index
 `python3 scripts/update_index.py exam`
+
+The home page shows a test only when all four sections with the same number are in `data/exam/`. Tell the
+user which of them are still missing.
 `python3 -m unittest discover -s tests/python`
 
 The app picks up the new test without a rebuild.

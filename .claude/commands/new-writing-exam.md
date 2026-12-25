@@ -1,5 +1,5 @@
 ---
-description: Generate a new TOEFL writing practice test (three tasks, 12 questions), check it, and add it to the list on the home page
+description: Generate a new TOEFL writing practice test (three tasks, 12 questions), check it, and add it to the full test with its number
 ---
 
 # /new-writing-exam — add a new writing practice test
@@ -67,6 +67,9 @@ Rewrite each sentence with a second possible order, then repeat step 3 and this 
 
 ## 5. Update the index
 `python3 scripts/update_index.py exam`
+
+The home page shows a test only when all four sections with the same number are in `data/exam/`. Tell the
+user which of them are still missing.
 `python3 -m unittest discover -s tests/python`
 
 The app picks up the new test without a rebuild.
