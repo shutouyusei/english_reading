@@ -11,6 +11,9 @@ const PART_LABELS = {
   conversation: "Listen to a Conversation",
   announcement: "Listen to an Announcement",
   talk: "Listen to an Academic Talk",
+  sentence: "Build a Sentence",
+  email: "Write an Email",
+  discussion: "Write for an Academic Discussion",
 };
 
 /** Splits "We mi[ght] go." into {text: "We "}, {shown: "mi", missing: "ght"}, {text: " go."}.
@@ -26,8 +29,25 @@ function parseGaps(text) {
   return pieces;
 }
 
+/** Splits "The [old city] [was] nice." into {text: "The "}, {slot: "old city"}, {text: " "}, ...
+    scripts/validate_writing_exam.py checks the same form. */
+function parseReply(reply) {
+  return reply.split(/\[([^\]]+)\]/).map((piece, i) => (i % 2 ? { slot: piece } : { text: piece }));
+}
+
+function replySlots(part) {
+  return parseReply(part.reply).filter((piece) => piece.slot).map((piece) => piece.slot);
+}
+
+/** The words to choose from, in alphabetical order so that they do not give the answer away. */
+function sentenceWords(part) {
+  return [...replySlots(part), ...(part.extra || [])]
+    .sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1));
+}
+
 /** What is shown one at a time: a whole gap paragraph, or one question with its text.
-    key holds the right answers, and first is the index of the first of them among all
+    key holds the right answers (a list of words for a sentence to build, null for a text that
+    the app cannot score), and first is the index of the first of them among all
     answers of the module. */
 function examSteps({ parts }) {
   const steps = [];
@@ -39,6 +59,10 @@ function examSteps({ parts }) {
   for (const part of parts) {
     if (part.type === "words") {
       add(part, parseGaps(part.text).filter((piece) => piece.missing).map((piece) => piece.missing), null);
+    } else if (part.type === "sentence") {
+      add(part, [replySlots(part)], null);
+    } else if (isWritten(part)) {
+      add(part, [null], null);
     } else {
       for (const question of part.questions) add(part, [question.correct], question);
     }
@@ -46,8 +70,21 @@ function examSteps({ parts }) {
   return steps;
 }
 
+/** An email or a post: the learner writes it freely. */
+function isWritten(part) {
+  return part.type === "email" || part.type === "discussion";
+}
+
 function isRight(given, right) {
+  if (Array.isArray(right)) return right.every((word, i) => given?.[i] === word);
   return String(given || "").trim().toLowerCase() === right.toLowerCase();
+}
+
+/** False as well for a gap or a sentence with only some of its parts. */
+function isAnswered(given, right) {
+  if (right === null) return Boolean((given || "").trim());
+  if (Array.isArray(right)) return right.every((word, i) => given?.[i]);
+  return (given || "").length === right.length;
 }
 
 /** Adds up rows of {label, score, total} into {score, total, sections}, with one section per
@@ -66,9 +103,10 @@ function addUp(rows) {
   return { ...all, sections: [...sections.values()] };
 }
 
-/** {score, total, sections} of one module, with one section per task type in the order of the test. */
+/** {score, total, sections} of one module, with one section per task type in the order of the test.
+    Written texts are left out. */
 function scoreExam(steps, given) {
-  return addUp(steps.map(({ part, key, first }) => ({
+  return addUp(steps.filter(({ part }) => !isWritten(part)).map(({ part, key, first }) => ({
     label: PART_LABELS[part.type],
     score: key.filter((right, i) => isRight(given[first + i], right)).length,
     total: key.length,
@@ -82,7 +120,8 @@ function combineResults(results) {
 
 /** The number of questions of a test, in all and per task type. */
 function countQuestions(exam) {
-  return combineResults(exam.modules.map((module) => scoreExam(examSteps(module), [])));
+  const steps = exam.modules.flatMap(examSteps);
+  return addUp(steps.map(({ part, key }) => ({ label: PART_LABELS[part.type], score: 0, total: key.length })));
 }
 
 /** Whole seconds until the deadline, never below 0. Both times are in milliseconds. */
@@ -90,11 +129,25 @@ function secondsLeft(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
-/* ---------- Listening ---------- */
+/** "Reading", "Listening" or "Writing". */
+function sectionOf(exam) {
+  return exam.id[0].toUpperCase() + exam.id.slice(1, exam.id.indexOf("_"));
+}
 
 function isListening(exam) {
-  return exam.id.startsWith("listening_");
+  return sectionOf(exam) === "Listening";
 }
+
+function isWriting(exam) {
+  return sectionOf(exam) === "Writing";
+}
+
+/** Each module of a writing test is one task. */
+function moduleName(exam, index) {
+  return isWriting(exam) ? PART_LABELS[exam.modules[index].parts[0].type] : `Module ${index + 1}`;
+}
+
+/* ---------- Listening ---------- */
 
 /** The time for one question. ETS does not publish it; the design document has the calculation. */
 function answerSeconds(part) {
@@ -119,6 +172,6 @@ function audioReady(exam, manifest) {
 if (typeof module !== "undefined") {
   module.exports = {
     parseGaps, examSteps, scoreExam, combineResults, countQuestions, secondsLeft,
-    isListening, answerSeconds, clipFor, audioReady,
+    parseReply, sentenceWords, isAnswered, sectionOf, isWriting, moduleName, isListening, answerSeconds, clipFor, audioReady,
   };
 }

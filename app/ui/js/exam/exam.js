@@ -3,7 +3,8 @@
 /* Practice test screen: start -> for each module: one step at a time against the clock, then
    the list of questions -> result (exam-result.js). With ?module=M&part=N only that part is
    shown, without time or saving (the home page links to every question format this way).
-   The rules are in exam-core.js, and what only a listening test does in exam-listening.js. */
+   The rules are in exam-core.js, and what only one section does in exam-listening.js and
+   exam-writing.js. */
 
 const HOME = "index.html";
 const DAILY_HEADINGS = {
@@ -33,7 +34,7 @@ const examState = {
 async function initExam() {
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "";
-  if (!/^(reading|listening)_\d+$/.test(id)) {
+  if (!/^(reading|listening|writing)_\d+$/.test(id)) {
     renderExamError("No practice test specified.");
     return;
   }
@@ -105,10 +106,17 @@ function quitAction() {
   return { label: "Quit", run: examState.preview ? goHome : ask };
 }
 
+/** Puts the first question back after "Quit without saving?" was not answered. */
+function setQuit() {
+  const { label, run } = quitAction();
+  qs("#quit-btn").textContent = label;
+  onPress(qs("#quit-btn"), run);
+}
+
 /* ---------- Start ---------- */
 
 function taskTableHtml(exam) {
-  const rows = countQuestions(exam).sections.map((s) => `<tr><td>${s.label}</td><td>${s.total} questions</td></tr>`);
+  const rows = countQuestions(exam).sections.map((s) => `<tr><td>${s.label}</td><td>${s.total} question${s.total === 1 ? "" : "s"}</td></tr>`);
   return `<table>${rows.join("")}</table>`;
 }
 
@@ -116,6 +124,10 @@ function renderStart() {
   const { exam } = examState;
   if (isListening(exam)) {
     renderListeningStart();
+    return;
+  }
+  if (isWriting(exam)) {
+    renderWritingStart();
     return;
   }
   show(`
@@ -134,7 +146,7 @@ function renderStart() {
 }
 
 function setModuleName(name) {
-  const section = isListening(examState.exam) ? "Listening" : "Reading";
+  const section = sectionOf(examState.exam);
   qs("#section-name").textContent = name ? `${section}, ${name}` : section;
 }
 
@@ -160,7 +172,7 @@ function startModule(index) {
   examState.moduleIndex = index;
   examState.timeouts = 0;
   loadSteps(module);
-  setModuleName(`Module ${index + 1}`);
+  setModuleName(moduleName(examState.exam, index));
   examState.startedAt = Date.now();
   if (!isListening(examState.exam)) runClock(module.minutes * 60, LAST_MINUTE, () => finishModule(true));
   goTo(0);
@@ -211,14 +223,17 @@ function goTo(index) {
   }
   const step = steps[index];
   const isLast = index === steps.length - 1;
+  const alone = isWritten(step.part); // the only question of its task
   qs("#q-pos").textContent = questionRange(step);
   setButtons({
     quit: quitAction(),
-    review: preview ? null : { label: "Review", run: () => goTo(steps.length) },
-    back: { label: "Previous", run: index > 0 && (() => goTo(index - 1)) },
+    review: preview || alone ? null : { label: "Review", run: () => goTo(steps.length) },
+    back: alone ? null : { label: "Previous", run: index > 0 && (() => goTo(index - 1)) },
     next: { label: preview && isLast ? "Close" : "Next", run: () => goTo(index + 1) },
   });
-  if (step.question) renderChoiceStep(step);
+  if (step.part.type === "sentence") renderSentenceStep(step);
+  else if (isWritten(step.part)) renderTextStep(step);
+  else if (step.question) renderChoiceStep(step);
   else renderWordsStep(step);
 }
 
@@ -296,11 +311,14 @@ function bindChoices(answerIndex) {
 
 function renderCheck() {
   const { steps, given } = examState;
+  if (isWritten(steps[0].part)) {
+    renderTextCheck();
+    return;
+  }
   let open = 0;
   const numbers = steps.flatMap((step, stepIndex) => step.key.map((right, i) => {
     const index = step.first + i;
-    // A gap with only some of its letters still needs work.
-    const answered = (given[index] || "").length === right.length;
+    const answered = isAnswered(given[index], right);
     if (!answered) open += 1;
     return `<button class="check-number${answered ? " answered" : ""}" data-step="${stepIndex}">${index + 1}</button>`;
   }));
@@ -336,14 +354,15 @@ async function finishModule(timedOut) {
 
 /** Between two modules no clock runs. */
 function renderBreak(timedOut) {
+  const { exam } = examState;
   const next = examState.moduleIndex + 1;
-  const listening = isListening(examState.exam);
+  const listening = isListening(exam);
   const start = listening
-    ? `The first recording of Module ${next + 1} starts`
-    : `Module ${next + 1} has ${examState.exam.modules[next].minutes} minutes. The clock starts`;
+    ? `The first recording of ${moduleName(exam, next)} starts`
+    : `${moduleName(exam, next)} has ${exam.modules[next].minutes} minutes. The clock starts`;
   show(`
     <div class="exam-page-text">
-      <h1>Module ${next} is finished</h1>
+      <h1>${moduleName(exam, next - 1)} is finished</h1>
       <p>${timedOut && !listening ? TIME_UP_TEXT : ""}You cannot go back to it.</p>
       <p>${start} when you select <b>Continue</b>.</p>
     </div>`);

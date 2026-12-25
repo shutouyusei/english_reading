@@ -13,6 +13,8 @@ Cambridge Dictionary.
   minutes each. The result shows the score for each task type
 - **Listening practice test**: two modules, 34 questions. Each recording is played once, and each
   question has its own time
+- **Writing practice test**: ten sentences to put in order, an email and a post in a class discussion,
+  23 minutes. The sentences are scored. The two texts are saved, but not scored
 - **Question formats**: every format on its own, without a time limit and without saving. This
   is for looking at a format while it is being developed
 
@@ -60,7 +62,7 @@ this was only tried on macOS.
 
 ## Add problems
 
-Run `/new-exam` (reading) or `/new-listening-exam` in Claude Code to write and check a new practice test.
+Run `/new-exam` (reading), `/new-listening-exam` or `/new-writing-exam` in Claude Code to write and check a new practice test.
 For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing`.
 The app picks up new files without a rebuild.
 
