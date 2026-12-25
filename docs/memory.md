@@ -47,3 +47,7 @@ Read this at the start of a session. Update it on major decisions.
   (`docs/data/` is now `data/`, `docs/js/` is now `app/ui/js/`, `app-shell/` and `core/` are
   now `app/`)
 - The binary and `app/ui/` must match, so rebuild after pulling (`sh app/build.sh`)
+- On macOS 26 another process can put the arrow back on each mouse move, while WebKit sets the
+  hand only once. `app/src/cursor.rs` sets the wanted cursor again after each move. Which process
+  it is was not proven (WezTerm is the main suspect). Tried without success: CSS, cursor rects,
+  no `acceptsMouseMovedEvents`, and the earlier AppKit handling (`NSTrackingAreaInProcess`)

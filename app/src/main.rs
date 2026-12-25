@@ -1,5 +1,6 @@
 mod byte_range;
 mod content;
+mod cursor;
 mod ipc;
 mod path_resolver;
 mod platform;
@@ -87,6 +88,7 @@ fn main() -> wry::Result<()> {
         match event {
             Event::NewEvents(StartCause::Init) => {
                 platform::install_macos_menu();
+                cursor::keep_web_cursor();
             }
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 *control_flow = ControlFlow::Exit;
