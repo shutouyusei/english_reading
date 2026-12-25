@@ -22,8 +22,8 @@ Read this at the start of a session. Update it on major decisions.
   than anything in it (about 200 words)
 - **The practice test copies the layout of the real one**: buttons at the top right, time below
   them, one task in the whole window. Sources are in the design document
-- **The home page is simple: a large title and one button**, in the colours of the test (variables
-  at the top of `app/ui/exam.css`). A version where "Start" was a word to complete, with an
+- **The home page is the list of practice tests**, simple and in the colours of the test
+  (variables at the top of `app/ui/exam.css`). A version where "Start" was a word to complete, with an
   animation, was judged too elaborate (`6e187e6`)
 - **No explanations after a test for now.** They stay in the JSON files (the validator asks for
   them) and the answers are saved, so a review screen can come back

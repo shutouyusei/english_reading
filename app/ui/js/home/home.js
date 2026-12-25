@@ -1,20 +1,19 @@
 "use strict";
 
-/* Home: start a practice test, or open one question format on its own to look at it while
-   it is being developed. */
+/* Home: choose a practice test from the list, or open one question format on its own to look
+   at it while it is being developed. */
 
 const examUrl = (exam) => `exam.html?id=${encodeURIComponent(exam.id)}`;
 
-function testHtml(exam, others) {
+function testRowHtml(exam) {
   const { total } = scoreExam(examSteps(exam), []);
   const last = Exams.latest(exam.id);
-  const links = others.map((other) => `<a href="${examUrl(other)}">${escapeHtml(other.title)}</a>`);
   return `
-    <h1>${escapeHtml(exam.title)}</h1>
-    <p>${total} questions, ${exam.minutes} minutes.
-      ${last ? `Your last result was ${escapeHtml(last.score)} of ${escapeHtml(last.total)}.` : ""}</p>
-    ${links.length ? `<p>Other tests: ${links.join(", ")}</p>` : ""}
-    <a class="home-start" href="${examUrl(exam)}">Start</a>`;
+    <li><a class="test-row" href="${examUrl(exam)}">
+      <b>${escapeHtml(exam.title)}</b>
+      <span>${total} questions, ${exam.minutes} minutes</span>
+      <span>${last ? `Last result ${escapeHtml(last.score)} of ${escapeHtml(last.total)}` : "Not taken yet"}</span>
+      <span class="home-start">Start</span></a></li>`;
 }
 
 /** Every format once, linked to the first test that has it. */
@@ -36,21 +35,15 @@ async function initHome() {
   } catch (err) {
     console.warn("Could not load practice test records:", err);
   }
-  const main = qs("#home-test");
+  const list = qs("#test-list");
   try {
     const index = await loadData("exam/index.json");
     const exams = await Promise.all(index.exams.map((entry) => loadData(`exam/${encodeURIComponent(entry.id)}.json`)));
-    if (!exams.length) {
-      main.innerHTML = "<p>There is no practice test in data/exam/ yet.</p>";
-      return;
-    }
-    // The first test without a result is the one to take next.
-    const next = exams.find((exam) => !Exams.latest(exam.id)) || exams[0];
-    main.innerHTML = testHtml(next, exams.filter((exam) => exam !== next));
+    list.innerHTML = exams.map(testRowHtml).join("") || "<li>There is no practice test in data/exam/ yet.</li>";
     qs("#format-list").innerHTML = formatLinksHtml(exams);
   } catch (err) {
     // A mistake in the structure of a test file ends here too.
-    main.innerHTML = `<p>Could not load the practice tests (${escapeHtml(err.message)}).</p>`;
+    list.innerHTML = `<li>Could not load the practice tests (${escapeHtml(err.message)}).</li>`;
   }
 }
 
