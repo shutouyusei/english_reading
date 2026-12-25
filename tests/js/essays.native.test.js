@@ -57,6 +57,13 @@ test("after grading again, the grade with the latest gradedAt wins (whatever the
   assert.equal(Essays.get("e_1").grade.summary, "graded again");
 });
 
+test("an old grade can still be found after a newer essay without a grade", async () => {
+  const { Essays } = loadEssays([essayOld, gradeFirst, essayNew]);
+  await Essays.init();
+  assert.equal(Essays.latest("writing_001").grade, null);
+  assert.equal(Essays.latestWithResult("writing_001").grade.overall, 3);
+});
+
 test("a grade row with no matching essay does not crash", async () => {
   const { Essays } = loadEssays([{ kind: "grade", essayId: "e_missing", overall: 5, gradedAt: "x" }]);
   await Essays.init();

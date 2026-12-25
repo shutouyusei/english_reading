@@ -28,7 +28,8 @@ TOEFL_REPO_ROOT="$(pwd)" app-shell/target/release/app_shell
 ```
 
 - **macOS**: `sh app-shell/install-macos.sh` adds `TOEFL Study.app` to `/Applications`.
-  It starts the binary built here, so keep this folder where it is
+  It starts the binary built here, so keep this folder where it is. Run it again after
+  pulling a new version
 - **Linux** (Ubuntu 24.04), install these first:
   `sudo apt install -y pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libdbus-1-dev libxdo-dev`
 - **Your records** are appended to `.jsonl` files in `~/Documents/TOEFLReading/` (macOS)

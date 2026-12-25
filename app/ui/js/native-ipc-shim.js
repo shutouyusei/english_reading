@@ -3,7 +3,7 @@
 /* A thin layer that re-implements the window.webkit.messageHandlers.<name>.postMessage()
    calling convention (returns a Promise), unchanged, on top of wry's one-way
    window.ipc.postMessage.
-   The existing *.native.js files are not changed at all. Loaded only in the app-shell build.
+   stores.js and speech.native.js use that convention.
    (See docs/superpowers/specs/2026-09-03-cross-platform-shell-design.md) */
 
 let _requestSeq = 0;

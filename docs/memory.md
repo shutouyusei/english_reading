@@ -15,7 +15,8 @@ Read this at the start of a session. Update it on major decisions.
   prompts, settings screen) is in git at `bd96489`
 - **Records are append-only** and their format must stay readable. `essays.jsonl` and
   `summaries.jsonl` still hold grade and analysis rows from the time the app had AI
-- Everything in the repository is written in English
+- Everything new in the repository is written in English. Design documents from before
+  2026-12-25 contain Japanese and stay as they are
 
 ## Next
 

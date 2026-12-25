@@ -153,6 +153,7 @@ function renderCopyProgressHtml(modelSummary, typedText) {
 
 function renderSummaryReviewTab(source, entry, review) {
   const { summary } = entry;
+  const analysed = entry.analysis ? null : Summaries.latestWithResult(state.passage.id);
   const targets = loadSummaryTargets();
 
   const copySectionHtml = review.modelSummary
@@ -186,6 +187,7 @@ function renderSummaryReviewTab(source, entry, review) {
         <button id="fast-reread-btn" class="primary">⚡ Fast Re-read</button>
         <button id="summarize-again-btn">New timed summary</button>
         <button id="review-to-solve-btn">Solve questions</button>
+        ${analysed ? `<button id="view-analysed-btn">View last analysed summary</button>` : ""}
       </div>
     </div>`;
 
@@ -238,6 +240,7 @@ function renderSummaryReviewTab(source, entry, review) {
   }
 
   // Bottom actions
+  if (analysed) qs("#view-analysed-btn").addEventListener("click", () => showSummaryReview(analysed));
   qs("#fast-reread-btn").addEventListener("click", () => startFastReread(source, entry, review));
   qs("#summarize-again-btn").addEventListener("click", () => startSummarizeMode({ forceNew: true }));
   qs("#review-to-solve-btn").addEventListener("click", () => {

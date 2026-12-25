@@ -53,7 +53,7 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
         "listening" => Handler::Listening,
         "essays" => Handler::Essays,
         "speech" => Handler::Speech,
-        "summaries" => Handler::Summaries,
+        "summarizer" => Handler::Summaries,
         other => return Err(IpcParseError::UnknownHandler(other.to_string())),
     };
 
@@ -131,7 +131,7 @@ mod tests {
             ("listening", Handler::Listening),
             ("essays", Handler::Essays),
             ("speech", Handler::Speech),
-            ("summaries", Handler::Summaries),
+            ("summarizer", Handler::Summaries),
         ] {
             let raw = format!(r#"{{"requestId":"1","handler":"{name}","action":"x"}}"#);
             let parsed = parse_ipc_request(&raw).unwrap();

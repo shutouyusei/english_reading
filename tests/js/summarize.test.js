@@ -170,7 +170,7 @@ test("the summary store pairs summaries with their latest analysis", async () =>
     window: {
       webkit: {
         messageHandlers: {
-          summaries: {
+          summarizer: {
             async postMessage(payload) {
               calls.push(payload);
               if (payload.action === "loadAll") return rows;

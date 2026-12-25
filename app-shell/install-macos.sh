@@ -8,9 +8,8 @@ REPO_ROOT="$(pwd)"
 BIN="$REPO_ROOT/app-shell/target/release/app_shell"
 APP="/Applications/TOEFL Study.app"
 
-if [ ! -x "$BIN" ]; then
-  sh app-shell/build.sh
-fi
+# Always build: the binary and the screens in app/ui must come from the same version.
+sh app-shell/build.sh
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

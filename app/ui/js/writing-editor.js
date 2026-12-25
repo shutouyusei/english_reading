@@ -181,6 +181,7 @@ function showResult(essay, grade) {
 }
 
 function showSubmitted(essay) {
+  const graded = Essays.latestWithResult(essay.promptId);
   qs("#header-status").textContent = "";
   qs("#right-pane").innerHTML = `
     <div class="pane-header"><h3>Saved</h3></div>
@@ -188,10 +189,14 @@ function showSubmitted(essay) {
     <pre class="essay-text">${escapeHtml(essay.text)}</pre>
     <div class="card-actions">
       <button id="rewrite-button" class="button primary">Revise</button>
+      ${graded ? `<button id="view-graded-button" class="button">View last graded essay</button>` : ""}
       <a class="button" href="writing.html">Back to the list</a>
     </div>`;
   qs("#rewrite-button")
     .addEventListener("click", () => { state.elapsedSec = 0; showWriting(essay.text); });
+  if (graded) {
+    qs("#view-graded-button").addEventListener("click", () => showResult(graded.essay, graded.grade));
+  }
 }
 
 function showSaveError(essay, message) {

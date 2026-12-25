@@ -75,6 +75,7 @@ function createTextStore({ handler, saveAction, textKind, resultKind, textId, gr
     },
     entriesOf,
     latest: (id) => entriesOf(id)[0] || null,
+    latestWithResult: (id) => entriesOf(id).find((entry) => entry[resultKind]) || null,
     get: (id) => entryById.get(id) || null,
     async save(row) {
       await sendToApp(handler, { action: saveAction, [textKind]: row });
@@ -93,7 +94,7 @@ const essayStore = createTextStore({
 window.Essays = { ...essayStore, forPrompt: essayStore.entriesOf, saveEssay: essayStore.save };
 
 const summaryStore = createTextStore({
-  handler: "summaries", saveAction: "saveSummary", textKind: "summary", resultKind: "analysis",
+  handler: "summarizer", saveAction: "saveSummary", textKind: "summary", resultKind: "analysis",
   textId: "summaryId", groupId: "passageId", resultAt: "analyzedAt",
 });
 window.Summaries = { ...summaryStore, saveSummary: summaryStore.save };
