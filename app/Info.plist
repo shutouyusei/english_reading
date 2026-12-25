@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Built into the binary by build.rs. Do not add CFBundleIdentifier here: macOS would then look for the
+     settings of the screens under that name (now ~/Library/WebKit/app_shell). -->
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Your answers in the speaking tests are recorded and saved on this computer.</string>
+</dict>
+</plist>

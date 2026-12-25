@@ -1,5 +1,6 @@
 //! The requests from the screens: reads a message, runs it, and builds the reply script.
 
+use crate::recordings::handle_recordings;
 use crate::records::{handle_records, JsonLinesFile, RecordLog, ESSAYS, EXAMS, LISTENING, READING, SUMMARIES};
 use serde_json::{Map, Value};
 use std::path::Path;
@@ -10,6 +11,7 @@ pub enum Handler {
     Listening,
     Exams,
     Essays,
+    Recordings,
     Speech,
     Summaries,
 }
@@ -52,6 +54,7 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
         "listening" => Handler::Listening,
         "exams" => Handler::Exams,
         "essays" => Handler::Essays,
+        "recordings" => Handler::Recordings,
         "speech" => Handler::Speech,
         "summarizer" => Handler::Summaries,
         other => return Err(IpcParseError::UnknownHandler(other.to_string())),
@@ -99,6 +102,7 @@ pub fn dispatch(request: &IpcRequest, data_dir: &Path) -> String {
         Handler::Exams => records(&EXAMS),
         Handler::Essays => records(&ESSAYS),
         Handler::Summaries => records(&SUMMARIES),
+        Handler::Recordings => handle_recordings(&request.payload, &data_dir.join("recordings")),
         // Text-to-speech is left for the future.
         Handler::Speech => Err("This feature is not available yet".to_string()),
     };
