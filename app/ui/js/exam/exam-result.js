@@ -49,7 +49,11 @@ function timeUpText() {
 }
 
 function renderResult(result, elapsedSec) {
-  const { finished } = examState;
+  const { exam, finished } = examState;
+  if (isWriting(exam)) {
+    renderWritingResult(elapsedSec);
+    return;
+  }
   const row = (label, { score, total }) => `<tr><td>${label}</td><td>${score} of ${total}</td></tr>`;
   setModuleName("");
   show(`
