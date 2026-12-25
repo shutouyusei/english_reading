@@ -5,15 +5,20 @@
 
 const examUrl = (exam) => `exam.html?id=${encodeURIComponent(exam.id)}`;
 
+/** The app scores neither the texts of a writing test nor the recordings of a speaking test. */
+function lastResultHtml(exam, last) {
+  if (isSpeaking(exam)) return `Taken on ${new Date(last.finishedAt).toLocaleDateString("en-CA")}`; // 2026-12-25
+  return `${isWriting(exam) ? "Sentences" : "Last result"} ${escapeHtml(last.score)} of ${escapeHtml(last.total)}`;
+}
+
 function testRowHtml(exam) {
   const { total } = countQuestions(exam);
   const last = Exams.latest(exam.id);
-  const scored = isWriting(exam) ? "Sentences" : "Last result"; // the app does not score the texts
   return `
     <li><a class="test-row" href="${examUrl(exam)}">
       <b>${escapeHtml(exam.title)}</b>
-      <span>${total} questions, ${isListening(exam) ? "about " : ""}${exam.minutes} minutes</span>
-      <span>${last ? `${scored} ${escapeHtml(last.score)} of ${escapeHtml(last.total)}` : "Not taken yet"}</span>
+      <span>${total} questions, ${hasAudio(exam) ? "about " : ""}${exam.minutes} minutes</span>
+      <span>${last ? lastResultHtml(exam, last) : "Not taken yet"}</span>
       <span class="home-start">Start</span></a></li>`;
 }
 
@@ -41,7 +46,7 @@ async function initHome() {
   try {
     const index = await loadData("exam/index.json");
     const exams = await Promise.all(index.exams.map((entry) => loadData(`exam/${encodeURIComponent(entry.id)}.json`)));
-    list.innerHTML = ["Reading", "Listening", "Writing"]
+    list.innerHTML = ["Reading", "Listening", "Writing", "Speaking"]
       .map((name) => testGroupHtml(name, exams.filter((exam) => sectionOf(exam) === name))).join("")
       || "<li>There is no practice test in data/exam/ yet.</li>";
     qs("#format-list").innerHTML = formatLinksHtml(exams);

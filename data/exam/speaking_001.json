@@ -1,0 +1,139 @@
+{
+  "id": "speaking_001",
+  "title": "Speaking Practice Test 1",
+  "minutes": 8,
+  "added": "2026-12-25",
+  "modules": [
+    {
+      "parts": [
+        {
+          "type": "repeat",
+          "setting": "You are learning to welcome visitors to a botanical garden. Listen to your supervisor and repeat what he says. Repeat only once.",
+          "spots": [
+            "gate"
+          ],
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "Welcome to our botanical garden."
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "spots": [
+            "rose-garden"
+          ],
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "The rose garden is on your left."
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "spots": [
+            "paths"
+          ],
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "Please stay on the paths at all times."
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "spots": [
+            "pond",
+            "snack-bar"
+          ],
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "You can buy drinks and snacks next to the pond."
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "spots": [
+            "greenhouse"
+          ],
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "The greenhouse is warm, so you may want to take off your coat."
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "spots": [
+            "plant-sign"
+          ],
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "If a plant interests you, scan the code on its sign to learn more."
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "spots": [
+            "herb-garden"
+          ],
+          "lines": [
+            {
+              "voice": "am_michael",
+              "text": "The herb garden, which is usually closed to visitors, is part of the afternoon tour."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "type": "interview",
+          "setting": "You have agreed to take part in a research study about learning new skills. You will have a short online interview with a researcher. The researcher will ask you some questions.",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "Thank you for speaking with me today. I'd like you to think about a skill that you learned recently, such as cooking a dish or using a new app. What did you learn, and how did you learn it?"
+            }
+          ]
+        },
+        {
+          "type": "interview",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "Great. People like to learn in different ways. Some prefer to study with a teacher or in a group. Others would rather work things out alone. Which way suits you better, and why?"
+            }
+          ]
+        },
+        {
+          "type": "interview",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "OK. Next, I'd like to ask your opinion. Some people say that online videos are now better than classes for learning practical skills. Do you agree or disagree? Why?"
+            }
+          ]
+        },
+        {
+          "type": "interview",
+          "lines": [
+            {
+              "voice": "bf_emma",
+              "text": "Good points. Let me ask you one final question. Some people believe that companies should give their employees paid time to learn new skills, even skills they don't need for their jobs. Do you think this is a good idea? Why or why not?"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

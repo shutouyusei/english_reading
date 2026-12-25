@@ -7,9 +7,10 @@ Read this at the start of a session. Update it on major decisions.
 - Desktop app only. No public site, no Anki, no AI calls inside the app
   (design: `superpowers/specs/2026-12-25-app-only-design.md`)
 - The practice test (`app/ui/exam.html`) is the only feature on the home page: a reading,
-  listening or writing section from start to result. The home page also opens each question format on its own
+  listening, writing or speaking section from start to result. The home page also opens each question format on its own
   (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md`, `2026-12-25-reading-module-2-design.md`,
-  `2026-12-25-listening-exam-design.md` and `2026-12-25-writing-exam-design.md`)
+  `2026-12-25-listening-exam-design.md`, `2026-12-25-writing-exam-design.md` and
+  `2026-12-25-speaking-exam-design.md`)
 - The earlier screens (long reading passages, listening, writing) still work but nothing links
   to them. The old dashboard is in git at `d67a287`
 
@@ -34,6 +35,8 @@ Read this at the start of a session. Update it on major decisions.
 - **Audio is never committed.** Kokoro makes it on each computer (`uv run scripts/make_audio.py`). The
   learner chose it over macOS `say` after hearing both. The app starts a listening test only if
   `data/audio/<id>/manifest.json` matches the test
+- **Speaking answers are only saved too**, as files in `recordings/<run>/` next to `exams.jsonl`. No page
+  for testing the microphone: the learner did not want one, so the test screen warns about silence
 - **The email and the discussion are only saved** (the last two `answers` of a `writing_NNN` row in
   `exams.jsonl`). The learner wants Claude Code to score them later, and to leave the connection to an
   AI open until then. The ETS scoring guides are linked in the design document
@@ -45,10 +48,16 @@ Read this at the start of a session. Update it on major decisions.
 
 ## Next
 
-- Speaking, and scoring the written texts. Module 2 is the same for everyone; an easy and a hard version could be added
+- Linux: turn on `enable-media-stream` in WebKitGTK (wry does not), or the speaking test cannot record
+- Scoring the written texts and the recordings. Module 2 is the same for everyone; an easy and a hard version could be added
 
 ## Pitfalls
 
+- `app/Info.plist` is built into the binary for the microphone text. It must not get a
+  `CFBundleIdentifier`: macOS would look for the settings of the screens under another name
+- Open the microphone without echo cancellation: that mode is made for calls and changes other sounds
+- Never mute a clip to test the real app quietly: WebKit pauses a muted one when the window is hidden.
+  Use a low volume
 - Set the position of an `<audio>` only after `loadedmetadata`. Set earlier, the clip starts at 0
 - `app/ui/js/shared/native-ipc-shim.js` must not replace `window.webkit`: on macOS that breaks
   wry's own channel and recurses forever

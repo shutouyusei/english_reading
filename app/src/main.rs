@@ -4,6 +4,7 @@ mod cursor;
 mod ipc;
 mod path_resolver;
 mod platform;
+mod recordings;
 mod records;
 #[cfg(test)]
 mod test_dir;
@@ -13,7 +14,7 @@ use std::path::PathBuf;
 use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use tao::window::WindowBuilder;
-use wry::WebViewBuilder;
+use wry::{PermissionKind, PermissionResponse, WebViewBuilder};
 
 enum UserEvent {
     EvaluateScript(String),
@@ -61,6 +62,11 @@ fn main() -> wry::Result<()> {
     let builder = WebViewBuilder::new()
         .with_url("app://local/app/ui/index.html")
         .with_ipc_handler(ipc_handler)
+        // Only the screens of this app are ever shown. macOS still asks the learner once.
+        .with_permission_handler(|kind| match kind {
+            PermissionKind::Microphone => PermissionResponse::Allow,
+            _ => PermissionResponse::Default,
+        })
         .with_custom_protocol("app".into(), serve_files(repo_root))
         .with_custom_protocol("audio".into(), serve_files(data_dir.join("audio")));
 

@@ -3,9 +3,9 @@
 # requires-python = ">=3.10,<3.14"
 # dependencies = ["kokoro-onnx==0.6.1", "soundfile==0.13.1"]
 # ///
-"""Make the audio of the listening practice tests on this computer.
+"""Make the audio of the listening and speaking practice tests on this computer.
 
-Usage: uv run scripts/make_audio.py [listening_001 ...]   (no argument: every listening test)
+Usage: uv run scripts/make_audio.py [listening_001 ...]   (no argument: every such test)
 
 The files go to data/audio/<test id>/, which is not in Git. Clips that are already there and
 whose lines did not change are kept. The speech model (about 350 MB) is downloaded once.
@@ -147,9 +147,11 @@ def make_test(exam: dict, load_model) -> None:
 
 
 def main(argv: list[str]) -> int:
-    names = argv[1:] or sorted(path.stem for path in (DATA_DIR / "exam").glob("listening_*.json"))
+    names = argv[1:] or sorted(
+        path.stem for section in ("listening", "speaking") for path in (DATA_DIR / "exam").glob(f"{section}_*.json")
+    )
     if not names:
-        print("There is no listening test in data/exam/.", file=sys.stderr)
+        print("There is no listening or speaking test in data/exam/.", file=sys.stderr)
         return 1
     models = []
 

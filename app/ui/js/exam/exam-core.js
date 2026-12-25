@@ -14,6 +14,8 @@ const PART_LABELS = {
   sentence: "Build a Sentence",
   email: "Write an Email",
   discussion: "Write for an Academic Discussion",
+  repeat: "Listen and Repeat",
+  interview: "Take an Interview",
 };
 
 /** Splits "We mi[ght] go." into {text: "We "}, {shown: "mi", missing: "ght"}, {text: " go."}.
@@ -56,8 +58,8 @@ function moveWord(placed, word, to) {
 }
 
 /** What is shown one at a time: a whole gap paragraph, or one question with its text.
-    key holds the right answers (a list of words for a sentence to build, null for a text that
-    the app cannot score), and first is the index of the first of them among all
+    key holds the right answers (a list of words for a sentence to build, null for a text or
+    a recording, which the app cannot score), and first is the index of the first of them among all
     answers of the module. */
 function examSteps({ parts }) {
   const steps = [];
@@ -71,7 +73,7 @@ function examSteps({ parts }) {
       add(part, parseGaps(part.text).filter((piece) => piece.missing).map((piece) => piece.missing), null);
     } else if (part.type === "sentence") {
       add(part, [replySlots(part)], null);
-    } else if (isWritten(part)) {
+    } else if (isWritten(part) || isSpoken(part)) {
       add(part, [null], null);
     } else {
       for (const question of part.questions) add(part, [question.correct], question);
@@ -83,6 +85,11 @@ function examSteps({ parts }) {
 /** An email or a post: the learner writes it freely. */
 function isWritten(part) {
   return part.type === "email" || part.type === "discussion";
+}
+
+/** An answer that is recorded. */
+function isSpoken(part) {
+  return part.type === "repeat" || part.type === "interview";
 }
 
 function isRight(given, right) {
@@ -114,9 +121,9 @@ function addUp(rows) {
 }
 
 /** {score, total, sections} of one module, with one section per task type in the order of the test.
-    Written texts are left out. */
+    Texts and recordings are left out. */
 function scoreExam(steps, given) {
-  return addUp(steps.filter(({ part }) => !isWritten(part)).map(({ part, key, first }) => ({
+  return addUp(steps.filter(({ key }) => key[0] !== null).map(({ part, key, first }) => ({
     label: PART_LABELS[part.type],
     score: key.filter((right, i) => isRight(given[first + i], right)).length,
     total: key.length,
@@ -139,7 +146,7 @@ function secondsLeft(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
-/** "Reading", "Listening" or "Writing". */
+/** "Reading", "Listening", "Writing" or "Speaking". */
 function sectionOf(exam) {
   return exam.id[0].toUpperCase() + exam.id.slice(1, exam.id.indexOf("_"));
 }
@@ -152,15 +159,29 @@ function isWriting(exam) {
   return sectionOf(exam) === "Writing";
 }
 
-/** Each module of a writing test is one task. */
+function isSpeaking(exam) {
+  return sectionOf(exam) === "Speaking";
+}
+
+/** Tests whose questions are heard: one clip after the other, each with its own time. */
+function hasAudio(exam) {
+  return isListening(exam) || isSpeaking(exam);
+}
+
+/** Each module of a writing or speaking test is one task. */
 function moduleName(exam, index) {
-  return isWriting(exam) ? PART_LABELS[exam.modules[index].parts[0].type] : `Module ${index + 1}`;
+  return isWriting(exam) || isSpeaking(exam) ? PART_LABELS[exam.modules[index].parts[0].type] : `Module ${index + 1}`;
 }
 
 /* ---------- Listening ---------- */
 
-/** The time for one question. ETS does not publish it; the design document has the calculation. */
+/** The time for one question. The design documents say what comes from ETS and what is an estimate. */
 function answerSeconds(part) {
+  if (part.type === "interview") return 45;
+  if (part.type === "repeat") {
+    const words = part.lines[0].text.split(/\s+/).length;
+    return words <= 6 ? 8 : words <= 11 ? 10 : 12;
+  }
   return part.type === "response" ? 20 : 30;
 }
 
@@ -182,6 +203,6 @@ function audioReady(exam, manifest) {
 if (typeof module !== "undefined") {
   module.exports = {
     parseGaps, examSteps, scoreExam, combineResults, countQuestions, secondsLeft,
-    parseReply, sentenceWords, moveWord, isAnswered, sectionOf, isWriting, moduleName, isListening, answerSeconds, clipFor, audioReady,
+    parseReply, sentenceWords, moveWord, isAnswered, sectionOf, isWriting, isSpeaking, hasAudio, moduleName, isListening, answerSeconds, clipFor, audioReady,
   };
 }

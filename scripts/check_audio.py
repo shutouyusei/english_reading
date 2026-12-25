@@ -3,7 +3,7 @@
 # requires-python = ">=3.10,<3.14"
 # dependencies = ["faster-whisper==1.2.1", "av<16"]
 # ///
-"""Turn the clips of a listening test back into text and show where they differ from the script.
+"""Turn the clips of a listening or speaking test back into text and show where they differ from the script.
 
 Usage: uv run scripts/check_audio.py listening_001
 

@@ -2,6 +2,7 @@
 
 /* Practice test screen, listening: check that the audio is there -> for each part: the clip,
    once, then its questions, each against its own clock. There is no way back.
+   A speaking test runs the same way, but the answers are recorded (exam-speaking.js).
    Uses the frame and the state of exam.js. */
 
 const LAST_SECONDS = 5;
@@ -66,11 +67,15 @@ function renderListeningStart() {
         estimate, not an official one. The voices are made by a computer.</p>
       <p class="hint">⚠️ All content is AI-generated. Unofficial material, not affiliated with ETS or TOEFL.</p>
     </div>`);
+  bindSample();
+  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: () => startModule(0) } });
+}
+
+function bindSample() {
   qs("#play-sample").onclick = () => playClip(audioState.manifest.sample, {
     onEnd: () => {},
     onFail: () => { qs("#sample-status").textContent = "The sample could not be played."; },
   });
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: () => startModule(0) } });
 }
 
 /* ---------- Sound ---------- */
@@ -170,13 +175,18 @@ function speakersHtml(part) {
 }
 
 function renderPart(part, html) {
+  if (isSpoken(part)) {
+    renderSpokenPart(part, html);
+    return;
+  }
   show(`
     <h1 class="exam-heading">${escapeHtml(part.setting || RESPONSE_HEADING)}</h1>
     <div class="exam-split"><div>${speakersHtml(part)}</div><div>${html}</div></div>`);
 }
 
 function renderListening(part) {
-  renderPart(part, '<p class="hint" role="status">Listen.</p>');
+  const introduction = isSpoken(part) && part.setting ? `<p>${escapeHtml(part.setting)}</p>` : "";
+  renderPart(part, `${introduction}<p class="hint" role="status">Listen.</p>`);
   setButtons({ quit: quitAction() });
 }
 
@@ -189,6 +199,10 @@ function renderClipFailed(step, position) {
 }
 
 function renderAnswering(step, afterTimeout = false) {
+  if (isSpoken(step.part)) {
+    renderSpeaking(step);
+    return;
+  }
   const { current, steps, preview } = examState;
   const { part, question, first } = step;
   renderPart(part, `${question.question ? `<p>${escapeHtml(question.question)}</p>` : ""}${choicesHtml(question, first)}`);

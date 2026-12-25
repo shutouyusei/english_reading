@@ -3,8 +3,8 @@
 /* Practice test screen: start -> for each module: one step at a time against the clock, then
    the list of questions -> result (exam-result.js). With ?module=M&part=N only that part is
    shown, without time or saving (the home page links to every question format this way).
-   The rules are in exam-core.js, and what only one section does in exam-listening.js and
-   exam-writing.js. */
+   The rules are in exam-core.js, and what only one section does in exam-listening.js,
+   exam-writing.js and exam-speaking.js. */
 
 const HOME = "index.html";
 const DAILY_HEADINGS = {
@@ -34,7 +34,7 @@ const examState = {
 async function initExam() {
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "";
-  if (!/^(reading|listening|writing)_\d+$/.test(id)) {
+  if (!/^(reading|listening|writing|speaking)_\d+$/.test(id)) {
     renderExamError("No practice test specified.");
     return;
   }
@@ -45,12 +45,14 @@ async function initExam() {
     renderExamError(`Could not load the practice test (${err.message}).`);
     return;
   }
+  if (isSpeaking(examState.exam) && !await loadPicture()) return;
   document.title = `${examState.exam.title} — TOEFL Study`;
   setModuleName("");
   const begin = params.has("part")
     ? () => startPreview(Number(params.get("module")), Number(params.get("part")))
     : renderStart;
-  if (isListening(examState.exam)) await withAudio(begin);
+  if (isSpeaking(examState.exam) && params.has("part")) await withAudio(() => withMic(begin));
+  else if (hasAudio(examState.exam)) await withAudio(begin);
   else begin();
 }
 
@@ -130,6 +132,10 @@ function renderStart() {
     renderWritingStart();
     return;
   }
+  if (isSpeaking(exam)) {
+    renderSpeakingStart();
+    return;
+  }
   show(`
     <div class="exam-page-text">
       <h1>${escapeHtml(exam.title)}</h1>
@@ -174,7 +180,7 @@ function startModule(index) {
   loadSteps(module);
   setModuleName(moduleName(examState.exam, index));
   examState.startedAt = Date.now();
-  if (!isListening(examState.exam)) runClock(module.minutes * 60, LAST_MINUTE, () => finishModule(true));
+  if (!hasAudio(examState.exam)) runClock(module.minutes * 60, LAST_MINUTE, () => finishModule(true));
   goTo(0);
 }
 
@@ -185,6 +191,7 @@ function runClock(seconds, lastSeconds, onEnd) {
   const tick = () => {
     const left = secondsLeft(deadline, Date.now());
     qs("#timer").textContent = formatElapsed(left);
+    if (qs("#response-time")) qs("#response-time").textContent = formatElapsed(left).padStart(5, "0");
     qs("#timer").classList.toggle("over", left <= lastSeconds);
     // These are always shown, because the test then goes on by itself.
     qs("#timer").hidden = examState.timerHidden && left > lastSeconds;
@@ -212,7 +219,7 @@ function stopClock() {
 function goTo(index) {
   const { steps, preview } = examState;
   examState.current = index;
-  if (isListening(examState.exam)) {
+  if (hasAudio(examState.exam)) {
     goToListening(index);
     return;
   }
@@ -345,7 +352,7 @@ async function finishModule(timedOut) {
   stopClock();
   qs("#q-pos").textContent = "";
   const { exam, moduleIndex, steps, given, timeouts } = examState;
-  const { minutes } = exam.modules[moduleIndex]; // a listening module has no limit of its own
+  const { minutes } = exam.modules[moduleIndex]; // only reading and writing modules have a limit
   const elapsedSec = Math.min(minutes ? minutes * 60 : Infinity, Math.floor((Date.now() - examState.startedAt) / 1000));
   examState.finished.push({ ...scoreExam(steps, given), elapsedSec, timedOut, timeouts, answers: given });
   if (moduleIndex + 1 < exam.modules.length) renderBreak(timedOut);
@@ -356,14 +363,14 @@ async function finishModule(timedOut) {
 function renderBreak(timedOut) {
   const { exam } = examState;
   const next = examState.moduleIndex + 1;
-  const listening = isListening(exam);
-  const start = listening
+  const heard = hasAudio(exam);
+  const start = heard
     ? `The first recording of ${moduleName(exam, next)} starts`
     : `${moduleName(exam, next)} has ${exam.modules[next].minutes} minutes. The clock starts`;
   show(`
     <div class="exam-page-text">
       <h1>${moduleName(exam, next - 1)} is finished</h1>
-      <p>${timedOut && !listening ? TIME_UP_TEXT : ""}You cannot go back to it.</p>
+      <p>${timedOut && !heard ? TIME_UP_TEXT : ""}You cannot go back to it.</p>
       <p>${start} when you select <b>Continue</b>.</p>
     </div>`);
   setButtons({ quit: quitAction(), next: { label: "Continue", run: null } });
@@ -371,7 +378,7 @@ function renderBreak(timedOut) {
   setTimeout(() => {
     qs("#next-btn").disabled = false;
     onPress(qs("#next-btn"), () => startModule(next));
-  }, timedOut ? BREAK_LOCK_MS : 0);
+  }, timedOut || isSpeaking(exam) ? BREAK_LOCK_MS : 0);
 }
 
 document.addEventListener("DOMContentLoaded", initExam);
