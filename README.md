@@ -15,6 +15,8 @@ Cambridge Dictionary.
   question has its own time
 - **Writing practice test**: ten sentences to put in order, an email and a post in a class discussion,
   23 minutes. The sentences are scored. The two texts are saved, but not scored
+- **Speaking practice test**: seven sentences to repeat and an interview with four questions, about 8
+  minutes. Your answers are recorded and saved, but not scored. You can listen to them at the end
 - **Question formats**: every format on its own, without a time limit and without saving. This
   is for looking at a format while it is being developed
 
@@ -34,9 +36,11 @@ TOEFL_REPO_ROOT="$(pwd)" app/target/release/app_shell
 - **Linux** (Ubuntu 24.04), install these first:
   `sudo apt install -y pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libdbus-1-dev libxdo-dev`
 - **Your records** are appended to `.jsonl` files in `~/Documents/TOEFLReading/` (macOS)
-  or `~/.local/share/toefl-reading/` (Linux)
+  or `~/.local/share/toefl-reading/` (Linux). The recordings of the speaking tests are in `recordings/` there
+- **Microphone**: the speaking test needs it, and macOS asks once. If you said no: System Settings,
+  Privacy & Security, Microphone. On Linux the speaking test was not tried and probably cannot record yet
 
-## Audio for the listening tests
+## Audio for the listening and speaking tests
 
 The recordings are not in this repository. Make them on your computer with
 [uv](https://docs.astral.sh/uv/), once per computer and after new tests arrive:
@@ -62,7 +66,7 @@ this was only tried on macOS.
 
 ## Add problems
 
-Run `/new-exam` (reading), `/new-listening-exam` or `/new-writing-exam` in Claude Code to write and check a new practice test.
+Run `/new-exam` (reading), `/new-listening-exam`, `/new-writing-exam` or `/new-speaking-exam` in Claude Code to write and check a new practice test.
 For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing`.
 The app picks up new files without a rebuild.
 

@@ -123,3 +123,26 @@ body.exam-page { height: 100vh; overflow: hidden; background: #fff; }
 }
 .writing-side textarea:focus { outline: 2px solid var(--teal); }
 .exam-split #word-count { margin: 6px 0 0; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Speaking: the picture in the middle, the time to answer below it, and the recordings at the end */
+.speaking-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.picture { flex: 0 1 460px; min-height: 160px; width: 100%; display: flex; justify-content: center; }
+.picture > svg { height: 100%; max-width: 100%; border: 1px solid #999; }
+.picture .speakers { width: 100%; padding: 0; }
+.picture .speakers svg { width: auto; height: 80%; margin: auto 0; }
+.spot-outline * { stroke: #0d9488; stroke-width: 12; stroke-linejoin: round; }
+.speaking-status { flex: none; min-height: 156px; max-width: 760px; padding: 18px 0; text-align: center; }
+.speaking-status p { margin: 0 0 8px; }
+.response-box { width: 200px; margin: 0 auto 8px; border: 1px solid #333; border-radius: 4px; overflow: hidden; }
+.response-box b { display: block; padding: 3px 0; background: #000; color: #fff; font-size: 14px; font-weight: 400; text-transform: uppercase; }
+.response-box > div:not(.mic-meter) { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 0; }
+.response-box svg { width: 24px; height: 24px; }
+.response-box circle { fill: #c8102e; }
+.response-box path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+#response-time { font-weight: 700; font-variant-numeric: tabular-nums; color: #444; }
+.mic-meter { height: 6px; background: #e6e6e6; }
+#mic-level { width: 0; height: 100%; background: var(--teal); }
+.recordings { margin: 24px 0 40px; padding-left: 28px; }
+.recordings li { padding: 12px 0; border-top: 1px solid #eee; }
+.recordings p { margin: 0 0 8px; }
+.recordings audio { display: block; width: 100%; height: 36px; }

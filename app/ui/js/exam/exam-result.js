@@ -5,6 +5,7 @@
 
 async function finishExam() {
   const { exam, finished } = examState;
+  if (isSpeaking(exam)) await collectRecordings();
   const result = combineResults(finished);
   const elapsedSec = finished.reduce((sum, module) => sum + module.elapsedSec, 0);
   renderResult(result, elapsedSec);
@@ -28,6 +29,7 @@ async function saveResult(attempt) {
   // When the time ends during a click on "Next", that click must not leave the result.
   const lock = new Promise((done) => setTimeout(done, BREAK_LOCK_MS));
   try {
+    if (isSpeaking(examState.exam)) await saveRecordings();
     await Exams.saveAttempt(attempt);
     status.textContent = "Saved.";
     await lock;
@@ -52,6 +54,10 @@ function renderResult(result, elapsedSec) {
   const { exam, finished } = examState;
   if (isWriting(exam)) {
     renderWritingResult(elapsedSec);
+    return;
+  }
+  if (isSpeaking(exam)) {
+    renderSpeakingResult(elapsedSec);
     return;
   }
   const row = (label, { score, total }) => `<tr><td>${label}</td><td>${score} of ${total}</td></tr>`;
