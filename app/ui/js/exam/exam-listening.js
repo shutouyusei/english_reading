@@ -6,8 +6,10 @@
 
 const LAST_SECONDS = 5;
 const TIMEOUT_LOCK_MS = 1000;
+const STALL_MS = 4000;
+const SILENT_END_SECONDS = 0.4; // make_audio.py ends every clip with a longer silence
 const RESPONSE_HEADING = "Choose the best response.";
-const audioState = { manifest: null, player: null };
+const audioState = { manifest: null, player: null, stallId: null };
 
 /* ---------- Is the audio there? ---------- */
 
@@ -66,6 +68,7 @@ function stopClip() {
   if (!audioState.player) return;
   const { player } = audioState;
   audioState.player = null; // its events are ignored from now on
+  clearTimeout(audioState.stallId);
   player.pause();
   player.removeAttribute("src");
 }
@@ -82,7 +85,19 @@ function playClip(file, { from = 0, onEnd, onFail }) {
     report();
   };
   const fail = () => finish(() => onFail(position));
-  player.ontimeupdate = () => { position = Math.max(position, player.currentTime); };
+  // On a busy computer the sound can stop without any event. The test must not wait for ever.
+  const watch = () => {
+    clearTimeout(audioState.stallId);
+    audioState.stallId = setTimeout(() => {
+      if (player.duration - position < SILENT_END_SECONDS) finish(onEnd);
+      else fail();
+    }, STALL_MS);
+  };
+  player.ontimeupdate = () => {
+    if (audioState.player !== player || player.currentTime <= position) return;
+    position = player.currentTime;
+    watch();
+  };
   player.onended = () => finish(onEnd);
   player.onerror = fail;
   // Nothing here pauses a clip, but a media key or unplugged headphones can.
@@ -95,6 +110,7 @@ function playClip(file, { from = 0, onEnd, onFail }) {
   player.preload = "auto";
   player.src = `${DATA_ROOT}${audioPath(encodeURIComponent(file))}`;
   player.load();
+  watch();
 }
 
 /** Without this, the media keys could wind a clip back. */

@@ -6,9 +6,10 @@ Read this at the start of a session. Update it on major decisions.
 
 - Desktop app only. No public site, no Anki, no AI calls inside the app
   (design: `superpowers/specs/2026-12-25-app-only-design.md`)
-- The practice test (`app/ui/exam.html`) is the only feature on the home page: a reading
-  section of two modules from start to score. The home page also opens each question format on its own
-  (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md` and `2026-12-25-reading-module-2-design.md`)
+- The practice test (`app/ui/exam.html`) is the only feature on the home page: a reading or a
+  listening section of two modules from start to score. The home page also opens each question format on its own
+  (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md`, `2026-12-25-reading-module-2-design.md` and
+  `2026-12-25-listening-exam-design.md`)
 - The earlier screens (long reading passages, listening, writing) still work but nothing links
   to them. The old dashboard is in git at `d67a287`
 
@@ -30,6 +31,10 @@ Read this at the start of a session. Update it on major decisions.
   commit message
 - **No explanations after a test for now.** They stay in the JSON files (the validator asks for
   them) and the answers are saved, so a review screen can come back
+- **Audio is never committed.** Kokoro makes it on each computer (`uv run scripts/make_audio.py`). The
+  learner chose it over macOS `say` after hearing both. The app starts a listening test only if
+  `data/audio/<id>/manifest.json` matches the test
+- **No worktrees**: work on a branch in the main checkout
 - **Records are append-only** and their format must stay readable. `essays.jsonl` and
   `summaries.jsonl` still hold grade and analysis rows from the time the app had AI
 - Everything new in the repository is written in English. Design documents from before
@@ -37,10 +42,11 @@ Read this at the start of a session. Update it on major decisions.
 
 ## Next
 
-- The other sections. Module 2 is the same for everyone; an easy and a hard version could be added
+- Writing and speaking. Module 2 is the same for everyone; an easy and a hard version could be added
 
 ## Pitfalls
 
+- Set the position of an `<audio>` only after `loadedmetadata`. Set earlier, the clip starts at 0
 - `app/ui/js/shared/native-ipc-shim.js` must not replace `window.webkit`: on macOS that breaks
   wry's own channel and recurses forever
 - Documents under `docs/superpowers/` from before 2026-12-25 use the old paths
