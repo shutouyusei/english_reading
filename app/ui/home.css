@@ -1,39 +1,39 @@
-/* Home: the list of tests. The colours, the bar and the look of the button are the ones of
+/* Home: the practice tests. The colours, the bar and the look of the button are the ones of
    the practice test (exam.css). */
 body.home-page { background: #fff; }
-.home-tests {
-  flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
-  padding: 40px 56px 48px; background: var(--teal); color: #fff;
-}
+.home-tests { flex: 1; padding: 56px 56px 64px; background: var(--teal); color: #fff; }
 .home-tests h1 {
-  margin: 0 0 36px -.04em;
-  font-size: clamp(52px, 11vw, 160px); font-weight: 700; line-height: 1; letter-spacing: -.035em;
+  margin: 0 0 56px -.04em;
+  font-size: clamp(48px, 8vw, 112px); font-weight: 700; line-height: 1; letter-spacing: -.035em;
 }
-#test-list { list-style: none; margin: 0; padding: 0; font-size: 18px; }
-#test-list li { border-top: 1px solid rgba(255, 255, 255, .35); }
-#test-list .test-group { padding: 28px 0 8px; border: none; font-weight: 700; }
-#test-list .test-group:first-child { padding-top: 0; }
-.test-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) 250px 190px auto; align-items: center; gap: 4px 24px;
-  padding: 16px 0; color: inherit; text-decoration: none;
+#test-list { font-size: 17px; }
+.test + .test { margin-top: 72px; }
+.test-head { display: flex; align-items: center; gap: 28px; }
+.test-head > div { margin-right: auto; }
+.test h2 { margin: 0; font-size: 34px; line-height: 1.2; letter-spacing: -.015em; }
+.test p { margin: 4px 0 0; }
+.test-button {
+  flex: none; padding: 14px 44px; border-radius: 12px; background: #fff; color: var(--teal-deep);
+  font-size: 19px; font-weight: 700; text-decoration: none;
 }
-.test-row b { font-size: 26px; line-height: 1.3; letter-spacing: -.01em; }
-.home-start {
-  padding: 9px 30px; border-radius: 12px; background: #fff; color: var(--teal-deep); font-weight: 700;
-}
-.test-row:hover .home-start { background: #cfe6e6; }
-.test-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.test-button:hover { background: #cfe6e6; }
+.start-over { flex: none; color: inherit; font-size: 15px; text-underline-offset: 3px; }
+.home-tests a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-.home-formats { padding: 20px 56px 8px; font-size: 15px; }
-.home-formats p { margin: 0 0 4px; font-weight: 700; }
-.home-formats .hint { margin-left: 6px; font-weight: 400; }
-#format-list { display: flex; flex-wrap: wrap; gap: 2px 32px; }
+/* The four sections side by side. The line above one is filled when it is finished. */
+.test-sections { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+.test-sections li { padding-top: 14px; border-top: 4px solid rgba(255, 255, 255, .3); }
+.test-sections li.done { border-color: #fff; }
+.test-sections b { display: block; font-size: 20px; }
+
+.home-formats { padding: 14px 56px 0; font-size: 14px; }
+.home-formats summary { cursor: pointer; }
+#format-list { display: flex; flex-wrap: wrap; gap: 2px 28px; padding: 8px 0; }
 #format-list a { color: var(--teal-deep); text-underline-offset: 3px; }
 .home-page .site-footer { padding: 8px 56px; border: none; text-align: left; }
 
-@media (max-width: 900px) {
-  /* The details go below the name, and the button stays on the right. */
-  .test-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .test-row > * { grid-column: 1; }
-  .test-row .home-start { grid-column: 2; grid-row: 1 / span 3; }
+@media (max-width: 760px) {
+  .test-head { flex-wrap: wrap; gap: 16px 28px; }
+  .test-head > div { flex: 1 0 100%; }
+  .test-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -22,7 +22,7 @@ function renderSpeakingStart() {
   const { exam } = examState;
   show(`
     <div class="exam-page-text">
-      <h1>${escapeHtml(exam.title)}</h1>
+      ${startHeadingHtml()}
       <p>${countQuestions(exam).total} questions, about ${exam.minutes} minutes, in ${exam.modules.length} tasks.</p>
       <p><button id="play-sample">Play a sample</button> <span id="sample-status">Set the volume before you start.</span></p>
       ${taskTableHtml(exam)}
@@ -262,22 +262,31 @@ async function saveRecordings() {
   }
 }
 
-function renderSpeakingResult(elapsedSec) {
+function recordingsHtml() {
   const parts = examState.exam.modules.flatMap((module) => module.parts);
   const items = recordingState.files.map((file, i) => `
     <li><p>${escapeHtml(parts[i].lines[0].text)}</p>
       ${file ? `<audio controls src="${URL.createObjectURL(file.blob)}"></audio>` : '<p class="error-text">Not recorded.</p>'}</li>`);
+  return `<ol class="recordings">${items.join("")}</ol>`;
+}
+
+/** Only one recording plays at a time. */
+function bindRecordings() {
+  const players = [...document.querySelectorAll(".recordings audio")];
+  players.forEach((player) => player.addEventListener("play", () =>
+    players.forEach((other) => { if (other !== player) other.pause(); })));
+}
+
+function renderSpeakingResult(elapsedSec) {
   setModuleName("");
   show(`
     <div class="exam-page-text">
       <h1>Result</h1>
       <p>Time ${formatElapsed(elapsedSec)}. Your answers are not scored. Listen to them here:</p>
       <p class="hint" id="save-status"></p>
-      <ol class="recordings">${items.join("")}</ol>
+      ${recordingsHtml()}
     </div>`);
-  const players = [...document.querySelectorAll(".recordings audio")];
-  players.forEach((player) => player.addEventListener("play", () =>
-    players.forEach((other) => { if (other !== player) other.pause(); })));
+  bindRecordings();
 }
 
 window.addEventListener("pagehide", closeMic); // also when the learner quits

@@ -3,6 +3,7 @@
 /* Practice test screen: start -> for each module: one step at a time against the clock, then
    the list of questions -> result (exam-result.js). With ?module=M&part=N only that part is
    shown, without time or saving (the home page links to every question format this way).
+   With ?run=ID the section belongs to a full test (exam-full.js).
    The rules are in exam-core.js, and what only one section does in exam-listening.js,
    exam-writing.js and exam-speaking.js. */
 
@@ -20,6 +21,7 @@ const TIME_UP_TEXT = "Time is up. Your answers were submitted automatically. ";
 const examState = {
   exam: null,
   preview: false,
+  run: null, // the id of the full test that this section belongs to
   moduleIndex: 0,
   finished: [], // the results of the modules that are over
   timeouts: 0, // listening: questions of this module whose time ran out
@@ -38,7 +40,17 @@ async function initExam() {
     renderExamError("No practice test specified.");
     return;
   }
+  const run = params.get("run");
+  if (run && !/^\w+$/.test(run)) {
+    renderExamError("The address of this section is not right.");
+    return;
+  }
+  examState.run = run;
   await loadRecords(Exams);
+  if (run && Exams.attempts(id).some((row) => row.run === run)) {
+    location.replace(HOME); // reached with Back: this section is already finished
+    return;
+  }
   try {
     examState.exam = await loadData(`exam/${id}.json`);
   } catch (err) {
@@ -138,7 +150,7 @@ function renderStart() {
   }
   show(`
     <div class="exam-page-text">
-      <h1>${escapeHtml(exam.title)}</h1>
+      ${startHeadingHtml()}
       <p>${countQuestions(exam).total} questions, ${exam.minutes} minutes, in ${exam.modules.length} modules. The clock
         starts when you select <b>Continue</b>.</p>
       ${taskTableHtml(exam)}

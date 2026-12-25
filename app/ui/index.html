@@ -11,12 +11,12 @@
   <header class="exam-bar"><span class="exam-brand">TOEFL Study</span></header>
   <main class="home-tests">
     <h1>Practice tests</h1>
-    <ul id="test-list"></ul>
+    <div id="test-list"></div>
   </main>
-  <nav class="home-formats" aria-label="Question formats">
-    <p>Question formats <span class="hint">for development, nothing is saved</span></p>
+  <details class="home-formats" id="formats">
+    <summary>Question formats <span class="hint">for development, nothing is saved</span></summary>
     <div id="format-list"></div>
-  </nav>
+  </details>
   <footer class="site-footer">
     <p>⚠️ All content is AI-generated. The author is not an English-teaching professional. Unofficial material, not affiliated with ETS or TOEFL.</p>
   </footer>
@@ -26,6 +26,7 @@
   <script src="js/shared/native-ipc-shim.js"></script>
   <script src="js/shared/stores.js"></script>
   <script src="js/exam/exam-core.js"></script>
+  <script src="js/exam/full-test-core.js"></script>
   <script src="js/home/home.js"></script>
 </body>
 </html>
