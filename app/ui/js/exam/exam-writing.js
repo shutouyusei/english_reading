@@ -26,12 +26,15 @@ function renderWritingStart() {
 
 /* ---------- Build a Sentence ---------- */
 
+const DRAG_START = 5; // pixels; a shorter move is still a click
+const DROP_MARGIN = 14;
+
 const capitalized = (text) => text[0].toUpperCase() + text.slice(1);
 
 function renderSentenceStep({ part, key, first }) {
   const words = sentenceWords(part);
   // A word is taken out again by its place, so a saved answer always has one entry per blank.
-  const placed = key[0].map((right, i) => examState.given[first]?.[i] || null);
+  let placed = key[0].map((right, i) => examState.given[first]?.[i] || null);
   let slot = 0;
   const reply = parseReply(part.reply)
     .map((piece) => (piece.slot ? `<button class="slot" data-slot="${slot++}"></button>` : escapeHtml(piece.text)));
@@ -41,13 +44,15 @@ function renderSentenceStep({ part, key, first }) {
       <p>${escapeHtml(part.prompt)}</p>
       <p class="reply">${reply.join("")}</p>
       <div class="word-bank">${words.map((word) => `<button>${escapeHtml(word)}</button>`).join("")}</div>
-      <p class="hint">Select a word to put it into the first empty blank. Select it there to take it out.</p>
+      <p class="hint">Drag a word to a blank, or select it to put it into the first empty one. To take it out, drag it away
+        or select it.</p>
     </div>`);
   const slots = [...document.querySelectorAll(".slot")];
   const bank = [...document.querySelectorAll(".word-bank button")];
   const startsSentence = !parseReply(part.reply)[0].text;
 
-  const update = () => {
+  const place = (next) => {
+    placed = next;
     slots.forEach((button, i) => {
       const word = placed[i];
       button.textContent = word && i === 0 && startsSentence ? capitalized(word) : word || "";
@@ -58,16 +63,91 @@ function renderSentenceStep({ part, key, first }) {
     examState.given[first] = placed.some(Boolean) ? [...placed] : null;
   };
   // The next blank can move below the pointer, so a double click must count only once.
-  slots.forEach((button, i) => onPress(button, () => { placed[i] = null; update(); }));
+  slots.forEach((button, i) => onPress(button, () => place(moveWord(placed, placed[i], null))));
   bank.forEach((button, i) => {
     button.onclick = () => {
       const empty = placed.indexOf(null);
       if (empty < 0) return; // only the word that does not belong is left
-      placed[empty] = words[i];
-      update();
+      place(moveWord(placed, words[i], empty));
     };
   });
-  update();
+  enableDragging(qs(".sentence-task"), {
+    slots,
+    wordOf: (button) => (slots.includes(button) ? placed[slots.indexOf(button)] : words[bank.indexOf(button)]),
+    onDrop: (word, to) => place(moveWord(placed, word, to)),
+  });
+  place(placed);
+}
+
+/** The blank at a point, or the one right next to it. */
+function slotAt(slots, x, y) {
+  const within = (margin) => slots.findIndex((slot) => {
+    const { left, right, top, bottom } = slot.getBoundingClientRect();
+    return x >= left - margin && x <= right + margin && y >= top - margin && y <= bottom + margin;
+  });
+  const exact = within(0);
+  return exact >= 0 ? exact : within(DROP_MARGIN);
+}
+
+/** Lets the words be dragged. Pointer events, because the native drag and drop belongs to the
+    window and not to the page. A press without a move stays a click. Everything is tied to the
+    task element, so a drag ends without effect when the time runs out. */
+function enableDragging(task, { slots, wordOf, onDrop }) {
+  let drag = null; // {id, x, y, button, word, ghost}
+  let justDragged = false;
+  const mark = (index) => slots.forEach((slot, i) => slot.classList.toggle("target", i === index));
+  const stop = () => {
+    if (drag?.ghost) {
+      drag.ghost.remove();
+      drag.button.classList.remove("dragged");
+      mark(-1);
+    }
+    drag = null;
+  };
+  const start = () => {
+    drag.ghost = document.createElement("span");
+    drag.ghost.className = "ghost";
+    drag.ghost.textContent = drag.word;
+    task.append(drag.ghost);
+    drag.button.classList.add("dragged");
+    task.setPointerCapture(drag.id);
+    justDragged = true;
+  };
+
+  task.addEventListener("pointerdown", (event) => {
+    if (drag || !event.isPrimary || event.button !== 0) return;
+    justDragged = false;
+    const button = event.target.closest("button");
+    const word = button && wordOf(button);
+    if (word) drag = { id: event.pointerId, x: event.clientX, y: event.clientY, button, word, ghost: null };
+  });
+  task.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    const { clientX: x, clientY: y } = event;
+    if (!(event.buttons & 1)) { // released where the page could not see it
+      stop();
+      return;
+    }
+    if (!drag.ghost && Math.hypot(x - drag.x, y - drag.y) < DRAG_START) return;
+    if (!drag.ghost) start();
+    drag.ghost.style.left = `${x}px`;
+    drag.ghost.style.top = `${y}px`;
+    mark(slotAt(slots, x, y));
+  });
+  task.addEventListener("pointerup", (event) => {
+    const moved = drag?.ghost && drag.word;
+    stop();
+    if (!moved) return;
+    const to = slotAt(slots, event.clientX, event.clientY);
+    onDrop(moved, to < 0 ? null : to);
+  });
+  task.addEventListener("pointercancel", stop);
+  task.addEventListener("lostpointercapture", stop); // comes after pointerup, or instead of it
+  // The release of a drag can count as a click, which would take the word out again.
+  task.addEventListener("click", (event) => {
+    if (justDragged && event.detail > 0) event.stopPropagation();
+    justDragged = false;
+  }, true);
 }
 
 /* ---------- Email and discussion ---------- */

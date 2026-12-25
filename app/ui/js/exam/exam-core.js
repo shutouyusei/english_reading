@@ -45,6 +45,16 @@ function sentenceWords(part) {
     .sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1));
 }
 
+/** The blanks after a word was put into blank "to", or taken out when "to" is null. A word that
+    was there changes places with it, or goes back to the others. */
+function moveWord(placed, word, to) {
+  const from = placed.indexOf(word);
+  const next = [...placed];
+  if (from >= 0) next[from] = to === null ? null : placed[to];
+  if (to !== null) next[to] = word;
+  return next;
+}
+
 /** What is shown one at a time: a whole gap paragraph, or one question with its text.
     key holds the right answers (a list of words for a sentence to build, null for a text that
     the app cannot score), and first is the index of the first of them among all
@@ -172,6 +182,6 @@ function audioReady(exam, manifest) {
 if (typeof module !== "undefined") {
   module.exports = {
     parseGaps, examSteps, scoreExam, combineResults, countQuestions, secondsLeft,
-    parseReply, sentenceWords, isAnswered, sectionOf, isWriting, moduleName, isListening, answerSeconds, clipFor, audioReady,
+    parseReply, sentenceWords, moveWord, isAnswered, sectionOf, isWriting, moduleName, isListening, answerSeconds, clipFor, audioReady,
   };
 }

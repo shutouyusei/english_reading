@@ -51,9 +51,12 @@ Home -> Start -> Build a Sentence -> break -> Email -> break -> Discussion -> Re
 
 - Each task has its own clock and there is no way back to an earlier task. No clock runs in a break
 - When the time is up, the answers are taken as they are
-- **Build a Sentence**: selecting a word puts it into the first empty blank, selecting it there takes it
-  out. No dragging. Previous, Next and Review work as in the reading test. Whether the real test lets
-  one go back is not known
+- **Build a Sentence**: words are dragged into the blanks, as in the real test ("test takers must drag the
+  words into the blanks", [ETS lesson plan](https://www.ets.org/content/dam/ets-india/pdfs/toefl/toefl-ibt-lesson-plan-writing.pdf)).
+  A word dropped on a filled blank changes places with the one there, and one dropped outside goes back.
+  Selecting works too, which the keyboard needs: it puts a word into the first empty blank, or takes it
+  out. Previous, Next and Review work as in the reading test. Going back is allowed in the same task of
+  the TOEFL Essentials; for the iBT it is not confirmed
 - **Email, discussion**: the task on the left and the text on the right, with a word count. The browser
   does not check or correct the spelling. Next leads to a page that shows the number of words and asks
   before submitting

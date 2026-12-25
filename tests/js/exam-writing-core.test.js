@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const {
-  parseReply, sentenceWords, isAnswered, examSteps, scoreExam, countQuestions, sectionOf, moduleName,
+  parseReply, sentenceWords, moveWord, isAnswered, examSteps, scoreExam, countQuestions, sectionOf, moduleName,
 } = require("../../app/ui/js/exam/exam-core.js");
 
 const trip = {
@@ -21,6 +21,18 @@ test("a reply is split into its text and its blanks", () => {
 
 test("the words are shown in alphabetical order, with the one that does not belong", () => {
   assert.deepEqual(sentenceWords(trip), ["helped us", "tour guides", "was", "were", "who"]);
+});
+
+test("a word moves into a blank, to another one, or out", () => {
+  const placed = ["a", "b", null];
+  assert.deepEqual(moveWord(placed, "c", 2), ["a", "b", "c"]);
+  assert.deepEqual(moveWord(placed, "c", 0), ["c", "b", null]); // "a" goes back to the words
+  assert.deepEqual(moveWord(placed, "a", 2), [null, "b", "a"]);
+  assert.deepEqual(moveWord(placed, "a", 1), ["b", "a", null]); // the two change places
+  assert.deepEqual(moveWord(placed, "a", 0), placed);
+  assert.deepEqual(moveWord(placed, "a", null), [null, "b", null]);
+  assert.deepEqual(moveWord(placed, "c", null), placed);
+  assert.deepEqual(placed, ["a", "b", null]);
 });
 
 test("a sentence is right only when every blank is", () => {
