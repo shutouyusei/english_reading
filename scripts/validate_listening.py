@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Validate a listening item JSON file against the app schema."""
-import argparse
-import json
+from __future__ import annotations
+
 import re
 import sys
-from collections import Counter
-from pathlib import Path
 
 from extract_hard_words import WORD_RE
+from validation import (
+    CHOICE_KEYS,
+    TOPICS,
+    WORD_COUNT_TOLERANCE,
+    check_added,
+    check_answer_spread,
+    missing_fields,
+    missing_quotes,
+    run,
+)
 
 REQUIRED_FIELDS = [
     "id", "type", "title", "topic", "added", "word_count", "speakers", "script", "questions",
@@ -16,20 +24,12 @@ QUESTION_FIELDS = ["id", "type", "question", "choices", "correct", "explanation"
 QUESTION_TYPES = {
     "Gist-Content", "Gist-Purpose", "Detail", "Function", "Attitude", "Inference",
 }
-TOPICS = {"Science", "Society", "History", "Arts", "Environment"}
-CHOICE_KEYS = {"A", "B", "C", "D"}
 SPEAKER_COUNT = {"lecture": 1, "conversation": 2}
 LENGTH_RANGE = {"lecture": (500, 700), "conversation": (300, 450)}
 QUESTION_COUNT = 6
 MIN_DISTINCT_TYPES = 3
 MAX_SAME_CORRECT = 3
-WORD_COUNT_TOLERANCE = 10
-# Double-quoted text inside an explanation: straight "..." or curly “...”.
-# Nesting is not expected. Single quotes are deliberately not matched (see
-# _validate_explanation_quotes).
-QUOTE_RE = re.compile('"([^"]*)"|“([^“”]*)”')
 ID_RE = re.compile(r"^listening_\d{3}$")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def script_text(script: list[dict]) -> str:
@@ -152,62 +152,27 @@ def _validate_questions(data: dict) -> list[str]:
             f"questions must use at least {MIN_DISTINCT_TYPES} distinct types, "
             f"got {len(types & QUESTION_TYPES)}"
         )
-    counts = Counter(q.get("correct") for q in questions if isinstance(q, dict))
-    for letter, count in sorted(counts.items()):
-        if letter in CHOICE_KEYS and count > MAX_SAME_CORRECT:
-            errors.append(f"correct answer {letter} appears {count} times (max {MAX_SAME_CORRECT})")
-    return errors
-
-
-def _normalize_quote(text: str) -> str:
-    """Normalize before comparing. Only absorbs differences in whitespace.
-
-    Anything fancier would also hide real mismatches, so this stops at whitespace.
-    """
-    return " ".join(text.split())
+    return errors + check_answer_spread((q for q in questions if isinstance(q, dict)), MAX_SAME_CORRECT)
 
 
 def _validate_explanation_quotes(data: dict) -> list[str]:
-    """Check that every double-quoted text in an explanation appears in the script.
-
-    An explanation is supposed to quote the relevant part of the script as evidence. If the
-    script is fixed and the quote in the explanation is not, the learner is made to read
-    words that were never played as "the reason this choice is wrong" (this actually happened
-    in listening_002). This is the only automatic guard, so it is closed by machine instead
-    of relying on human review.
-
-    Quotation rule for explanations: double quotes ("..." or the curly pair) are reserved
-    for verbatim quotes of the script, and every one of them is checked here. Paraphrases
-    and single terms go in single quotes ('...'), which are not checked, so their absence
-    from the script is expected.
-    """
-    script = data.get("script")
-    questions = data.get("questions")
+    """Check that every double-quoted text in an explanation appears in the script."""
+    script = data["script"]
+    questions = data["questions"]
     if not isinstance(script, list) or not isinstance(questions, list):
         return []
-
-    haystack = _normalize_quote(script_text(script))
-    errors: list[str] = []
-    for index, question in enumerate(questions):
-        if not isinstance(question, dict):
-            continue
-        for match in QUOTE_RE.finditer(str(question.get("explanation", ""))):
-            quote = _normalize_quote(match.group(1) or match.group(2) or "")
-            if not quote:
-                continue
-            # Also accept a mid-sentence quote with a period added at the end.
-            if quote in haystack or quote.rstrip(".") in haystack:
-                continue
-            errors.append(
-                f"questions[{index}] explanation quotes {quote!r}, "
-                "which does not appear in the script"
-            )
-    return errors
+    text = script_text(script)
+    return [
+        f"questions[{index}] explanation quotes {quote!r}, which does not appear in the script"
+        for index, question in enumerate(questions)
+        if isinstance(question, dict)
+        for quote in missing_quotes(question.get("explanation", ""), text)
+    ]
 
 
 def validate(data: dict) -> list[str]:
     """Return a list of problems. An empty list means the item is valid."""
-    missing = [f"missing field {name}" for name in REQUIRED_FIELDS if name not in data]
+    missing = missing_fields(data, REQUIRED_FIELDS)
     if missing:
         return missing
 
@@ -220,8 +185,7 @@ def validate(data: dict) -> list[str]:
         )
     if data["topic"] not in TOPICS:
         errors.append(f"invalid topic {data['topic']!r}, expected one of {sorted(TOPICS)}")
-    if not DATE_RE.match(str(data["added"])):
-        errors.append(f"added must be YYYY-MM-DD, got {data['added']!r}")
+    errors.extend(check_added(data))
     if not str(data["title"]).strip():
         errors.append("title must not be empty")
 
@@ -240,33 +204,13 @@ def validate(data: dict) -> list[str]:
     return errors
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("listening_json", type=Path, help="Path to a listening JSON file")
-    args = parser.parse_args()
-    try:
-        data = json.loads(args.listening_json.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"ERROR: cannot read listening item: {exc}", file=sys.stderr)
-        return 1
-
-    errors = validate(data)
-    if isinstance(data.get("script"), list):
-        actual = count_words(data["script"])
-        low, high = LENGTH_RANGE.get(data.get("type"), (0, 10**9))
-        if not low <= actual <= high:
-            print(f"WARNING: script has {actual} words (target {low}-{high})", file=sys.stderr)
-    if errors:
-        for error in errors:
-            print(f"ERROR: {error}", file=sys.stderr)
-        return 1
-
-    print(
-        f"OK: {data['id']} is valid ({count_words(data['script'])} words, "
-        f"{len(data['questions'])} questions, {data['type']})"
-    )
-    return 0
+def length_warning(data: dict) -> str | None:
+    if not isinstance(data.get("script"), list) or data.get("type") not in LENGTH_RANGE:
+        return None
+    actual = count_words(data["script"])
+    low, high = LENGTH_RANGE[data["type"]]
+    return None if low <= actual <= high else f"script has {actual} words (target {low}-{high})"
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run(__doc__, lambda data, _stem: validate(data), length_warning))
