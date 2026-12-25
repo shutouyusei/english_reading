@@ -6,7 +6,7 @@
 const examUrl = (exam) => `exam.html?id=${encodeURIComponent(exam.id)}`;
 
 function testRowHtml(exam) {
-  const { total } = scoreExam(examSteps(exam), []);
+  const { total } = countQuestions(exam);
   const last = Exams.latest(exam.id);
   return `
     <li><a class="test-row" href="${examUrl(exam)}">
@@ -20,11 +20,11 @@ function testRowHtml(exam) {
 function formatLinksHtml(exams) {
   const links = new Map();
   for (const exam of exams) {
-    exam.parts.forEach((part, index) => {
+    exam.modules.forEach((module, moduleIndex) => module.parts.forEach((part, index) => {
       const label = `${PART_LABELS[part.type]}${part.format ? `: ${part.format}` : ""}`;
       if (links.has(label)) return;
-      links.set(label, `<a href="${examUrl(exam)}&part=${index}">${escapeHtml(label)}</a>`);
-    });
+      links.set(label, `<a href="${examUrl(exam)}&module=${moduleIndex}&part=${index}">${escapeHtml(label)}</a>`);
+    }));
   }
   return [...links.values()].join("");
 }

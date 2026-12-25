@@ -24,15 +24,15 @@ function parseGaps(text) {
 
 /** What is shown one at a time: a whole gap paragraph, or one question with its text.
     key holds the right answers, and first is the index of the first of them among all
-    answers of the test. */
-function examSteps(exam) {
+    answers of the module. */
+function examSteps({ parts }) {
   const steps = [];
   let first = 0;
   const add = (part, key, question) => {
     steps.push({ part, question, key, first });
     first += key.length;
   };
-  for (const part of exam.parts) {
+  for (const part of parts) {
     if (part.type === "words") {
       add(part, parseGaps(part.text).filter((piece) => piece.missing).map((piece) => piece.missing), null);
     } else {
@@ -46,7 +46,7 @@ function isRight(given, right) {
   return String(given || "").trim().toLowerCase() === right.toLowerCase();
 }
 
-/** {score, total, sections}, with one section per task type in the order of the test. */
+/** {score, total, sections} of one module, with one section per task type in the order of the test. */
 function scoreExam(steps, given) {
   const sections = new Map();
   for (const step of steps) {
@@ -61,11 +61,27 @@ function scoreExam(steps, given) {
   return { score: sum("score"), total: sum("total"), sections: rows };
 }
 
+/** The results of several modules as one, with the points of the same task type added up. */
+function combineResults(results) {
+  const sections = new Map();
+  for (const { label, score, total } of results.flatMap((result) => result.sections)) {
+    const sum = sections.get(label) || { label, score: 0, total: 0 };
+    sections.set(label, { label, score: sum.score + score, total: sum.total + total });
+  }
+  const sum = (field) => results.reduce((all, result) => all + result[field], 0);
+  return { score: sum("score"), total: sum("total"), sections: [...sections.values()] };
+}
+
+/** The number of questions of a test, in all and per task type. */
+function countQuestions(exam) {
+  return combineResults(exam.modules.map((module) => scoreExam(examSteps(module), [])));
+}
+
 /** Whole seconds until the deadline, never below 0. Both times are in milliseconds. */
 function secondsLeft(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { parseGaps, examSteps, scoreExam, secondsLeft };
+  module.exports = { parseGaps, examSteps, scoreExam, combineResults, countQuestions, secondsLeft };
 }

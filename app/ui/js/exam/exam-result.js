@@ -1,0 +1,54 @@
+"use strict";
+
+/* Practice test screen, last step: the result of all modules, and saving it.
+   Uses the frame and the state of exam.js. */
+
+async function finishExam() {
+  const { exam, finished } = examState;
+  const result = combineResults(finished);
+  const elapsedSec = finished.reduce((sum, module) => sum + module.elapsedSec, 0);
+  renderResult(result, elapsedSec);
+  await saveResult({
+    examId: exam.id,
+    score: result.score,
+    total: result.total,
+    elapsedSec,
+    timedOut: finished.some((module) => module.timedOut),
+    answers: finished.flatMap((module) => module.answers),
+    modules: finished.map(({ score, total, elapsedSec: seconds, timedOut }) =>
+      ({ score, total, elapsedSec: seconds, timedOut })),
+    finishedAt: new Date().toISOString(),
+  });
+}
+
+async function saveResult(attempt) {
+  const status = qs("#save-status");
+  status.textContent = "Saving…";
+  setButtons({ next: { label: "Home", run: null } });
+  try {
+    await Exams.saveAttempt(attempt);
+    status.textContent = "Saved.";
+  } catch (err) {
+    status.innerHTML = `<span class="error-text">Could not save the result: ${escapeHtml(err.message)}.
+      It is lost if you leave this page.</span>
+      <button id="retry-save">Save again</button>`;
+    status.querySelector("#retry-save").addEventListener("click", () => saveResult(attempt));
+  }
+  setButtons({ next: { label: "Home", run: goHome } });
+}
+
+function renderResult(result, elapsedSec) {
+  const { finished } = examState;
+  const row = (label, { score, total }) => `<tr><td>${label}</td><td>${score} of ${total}</td></tr>`;
+  const endedByTime = finished[finished.length - 1].timedOut;
+  setModuleName("");
+  show(`
+    <div class="exam-page-text">
+      <h1>Result</h1>
+      <p class="exam-score">${result.score} of ${result.total}</p>
+      <p>${endedByTime ? "Time is up. Your answers were submitted automatically. " : ""}Time ${formatElapsed(elapsedSec)}</p>
+      <table>${finished.map((module, i) => row(`Module ${i + 1}`, module)).join("")}</table>
+      <table>${result.sections.map((section) => row(section.label, section)).join("")}</table>
+      <p class="hint" id="save-status"></p>
+    </div>`);
+}

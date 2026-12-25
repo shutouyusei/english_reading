@@ -77,10 +77,18 @@ class ValidatorTest(unittest.TestCase):
         ]:
             with self.subTest(wrong=wrong):
                 data = load("exam/reading_001.json")
-                words = data["parts"][0]
+                words = data["modules"][0]["parts"][0]
                 self.assertIn(right, words["text"])
                 words["text"] = words["text"].replace(right, wrong)
                 self.assert_reported(validate_exam.validate_exam(data, "reading_001"), message)
+
+
+    def test_a_missing_module_and_a_wrong_time_are_reported(self):
+        data = load("exam/reading_001.json")
+        data["minutes"] = 12
+        self.assert_reported(validate_exam.validate_exam(data, "reading_001"), "sum of the modules, 24")
+        data["modules"].pop()
+        self.assert_reported(validate_exam.validate_exam(data, "reading_001"), "expected 2 modules, got 1")
 
 
 class HardWordsTest(unittest.TestCase):

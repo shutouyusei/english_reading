@@ -1,8 +1,8 @@
 "use strict";
 
-/* Practice test screen: start -> one step at a time against the clock -> list of
-   questions -> result. With ?part=N only that part is shown, without time or saving
-   (the home page links to every question format this way).
+/* Practice test screen: start -> for each module: one step at a time against the clock, then
+   the list of questions -> result (exam-result.js). With ?module=M&part=N only that part is
+   shown, without time or saving (the home page links to every question format this way).
    The rules are in exam-core.js. */
 
 const HOME = "index.html";
@@ -13,10 +13,13 @@ const DAILY_HEADINGS = {
   message: "Read a text message.",
 };
 const LAST_MINUTE = 60;
+const BREAK_LOCK_MS = 1000;
 
 const examState = {
   exam: null,
   preview: false,
+  moduleIndex: 0,
+  finished: [], // the results of the modules that are over
   steps: [],
   given: [],
   current: 0,
@@ -44,7 +47,7 @@ async function initExam() {
     return;
   }
   document.title = `${examState.exam.title} — TOEFL Study`;
-  if (params.has("part")) startPreview(examState.exam.parts[Number(params.get("part"))]);
+  if (params.has("part")) startPreview(examState.exam.modules[Number(params.get("module"))]?.parts[Number(params.get("part"))]);
   else renderStart();
 }
 
@@ -104,23 +107,28 @@ function quitAction() {
 
 function renderStart() {
   const { exam } = examState;
-  const { total, sections } = scoreExam(examSteps(exam), []);
+  const { total, sections } = countQuestions(exam);
   show(`
     <div class="exam-page-text">
       <h1>${escapeHtml(exam.title)}</h1>
-      <p>${total} questions, ${exam.minutes} minutes. The clock starts when you select <b>Continue</b>.</p>
+      <p>${total} questions, ${exam.minutes} minutes, in ${exam.modules.length} modules. The clock
+        starts when you select <b>Continue</b>.</p>
       <table>${sections.map((s) => `<tr><td>${s.label}</td><td>${s.total} questions</td></tr>`).join("")}</table>
-      <p>You can go back and change your answers until you submit. When the time is up, they are
-        submitted as they are.</p>
-      <p class="hint">Follows one reading module of the 2026 TOEFL iBT. The time limit is an
+      <p>Each module has its own time. You can go back and change your answers until you submit the
+        module, but not after that. When the time is up, they are submitted as they are.</p>
+      <p class="hint">Follows the reading section of the 2026 TOEFL iBT. The time limit is an
         estimate, not an official one.</p>
       <p class="hint">⚠️ All content is AI-generated. Unofficial material, not affiliated with ETS or TOEFL.</p>
     </div>`);
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: startExam } });
+  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: () => startModule(0) } });
 }
 
-function loadSteps(exam) {
-  examState.steps = examSteps(exam);
+function setModuleName(name) {
+  qs("#section-name").textContent = name ? `Reading, ${name}` : "Reading";
+}
+
+function loadSteps(module) {
+  examState.steps = examSteps(module);
   examState.given = examState.steps.flatMap((step) => step.key.map(() => null));
 }
 
@@ -134,17 +142,20 @@ function startPreview(part) {
   goTo(0);
 }
 
-function startExam() {
-  loadSteps(examState.exam);
+function startModule(index) {
+  const module = examState.exam.modules[index];
+  examState.moduleIndex = index;
+  loadSteps(module);
+  setModuleName(`Module ${index + 1}`);
   examState.startedAt = Date.now();
-  const deadline = examState.startedAt + examState.exam.minutes * 60 * 1000;
+  const deadline = examState.startedAt + module.minutes * 60 * 1000;
   const tick = () => {
     const left = secondsLeft(deadline, Date.now());
     qs("#timer").textContent = formatElapsed(left);
     qs("#timer").classList.toggle("over", left <= LAST_MINUTE);
     // The last minute is always shown, because the test then ends by itself.
     qs("#timer").hidden = examState.timerHidden && left > LAST_MINUTE;
-    if (left === 0) finishExam(true);
+    if (left === 0) finishModule(true);
   };
   qs("#timer-toggle").onclick = () => {
     examState.timerHidden = !examState.timerHidden;
@@ -261,64 +272,47 @@ function renderCheck() {
       <h1>Review</h1>
       <p>${open ? `${open} not answered yet.` : "Every question is answered."} Select a number to go to it.</p>
       <div class="check-grid">${numbers.join("")}</div>
-      <p>After you submit, you cannot change your answers.</p>
+      <p>After you submit, you cannot come back to this module.</p>
     </div>`);
   document.querySelectorAll(".check-number").forEach((button) =>
     button.addEventListener("click", () => goTo(Number(button.dataset.step))));
   setButtons({
     quit: quitAction(),
     back: { label: "Previous", run: () => goTo(steps.length - 1) },
-    next: { label: "Submit", run: () => finishExam(false) },
+    next: { label: "Submit", run: () => finishModule(false) },
   });
 }
 
-/* ---------- Result ---------- */
+/* ---------- End of a module ---------- */
 
-async function finishExam(timedOut) {
+async function finishModule(timedOut) {
   clearInterval(examState.timerId);
-  const { exam, steps, given } = examState;
-  const limit = exam.minutes * 60;
-  const elapsedSec = Math.min(limit, Math.floor((Date.now() - examState.startedAt) / 1000));
-  const result = scoreExam(steps, given);
-  renderResult(result, elapsedSec, timedOut);
-  await saveResult({
-    examId: exam.id,
-    score: result.score,
-    total: result.total,
-    elapsedSec,
-    timedOut,
-    answers: given,
-    finishedAt: new Date().toISOString(),
-  });
-}
-
-async function saveResult(attempt) {
-  const status = qs("#save-status");
-  status.textContent = "Saving…";
-  setButtons({ next: { label: "Home", run: null } });
-  try {
-    await Exams.saveAttempt(attempt);
-    status.textContent = "Saved.";
-  } catch (err) {
-    status.innerHTML = `<span class="error-text">Could not save the result: ${escapeHtml(err.message)}.
-      It is lost if you leave this page.</span>
-      <button id="retry-save">Save again</button>`;
-    status.querySelector("#retry-save").addEventListener("click", () => saveResult(attempt));
-  }
-  setButtons({ next: { label: "Home", run: goHome } });
-}
-
-function renderResult(result, elapsedSec, timedOut) {
   qs("#clock").hidden = true;
   qs("#q-pos").textContent = "";
+  const { exam, moduleIndex, steps, given } = examState;
+  const limit = exam.modules[moduleIndex].minutes * 60;
+  const elapsedSec = Math.min(limit, Math.floor((Date.now() - examState.startedAt) / 1000));
+  examState.finished.push({ ...scoreExam(steps, given), elapsedSec, timedOut, answers: given });
+  if (moduleIndex + 1 < exam.modules.length) renderBreak(timedOut);
+  else await finishExam();
+}
+
+/** Between two modules no clock runs. */
+function renderBreak(timedOut) {
+  const next = examState.moduleIndex + 1;
   show(`
     <div class="exam-page-text">
-      <h1>Result</h1>
-      <p class="exam-score">${result.score} of ${result.total}</p>
-      <p>${timedOut ? "Time is up. Your answers were submitted automatically." : `Time ${formatElapsed(elapsedSec)}`}</p>
-      <table>${result.sections.map((s) => `<tr><td>${s.label}</td><td>${s.score} of ${s.total}</td></tr>`).join("")}</table>
-      <p class="hint" id="save-status"></p>
+      <h1>Module ${next} is finished</h1>
+      <p>${timedOut ? "Time is up. Your answers were submitted automatically. " : ""}You cannot go back to it.</p>
+      <p>Module ${next + 1} has ${examState.exam.modules[next].minutes} minutes. The clock starts when you
+        select <b>Continue</b>.</p>
     </div>`);
+  setButtons({ quit: quitAction(), next: { label: "Continue", run: null } });
+  // When the time ends during a click on "Next", that click must not start the next module.
+  setTimeout(() => {
+    qs("#next-btn").disabled = false;
+    onPress(qs("#next-btn"), () => startModule(next));
+  }, timedOut ? BREAK_LOCK_MS : 0);
 }
 
 document.addEventListener("DOMContentLoaded", initExam);

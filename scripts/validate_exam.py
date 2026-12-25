@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Validate a practice test module (data/exam/reading_NNN.json).
+"""Validate a practice test (data/exam/reading_NNN.json).
 
-The layout is described in docs/superpowers/specs/2026-12-25-reading-exam-design.md.
+The layout is described in docs/superpowers/specs/2026-12-25-reading-exam-design.md, and the two
+modules in 2026-12-25-reading-module-2-design.md.
 """
 import argparse
 import json
@@ -13,10 +14,11 @@ from pathlib import Path
 from extract_hard_words import WORD_RE
 from validate_listening import QUOTE_RE
 
-REQUIRED_FIELDS = ["id", "title", "minutes", "added", "parts"]
+REQUIRED_FIELDS = ["id", "title", "minutes", "added", "modules"]
 QUESTION_FIELDS = ["type", "question", "choices", "correct", "explanation"]
 QUESTION_TYPES = {"Main Idea", "Factual", "Negative Factual", "Inference", "Vocabulary", "Rhetorical Purpose"}
 DAILY_FORMATS = {"notice", "email", "post", "message"}
+MODULE_COUNT = 2
 # The parts of one module in order: type and number of questions.
 LAYOUT = [("words", 10), ("daily", 2), ("daily", 3), ("academic", 5)]
 WORD_LIMITS = {"words": (70, 100), "daily": (15, 200), "academic": (150, 210)}
@@ -100,30 +102,47 @@ def _validate_part(part: dict, count: int) -> list[str]:
     return errors
 
 
+def _is_minutes(value: object) -> bool:
+    return type(value) is int and value > 0
+
+
+def _validate_module(module: dict) -> list[str]:
+    errors: list[str] = []
+    if not _is_minutes(module.get("minutes")):
+        errors.append(f"minutes must be a positive integer, got {module.get('minutes')!r}")
+    parts = module.get("parts", [])
+    kinds = [part.get("type") for part in parts]
+    if kinds != [kind for kind, _ in LAYOUT]:
+        return errors + [f"parts must be {[kind for kind, _ in LAYOUT]}, got {kinds}"]
+    for index, (part, (kind, count)) in enumerate(zip(parts, LAYOUT), start=1):
+        errors.extend(f"part {index} ({kind}): {error}" for error in _validate_part(part, count))
+
+    letters = Counter(q.get("correct") for part in parts for q in part.get("questions", []))
+    for letter, used in letters.items():
+        if used > MAX_SAME_CORRECT:
+            errors.append(f"correct answer {letter} used {used} times (max {MAX_SAME_CORRECT})")
+    return errors
+
+
 def validate_exam(data: dict, filename_stem: str) -> list[str]:
-    """Return a list of problems. An empty list means the module is valid."""
+    """Return a list of problems. An empty list means the test is valid."""
     missing = [f"missing field {name}" for name in REQUIRED_FIELDS if name not in data]
     if missing:
         return missing
     errors: list[str] = []
     if data["id"] != filename_stem:
         errors.append(f"id {data['id']!r} does not match filename {filename_stem!r}")
-    if type(data["minutes"]) is not int or data["minutes"] <= 0:
-        errors.append(f"minutes must be a positive integer, got {data['minutes']!r}")
-
     if not DATE_RE.match(str(data["added"])):
         errors.append(f"added must be YYYY-MM-DD, got {data['added']!r}")
 
-    kinds = [part.get("type") for part in data["parts"]]
-    if kinds != [kind for kind, _ in LAYOUT]:
-        return errors + [f"parts must be {[kind for kind, _ in LAYOUT]}, got {kinds}"]
-    for index, (part, (kind, count)) in enumerate(zip(data["parts"], LAYOUT), start=1):
-        errors.extend(f"part {index} ({kind}): {error}" for error in _validate_part(part, count))
-
-    letters = Counter(q.get("correct") for part in data["parts"] for q in part.get("questions", []))
-    for letter, used in letters.items():
-        if used > MAX_SAME_CORRECT:
-            errors.append(f"correct answer {letter} used {used} times (max {MAX_SAME_CORRECT})")
+    modules = data["modules"]
+    if len(modules) != MODULE_COUNT:
+        errors.append(f"expected {MODULE_COUNT} modules, got {len(modules)}")
+    for number, module in enumerate(modules, start=1):
+        errors.extend(f"module {number}: {error}" for error in _validate_module(module))
+    times = [module.get("minutes") for module in modules]
+    if all(map(_is_minutes, times)) and data["minutes"] != sum(times):
+        errors.append(f"minutes must be the sum of the modules, {sum(times)}, got {data['minutes']!r}")
     return errors
 
 
