@@ -8,29 +8,12 @@
   <link rel="stylesheet" href="home.css">
 </head>
 <body class="home-page">
-  <div class="home-field" id="home-field">
-    <header class="exam-bar">
-      <span class="exam-brand">TOEFL Study</span>
-      <span class="exam-buttons"><button id="start-btn" class="forward">Start</button></span>
-    </header>
-    <main class="home-test" id="home-test">
-      <div class="home-top">
-        <div id="test-info"></div>
-        <p id="start-hint" role="status">Type the three missing letters,<br>or select Start.</p>
-      </div>
-      <p class="home-word" id="start-word">St<span class="home-gap"><span
-        class="cell" data-right="a" aria-hidden="true"></span><span
-        class="cell" data-right="r" aria-hidden="true"></span><span
-        class="cell" data-right="t" aria-hidden="true"></span><input id="start-letters" maxlength="3"
-        aria-label="Type the last three letters of Start to begin the test"
-        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></span></p>
-    </main>
-  </div>
-  <section class="home-formats">
-    <h2>Question formats</h2>
-    <p class="hint">For development. No clock, and nothing is saved.</p>
+  <header class="exam-bar"><span class="exam-brand">TOEFL Study</span></header>
+  <main class="home-test" id="home-test"></main>
+  <nav class="home-formats" aria-label="Question formats">
+    <p>Question formats <span class="hint">for development, nothing is saved</span></p>
     <div id="format-list"></div>
-  </section>
+  </nav>
   <footer class="site-footer">
     <p>⚠️ All content is AI-generated. The author is not an English-teaching professional. Unofficial material, not affiliated with ETS or TOEFL.</p>
   </footer>

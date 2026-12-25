@@ -34,10 +34,8 @@ calculated value for 20 questions, not an official one.
   show there is assumed. Volume and Help are left out because they would do nothing
 - The result is only the score for each task type. Explanations are kept in the data but not shown
 - `exam.html?id=...&part=N` shows one part without time or saving, for development
-- The home page uses the colours and parts of the test. Its one large element is "St___", which
-  follows the rule of Complete the Words: typing "art", Enter, a click on the word or the Start
-  button opens the test. The coloured field then closes into the bar of the test; when the system asks
-  for reduced motion, the page changes without that movement
+- The home page uses the colours and the bar of the test, with a large title and one button.
+  No effects: it should look good by type and space alone
 - Questions may be left empty. A last step lists what is unanswered before submitting
 - At 0:00 the answers are submitted as they are
 - Results are appended to a new file, `exams.jsonl`. Existing record files are not touched

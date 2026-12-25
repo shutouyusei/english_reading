@@ -1,7 +1,7 @@
 /* Practice test. The layout follows the 2026 TOEFL iBT: a coloured bar with the buttons at
    the top right, the time below them, and the whole window for one task.
    Colours, buttons and sizes were taken from the ETS sample test and test overview.
-   The home page uses the same colours, bar, letter gaps and choices. */
+   The home page uses the same colours and bar. */
 :root {
   --teal: #086a6d;
   --teal-deep: #00585c;
@@ -75,7 +75,7 @@ body.exam-page { height: 100vh; overflow: hidden; background: #fff; }
 .exam-split p { margin: 0 0 16px; }
 .daily-text { padding: 26px 32px; border: 4px double #333; white-space: pre-line; font-size: .95em; }
 .option { display: flex; align-items: flex-start; gap: 16px; margin: 0 0 22px; cursor: pointer; }
-.option input, .option .oval {
+.option input {
   appearance: none; -webkit-appearance: none; flex: none; width: 32px; height: 21px; margin: 3px 0 0;
   border: 1.5px solid #222; border-radius: 50%; background: #fff; cursor: pointer;
 }
