@@ -6,9 +6,9 @@ Read this at the start of a session. Update it on major decisions.
 
 - Desktop app only. No public site, no Anki, no AI calls inside the app
   (design: `superpowers/specs/2026-12-25-app-only-design.md`)
-- The practice test (`app/ui/exam.html`) is the only feature on the home page: one reading
-  module from start to score. The home page also opens each question format on its own
-  (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md`)
+- The practice test (`app/ui/exam.html`) is the only feature on the home page: a reading
+  section of two modules from start to score. The home page also opens each question format on its own
+  (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md` and `2026-12-25-reading-module-2-design.md`)
 - The earlier screens (long reading passages, listening, writing) still work but nothing links
   to them. The old dashboard is in git at `d67a287`
 
@@ -37,7 +37,7 @@ Read this at the start of a session. Update it on major decisions.
 
 ## Next
 
-- Module 2, then the other sections
+- The other sections. Module 2 is the same for everyone; an easy and a hard version could be added
 
 ## Pitfalls
 
