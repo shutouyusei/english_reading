@@ -1,6 +1,6 @@
 # Reading Module 2: design
 
-Date: 2026-12-25. Status: waiting for approval.
+Date: 2026-12-25. Status: approved and built.
 
 ## Why
 
@@ -58,7 +58,7 @@ and are shown as "of 20" on the home page.
 | `exam-core.js` | Scores over several modules |
 | `exam.js` | Runs one module after the other, with the page between them |
 | `exam-result.js` (new) | Result and saving, moved out so that `exam.js` stays below 400 lines |
-| `home.js` | Reads the modules. Links to one format get `&module=M&part=N` |
+| `home.js` | Reads the modules. Links to one format get `&module=M&part=N` (both from 0) |
 | `validate_exam.py` | Checks each module with the present rules, that there are two, and that `minutes` is their sum |
 | `new-exam.md` | Writes two modules and has both solved without the answers |
 
