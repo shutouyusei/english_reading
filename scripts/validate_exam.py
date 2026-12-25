@@ -23,7 +23,8 @@ WORD_LIMITS = {"words": (70, 100), "daily": (15, 200), "academic": (150, 210)}
 CHOICE_KEYS = {"A", "B", "C", "D"}
 MAX_SAME_CORRECT = 4
 # "mi[ght]": the letters shown, then the missing ones. app/ui/js/exam/exam-core.js reads the same form.
-GAP_RE = re.compile(r"([A-Za-z]+)\[([a-z]+)\]")
+GAP_RE = re.compile(r"([A-Za-z]+)\[([a-z]+)\](?![A-Za-z])")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _validate_words(text: str, gap_count: int) -> list[str]:
@@ -33,8 +34,14 @@ def _validate_words(text: str, gap_count: int) -> list[str]:
         errors.append(f"expected {gap_count} gaps, got {len(gaps)}")
     if re.search(r"[\[\]]", GAP_RE.sub("", text)):
         errors.append("a bracket is not part of a gap such as mi[ght]")
-    if "[" in re.split(r"(?<=[.!?])\s", text)[0]:
+    first_sentence = re.split(r"(?<=[.!?])\s", text)[0]
+    if "[" in first_sentence:
         errors.append("the first sentence must not have gaps")
+    # Every second word, or every third where a rare word is left whole, as ETS does.
+    words = text[len(first_sentence):].split()
+    positions = [-1] + [index for index, word in enumerate(words) if "[" in word]
+    if any(later - earlier not in (2, 3) for earlier, later in zip(positions, positions[1:])):
+        errors.append("gaps must be on every second word from the second sentence on (every third at most)")
     for shown, missing in gaps:
         word = shown + missing
         if len(shown) != len(word) // 2:
@@ -43,7 +50,7 @@ def _validate_words(text: str, gap_count: int) -> list[str]:
     return errors
 
 
-def _validate_question(question: dict, body: str) -> list[str]:
+def _validate_question(question: dict, shown_text: str) -> list[str]:
     missing = [f"missing field {name}" for name in QUESTION_FIELDS if name not in question]
     if missing:
         return missing
@@ -52,14 +59,19 @@ def _validate_question(question: dict, body: str) -> list[str]:
         errors.append(f"invalid type {question['type']!r}")
     if set(question["choices"]) != CHOICE_KEYS:
         errors.append("choices must have exactly keys A-D")
+    if len({str(choice).strip() for choice in question["choices"].values()} - {""}) != len(CHOICE_KEYS):
+        errors.append("choices must be four different, non-empty texts")
+    for name in ("question", "explanation"):
+        if not str(question[name]).strip():
+            errors.append(f"{name} must not be empty")
     if question["correct"] not in CHOICE_KEYS:
         errors.append("correct must be one of A-D")
     # Double quotes always mean the exact words of the text. A question quotes a word of
     # the text, and an explanation quotes its evidence.
     for name in ("question", "explanation"):
-        for match in QUOTE_RE.finditer(question[name]):
+        for match in QUOTE_RE.finditer(str(question[name])):
             quote = " ".join((match.group(1) or match.group(2) or "").split())
-            if quote.rstrip(".") not in body:
+            if quote.rstrip(".") not in shown_text:
                 errors.append(f"{name} quotes {quote!r}, which does not appear in the text")
     return errors
 
@@ -82,9 +94,9 @@ def _validate_part(part: dict, count: int) -> list[str]:
     questions = part.get("questions", [])
     if len(questions) != count:
         errors.append(f"expected {count} questions, got {len(questions)}")
-    body = " ".join(text.split())
+    shown_text = " ".join(f"{part.get('title')} {text}".split())
     for number, question in enumerate(questions, start=1):
-        errors.extend(f"question {number}: {error}" for error in _validate_question(question, body))
+        errors.extend(f"question {number}: {error}" for error in _validate_question(question, shown_text))
     return errors
 
 
@@ -98,6 +110,9 @@ def validate_exam(data: dict, filename_stem: str) -> list[str]:
         errors.append(f"id {data['id']!r} does not match filename {filename_stem!r}")
     if type(data["minutes"]) is not int or data["minutes"] <= 0:
         errors.append(f"minutes must be a positive integer, got {data['minutes']!r}")
+
+    if not DATE_RE.match(str(data["added"])):
+        errors.append(f"added must be YYYY-MM-DD, got {data['added']!r}")
 
     kinds = [part.get("type") for part in data["parts"]]
     if kinds != [kind for kind, _ in LAYOUT]:

@@ -69,10 +69,18 @@ class ValidatorTest(unittest.TestCase):
         errors = validate_writing.validate_prompt(load("writing/writing_001.json"), "writing_999")
         self.assert_reported(errors, "does not match filename")
 
-    def test_gap_that_does_not_hide_the_second_half_is_reported(self):
-        data = load("exam/reading_001.json")
-        data["parts"][0]["text"] = data["parts"][0]["text"].replace("sm[all]", "smal[l]")
-        self.assert_reported(validate_exam.validate_exam(data, "reading_001"), "must be sm[all]")
+    def test_broken_gaps_are_reported(self):
+        for right, wrong, message in [
+            ("sm[all]", "smal[l]", "must be sm[all]"),
+            ("obj[ects]", "obj[ect]s", "not part of a gap"),
+            ("sm[all] beads", "small be[ads]", "every second word"),
+        ]:
+            with self.subTest(wrong=wrong):
+                data = load("exam/reading_001.json")
+                words = data["parts"][0]
+                self.assertIn(right, words["text"])
+                words["text"] = words["text"].replace(right, wrong)
+                self.assert_reported(validate_exam.validate_exam(data, "reading_001"), message)
 
 
 class HardWordsTest(unittest.TestCase):

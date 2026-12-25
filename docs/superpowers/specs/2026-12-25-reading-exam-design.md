@@ -14,7 +14,7 @@ Taken from the ETS full-length practice test 1, whose two reading modules share 
 
 | Questions | Task | Content |
 |---|---|---|
-| 1-10 | Complete the Words | One paragraph. From the second sentence on, every second word has lost its second half, until ten are missing |
+| 1-10 | Complete the Words | One paragraph. From the second sentence on, every second word (now and then every third) has lost its second half, until ten are missing |
 | 11-15 | Read in Daily Life | Two everyday texts, with 2 and 3 questions |
 | 16-20 | Read an Academic Passage | One passage of up to about 200 words, 5 questions |
 

@@ -164,15 +164,21 @@ function renderWordsStep(step) {
 
   const inputs = [...document.querySelectorAll(".gap-input")];
   const showCount = () => {
-    const filled = inputs.filter((input) => input.value.length === input.maxLength).length;
+    const filled = step.key.filter((right, i) => (examState.given[step.first + i] || "").length === right.length).length;
     qs("#gap-count").textContent = `${filled} of ${inputs.length} filled in.`;
   };
-  inputs.forEach((input, i) => input.addEventListener("input", (event) => {
-    examState.given[Number(input.dataset.index)] = input.value.trim() || null;
-    showCount();
-    const typedToTheEnd = !event.isComposing && input.value.length === input.maxLength;
-    if (typedToTheEnd && inputs[i + 1]) inputs[i + 1].focus();
-  }));
+  inputs.forEach((input, i) => {
+    const onType = (event) => {
+      // With a Japanese input method on, the letters can arrive in full width.
+      const letters = input.value.normalize("NFKC").trim();
+      examState.given[Number(input.dataset.index)] = letters || null;
+      showCount();
+      const typedToTheEnd = !event.isComposing && letters.length === input.maxLength;
+      if (typedToTheEnd && inputs[i + 1]) inputs[i + 1].focus();
+    };
+    input.addEventListener("input", onType);
+    input.addEventListener("compositionend", onType);
+  });
   showCount();
   (inputs.find((input) => !input.value) || inputs[0]).focus();
 }
@@ -200,7 +206,9 @@ function renderChoiceStep(step) {
       ${navHtml()}
     </div>`);
   const buttons = [...document.querySelectorAll(".choice")];
-  buttons.forEach((button) => button.addEventListener("click", () => {
+  buttons.forEach((button) => button.addEventListener("click", (event) => {
+    // The second click of a double click on "Next" can land here.
+    if (event.detail > 1) return;
     examState.given[first] = button.dataset.letter;
     buttons.forEach((other) => other.classList.toggle("selected", other === button));
   }));
@@ -263,8 +271,10 @@ async function saveResult(attempt) {
   try {
     await Exams.saveAttempt(attempt);
     status.textContent = "Saved.";
+    qs("#again-btn").disabled = false;
   } catch (err) {
-    status.innerHTML = `<span class="error-text">Could not save the result: ${escapeHtml(err.message)}</span>
+    status.innerHTML = `<span class="error-text">Could not save the result: ${escapeHtml(err.message)}.
+      It is lost if you leave this page.</span>
       <button id="retry-save">Save again</button>`;
     status.querySelector("#retry-save").addEventListener("click", () => saveResult(attempt));
   }
@@ -282,7 +292,7 @@ function renderResult(result, elapsedSec, timedOut) {
       <p class="hint">${timedOut ? "Time is up. Submitted automatically." : `Time ${formatElapsed(elapsedSec)}`}</p>
       <ul class="breakdown">${rows}</ul>
       <p class="hint" id="save-status"></p>
-      <button id="again-btn">Try again</button>
+      <button id="again-btn" disabled>Try again</button>
       <a class="button" href="reading.html">Back to the list</a>
     </div>`);
   onClick("#again-btn", renderStart);

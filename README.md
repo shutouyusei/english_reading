@@ -12,6 +12,8 @@ Cambridge Dictionary.
 - **Reading**: solve a passage in the real test layout, then study it. Click any word for
   an English note (etymology, definition, role in the passage). A summary mode trains you to
   write one line per sentence against the clock
+- **Practice test**: one 20-question module in the layout of the 2026 TOEFL iBT reading section,
+  with a 12-minute limit and a review of every answer. Start it from the Reading page
 - **Dashboard**: sets done and average score per section, where you lose points by question
   type, and a set to do next
 - **Writing** and **Listening**: the screens exist but are switched off on the dashboard for

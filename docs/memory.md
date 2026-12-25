@@ -6,6 +6,8 @@ Read this at the start of a session. Update it on major decisions.
 
 - Desktop app only. No public site, no Anki, no AI calls inside the app
   (design: `superpowers/specs/2026-12-25-app-only-design.md`)
+- Practice test (`app/ui/exam.html`): one reading module works from start to result
+  (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md`)
 - Reading works end to end. Writing and listening are switched off on the dashboard
   (`disabled: true` in `app/ui/js/home/dashboard.js`). Speaking does not exist
 
@@ -15,6 +17,8 @@ Read this at the start of a session. Update it on major decisions.
   prompts, settings screen) is in git at `bd96489`
 - **One Rust program.** `app-shell/` and `core/` were merged into `app/`. The binary keeps the
   name `app_shell`, because macOS stores the settings of the screens under that name
+- **The 2026 TOEFL iBT is the target.** The 450-500 word passages in `data/reading/` are longer
+  than anything in it (about 200 words); they stay as extra reading practice
 - **Records are append-only** and their format must stay readable. `essays.jsonl` and
   `summaries.jsonl` still hold grade and analysis rows from the time the app had AI
 - Everything new in the repository is written in English. Design documents from before
@@ -22,7 +26,8 @@ Read this at the start of a session. Update it on major decisions.
 
 ## Next
 
-- A mode that runs one full practice test from start to finish. Not designed yet
+- Practice test, stages 5 and 6: an entry on the dashboard, then a `/new-exam` command. After
+  that Module 2 and the other sections
 
 ## Pitfalls
 
