@@ -15,12 +15,23 @@ const audioState = { manifest: null, player: null, stallId: null };
 
 const audioPath = (file) => `audio/${examState.exam.id}/${file}`;
 
+async function everyFileThere({ sample, clips }) {
+  const files = [sample, ...Object.values(clips).map((clip) => clip.file)];
+  const found = await Promise.all(files.map(async (file) => {
+    const res = await fetch(`${DATA_ROOT}${audioPath(encodeURIComponent(file))}`);
+    await res.arrayBuffer();
+    return res.ok;
+  }));
+  return found.every(Boolean);
+}
+
 /** Runs begin() if every clip is there, and explains how to make them otherwise. */
 async function withAudio(begin) {
   try {
-    audioState.manifest = await loadData(audioPath("manifest.json"));
+    const manifest = await loadData(audioPath("manifest.json"));
+    audioState.manifest = await everyFileThere(manifest) ? manifest : null;
   } catch {
-    audioState.manifest = null; // not made yet, or not finished
+    audioState.manifest = null; // not made yet, or damaged
   }
   if (audioReady(examState.exam, audioState.manifest)) {
     begin();
@@ -71,6 +82,7 @@ function stopClip() {
   clearTimeout(audioState.stallId);
   player.pause();
   player.removeAttribute("src");
+  player.load(); // lets go of the sound, so that neither a late event nor a media key can play it
 }
 
 /** Plays a clip from a position in seconds. onFail gets the position where it stopped. */
@@ -104,6 +116,7 @@ function playClip(file, { from = 0, onEnd, onFail }) {
   player.onpause = () => { if (!player.ended) fail(); };
   // The position can only be set once the length is known. Set earlier, the clip starts at 0.
   player.onloadedmetadata = () => {
+    if (audioState.player !== player) return;
     if (from) player.currentTime = from;
     player.play().catch(fail);
   };
@@ -113,9 +126,9 @@ function playClip(file, { from = 0, onEnd, onFail }) {
   watch();
 }
 
-/** Without this, the media keys could wind a clip back. */
+/** Without this, the media keys could stop a clip, wind it back or start it again. */
 function ignoreMediaKeys() {
-  for (const action of ["seekbackward", "seekforward", "seekto", "previoustrack", "nexttrack"]) {
+  for (const action of ["play", "pause", "stop", "seekbackward", "seekforward", "seekto", "previoustrack", "nexttrack"]) {
     try {
       navigator.mediaSession.setActionHandler(action, () => {});
     } catch { /* not known to this system */ }

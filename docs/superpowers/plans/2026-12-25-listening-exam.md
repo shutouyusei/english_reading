@@ -40,10 +40,10 @@
 - `validate_listening_exam.validate_exam(data: dict, filename_stem: str) -> list[str]`
 - `Skill.more_prefixes: tuple[str, ...] = ()`, with `"exam"` listing `("listening",)`
 
-- [ ] Write tests on a generated valid test: valid gives `[]`; reported are a missing part, an unknown voice, one voice for both speakers, the narrator's voice in a line, a response with 21 words, a quotation not in the lines. `clip_file` changes with a text and with a voice. `load_items` finds both kinds
-- [ ] Run `python3 -m unittest discover -s tests/python`: the new ones fail
-- [ ] Implement; run again: all pass, also with `/usr/bin/python3`
-- [ ] Commit
+- [x] Write tests on a generated valid test: valid gives `[]`; reported are a missing part, an unknown voice, one voice for both speakers, the narrator's voice in a line, a response with 21 words, a quotation not in the lines. `clip_file` changes with a text and with a voice. `load_items` finds both kinds
+- [x] Run `python3 -m unittest discover -s tests/python`: the new ones fail
+- [x] Implement; run again: all pass, also with `/usr/bin/python3`
+- [x] Commit
 
 ### Task 2: Rules of the screen
 
@@ -51,27 +51,27 @@
 
 **Produces:** labels for the four types; `isListening(exam): boolean` (by id); `answerSeconds(part): number`; `clipFor(manifest, exam, moduleIndex, part): string | null` (file name if it was made from exactly this part); `audioReady(exam, manifest): boolean`.
 
-- [ ] Write tests: steps of a listening module carry one question each; 20 and 30 seconds; `audioReady` is false for `null`, `{}`, a missing clip, a changed text, a changed voice, a changed setting; true otherwise
-- [ ] Run `node --test tests/js/*.test.js`: fails; implement; passes; commit
+- [x] Write tests: steps of a listening module carry one question each; 20 and 30 seconds; `audioReady` is false for `null`, `{}`, a missing clip, a changed text, a changed voice, a changed setting; true otherwise
+- [x] Run `node --test tests/js/*.test.js`: fails; implement; passes; commit
 
 ### Task 3: Screens
 
 **Files:** Create `app/ui/js/exam/exam-listening.js`. Modify `exam.js`, `exam-result.js`, `exam.html`, `exam.css`, `home.js`, `home.css`, `index.html`.
 
-- [ ] In `exam.js`, share the clock (`runClock`) and the choices (`choicesHtml`, `bindChoices`) and hand listening tests to `startListeningModule()`
-- [ ] `exam-listening.js`: start page with sample and check of the audio, clip, answering, time-out with **Next** locked for a second, **Try again** from the place it stopped
-- [ ] Result says on how many questions the time ran out. Home has two groups
-- [ ] Drive every flow of the spec's "Checks" in headless Chrome with a made-up test; drive reading as before
-- [ ] Commit
+- [x] In `exam.js`, share the clock (`runClock`) and the choices (`choicesHtml`, `bindChoices`) and hand listening tests to `startListeningModule()`
+- [x] `exam-listening.js`: start page with sample and check of the audio, clip, answering, time-out with **Next** locked for a second, **Try again** from the place it stopped
+- [x] Result says on how many questions the time ran out. Home has two groups
+- [x] Drive every flow of the spec's "Checks" in headless Chrome with a made-up test; drive reading as before
+- [x] Commit
 
 ### Task 4: `listening_001`
 
-- [ ] Write the test; look up every fact of the two talks; validate
-- [ ] A fresh agent answers from the scripts alone; fix what it missed or doubted
-- [ ] `uv run scripts/make_audio.py`, `uv run scripts/check_audio.py`; judge every difference
-- [ ] `python3 scripts/update_index.py exam`; all tests; commit with the sources
+- [x] Write the test; look up every fact of the two talks; validate
+- [x] A fresh agent answers from the scripts alone; fix what it missed or doubted
+- [x] `uv run scripts/make_audio.py`, `uv run scripts/check_audio.py`; judge every difference
+- [x] `python3 scripts/update_index.py exam`; all tests; commit with the sources
 
 ### Task 5: Command, notes, pull request
 
-- [ ] `.claude/commands/new-listening-exam.md`, `docs/memory.md`, README
-- [ ] Release build; play a clip in the real app; all tests; independent review; draft pull request
+- [x] `.claude/commands/new-listening-exam.md`, `docs/memory.md`, README
+- [x] Release build; play a clip in the real app; all tests; independent review; draft pull request

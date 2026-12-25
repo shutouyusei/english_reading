@@ -25,10 +25,14 @@ async function saveResult(attempt) {
   const status = qs("#save-status");
   status.textContent = "Saving…";
   setButtons({ next: { label: "Home", run: null } });
+  // When the time ends during a click on "Next", that click must not leave the result.
+  const lock = new Promise((done) => setTimeout(done, BREAK_LOCK_MS));
   try {
     await Exams.saveAttempt(attempt);
     status.textContent = "Saved.";
+    await lock;
   } catch (err) {
+    await lock;
     status.innerHTML = `<span class="error-text">Could not save the result: ${escapeHtml(err.message)}.
       It is lost if you leave this page.</span>
       <button id="retry-save">Save again</button>`;

@@ -1,6 +1,6 @@
 # Listening practice test: design
 
-Date: 2026-12-25. Status: waiting for approval.
+Date: 2026-12-25. Status: approved and built.
 
 ## Why
 
