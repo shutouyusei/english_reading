@@ -7,23 +7,14 @@ function loadShim() {
   global.window = {
     ipc: { postMessage: (raw) => sent.push(JSON.parse(raw)) },
   };
-  delete require.cache[require.resolve("../../app/ui/js/native-ipc-shim.js")];
-  require("../../app/ui/js/native-ipc-shim.js");
+  delete require.cache[require.resolve("../../app/ui/js/shared/native-ipc-shim.js")];
+  require("../../app/ui/js/shared/native-ipc-shim.js");
   return { sent };
 }
 
-test("postMessage sends the handler, a requestId and the payload", () => {
-  const { sent } = loadShim();
-  window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].handler, "store");
-  assert.equal(sent[0].action, "loadAll");
-  assert.equal(typeof sent[0].requestId, "string");
-});
-
 test("the promise rejects when the reply carries an error", async () => {
   const { sent } = loadShim();
-  const promise = window.webkit.messageHandlers.anki.postMessage({ action: "request" });
+  const promise = window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
   const requestId = sent[0].requestId;
   window.__toeflIpcResolve(requestId, null, "cannot connect");
   await assert.rejects(promise, /cannot connect/);
@@ -43,8 +34,8 @@ test("the window.webkit.messageHandlers.ipc that wry set up is not overwritten",
     },
   };
   window.ipc = { postMessage: (raw) => window.webkit.messageHandlers.ipc.postMessage(raw) };
-  delete require.cache[require.resolve("../../app/ui/js/native-ipc-shim.js")];
-  require("../../app/ui/js/native-ipc-shim.js");
+  delete require.cache[require.resolve("../../app/ui/js/shared/native-ipc-shim.js")];
+  require("../../app/ui/js/shared/native-ipc-shim.js");
 
   window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
 

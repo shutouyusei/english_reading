@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { findVocabKey, tokenize } = require("../../docs/js/textmatch.js");
+const { findVocabKey, tokenize } = require("../../app/ui/js/shared/textmatch.js");
 
 test("findVocabKey matches direct and suffix-stripped forms", () => {
   const keys = new Set(["disequilibria", "fluctuate"]);

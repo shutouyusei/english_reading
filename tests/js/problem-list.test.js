@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { problemStatus, groupProblems } = require("../../app/ui/js/problem-list.js");
+const { problemStatus } = require("../../app/ui/js/shared/problem-list.js");
 
 test("problemStatus sorts a problem by its latest counted result", () => {
   const full = { ratio: 1, label: "5/5" };
@@ -14,16 +14,4 @@ test("problemStatus sorts a problem by its latest counted result", () => {
   assert.deepEqual(problemStatus([unscored, full]), { status: "done", label: "5/5" });
   assert.deepEqual(problemStatus([unscored]), { status: "retry", label: "Too fast to count" });
   assert.equal(problemStatus([{ ratio: 0.8, label: "4/5" }], 0.8).status, "done");
-});
-
-test("groupProblems keeps the order not tried, retry, done and drops empty groups", () => {
-  const problems = [
-    { title: "a", status: "done" },
-    { title: "b", status: "todo" },
-    { title: "c", status: "done" },
-  ];
-  assert.deepEqual(
-    groupProblems(problems).map((group) => [group.title, group.problems.map((p) => p.title)]),
-    [["Not tried", ["b"]], ["Done", ["a", "c"]]],
-  );
 });

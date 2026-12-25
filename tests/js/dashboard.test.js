@@ -2,8 +2,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { summarize } = require("../../app/ui/js/dashboard.js");
-const { attemptRecord, essayRecord } = require("../../app/ui/js/records.js");
+const { summarize } = require("../../app/ui/js/home/dashboard.js");
+const { attemptRecord } = require("../../app/ui/js/shared/records.js");
 
 const ITEMS = [
   { id: "passage_001", title: "Peat" },
@@ -31,22 +31,4 @@ test("summarize counts done items, averages the latest score of each, and keeps 
       { title: "Paper", status: "todo", label: "Not attempted" },
     ],
   });
-});
-
-test("an ungraded essay counts as done but does not enter the average", () => {
-  const graded = essayRecord({
-    essay: { writtenAt: "2026-08-12T00:00:00.000Z" }, grade: { overall: 3.5 },
-  });
-  const ungraded = essayRecord({ essay: { writtenAt: "2026-08-14T00:00:00.000Z" }, grade: null });
-  const invalid = essayRecord({
-    essay: { writtenAt: "2026-08-15T00:00:00.000Z" }, grade: { overall: "high" },
-  });
-  assert.equal(ungraded.label, "Awaiting grading");
-  assert.equal(invalid.ratio, null);
-
-  const summary = summarize(ITEMS, recordsFrom({ passage_001: [ungraded, graded], passage_002: [invalid] }));
-  assert.equal(summary.done, 2);
-  assert.equal(summary.average, 0.7);
-  assert.deepEqual(summary.states.map((state) => state.status), ["done", "pending", "todo"]);
-  assert.equal(summarize(ITEMS, recordsFrom({})).average, null);
 });

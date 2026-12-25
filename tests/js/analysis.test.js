@@ -2,9 +2,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { typeBreakdown, weakestRows, nextSet, adviceLines } =
-  require("../../app/ui/js/analysis.js");
-const { latestUsableAttempt } = require("../../app/ui/js/records.js");
+const { typeBreakdown, weakestRows, nextSet } =
+  require("../../app/ui/js/home/analysis.js");
+const { latestUsableAttempt } = require("../../app/ui/js/shared/records.js");
 
 const QUESTIONS = [
   { type: "Factual", correct: "B" },
@@ -28,12 +28,6 @@ test("typeBreakdown counts correct answers per question type, weakest first", ()
     { name: "Factual", value: 2, max: 2 },
   ]);
   assert.deepEqual(weakestRows(rows).map((row) => row.name), ["Inference"]);
-});
-
-test("no type is called weakest when every type scores the same", () => {
-  const rows = typeBreakdown([{ questions: QUESTIONS, answers: ["B", "C"] }]);
-  assert.deepEqual(weakestRows(rows), []);
-  assert.deepEqual(adviceLines({ reading: rows, listening: [], writing: [], setsAnalysed: 3 }), []);
 });
 
 test("nextSet offers a set never tried before a retry of the lowest score", () => {

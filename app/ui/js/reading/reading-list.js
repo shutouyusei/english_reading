@@ -1,0 +1,32 @@
+"use strict";
+
+/* Reading list. */
+
+function readingProblem(passage) {
+  const attempts = Store.attempts(passage.id);
+  const state = problemStatus(attempts.map(countedRecord));
+  const usable = latestUsableAttempt(attempts);
+  const id = encodeURIComponent(passage.id);
+  return {
+    title: passage.title,
+    details: [passage.topic, `${passage.word_count} words`],
+    status: state.status,
+    result: usable ? `${state.label} in ${minSecLabel(usable.elapsedSec)}` : state.label,
+    actionsHtml: `
+      <a class="button primary" href="reader.html?id=${id}&mode=solve">Solve</a>
+      <a class="button" href="reader.html?id=${id}&mode=summarize">Summarize</a>
+      <a class="button" href="reader.html?id=${id}&mode=study">Study</a>`,
+  };
+}
+
+function loadReadingList() {
+  return initProblemList({
+    store: Store,
+    indexPath: "reading/index.json",
+    listKey: "passages",
+    emptyText: "No passages yet.",
+    toProblem: readingProblem,
+  });
+}
+
+document.addEventListener("DOMContentLoaded", loadReadingList);

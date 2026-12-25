@@ -1,0 +1,286 @@
+{
+  "added": "2026-11-24",
+  "body": "For more than a century, musicians and acousticians have marveled at why certain nineteenth-century concert halls—such as Vienna's Musikverein and Amsterdam's Concertgebouw—produce a warmth and clarity that many modern venues struggle to replicate. Although contemporary architects have access to sophisticated computer modeling and advanced sound-absorbing materials, newly constructed halls often sound either overly dry or uncomfortably muddy. Researchers now attribute the enduring superiority of these historic spaces not to mystical craftsmanship, but to a deceptively simple architectural geometry: the narrow rectangular enclosure known as the \"shoebox\" hall. By examining how sound waves travel and reflect within these proportions, acoustic engineers have uncovered the physical principles that govern our perception of musical richness.\n\nWhen an orchestra performs, listeners hear two distinct categories of sound: direct sound traveling straight from the instruments, and reflected sound bouncing off the walls, ceiling, and floor. In a shoebox hall, the parallel side walls are relatively close together, ensuring that strong early reflections reach the audience's ears from the left and right within milliseconds of the direct sound. Because human ears are positioned on opposite sides of the head, these lateral reflections arrive at slightly different times and intensities at each ear. The brain interprets this discrepancy as spaciousness, creating the sensation of being enveloped by the music rather than observing it from a distance. Wide fan-shaped halls, by contrast, direct reflections away from the audience, diminishing this immersive effect.\n\nEqually vital to the shoebox design is its high ceiling and richly ornamented interior surfaces. A tall ceiling increases the hall's overall volume, allowing sound waves to linger for approximately two seconds after a note is played—a reverberation time considered ideal for symphonic repertoire. If the walls were completely flat and smooth, however, sound would bounce back and forth in harsh, repetitive echoes. Historic halls avoid this flaw through elaborate architectural detailing: statues, recessed niches, coffered ceilings, and gilded balconies. Rather than serving merely as decorative flourishes, these irregular surfaces scatter sound waves evenly in multiple directions, a process known as diffusion. As a result, every seat in the auditorium receives a balanced blend of frequencies, from deep bass tones to delicate violin harmonics.\n\nDespite its acoustic advantages, the classic shoebox layout presents practical trade-offs for modern cities. Because the hall must remain narrow to preserve lateral reflections, its seating capacity is typically limited to fewer than two thousand patrons, making it harder to generate ticket revenue for large orchestras. Furthermore, audience members seated at the back of a long rectangular room sit far from the stage, sacrificing visual intimacy. To reconcile these competing demands, some contemporary architects have adopted \"vineyard\" designs, which surround the orchestra with terraced seating blocks whose low dividing walls act as mini side walls. While vineyard halls offer closer sightlines and larger capacities, acousticians continue to debate whether they can truly match the enveloping resonance of the traditional shoebox.",
+  "id": "passage_010",
+  "questions": [
+    {
+      "choices": {
+        "A": "Their wide fan-shaped layouts prevent direct sound from interfering with reflected sound.",
+        "B": "Their close parallel side walls send early reflections to each ear at slightly different times and intensities.",
+        "C": "Their sound-absorbing materials eliminate unwanted echoes before they reach the audience.",
+        "D": "Their low ceilings force sound waves downward so that listeners hear direct sound more loudly."
+      },
+      "correct": "B",
+      "explanation": "Choice B is correct because paragraph 2 states that \"the parallel side walls are relatively close together, ensuring that strong early reflections reach the audience's ears from the left and right\" and that \"these lateral reflections arrive at slightly different times and intensities at each ear,\" which the brain interprets as 'spaciousness.' Choice A is wrong because fan-shaped halls are contrasted with shoebox halls and are said to diminish this effect. Choice C is wrong because sound-absorbing materials are mentioned in paragraph 1 as a modern feature, not the cause of spaciousness in shoebox halls. Choice D is wrong because paragraph 3 specifies that shoebox halls have a 'high ceiling,' not a low one.",
+      "id": 1,
+      "question": "According to paragraph 2, why do shoebox concert halls create a sense of spaciousness for listeners?",
+      "target_word": null,
+      "type": "Factual"
+    },
+    {
+      "choices": {
+        "A": "difference",
+        "B": "harmony",
+        "C": "obstacle",
+        "D": "volume"
+      },
+      "correct": "A",
+      "explanation": "Choice A is correct because the sentence preceding \"discrepancy\" explains that \"these lateral reflections arrive at slightly different times and intensities at each ear,\" so 'discrepancy' refers directly to this 'difference' between what the two ears receive. Choice B is wrong because 'harmony' implies agreement or musical blending rather than variation. Choice C is wrong because the variation is beneficial to acoustics, not an 'obstacle.' Choice D is wrong because 'volume' refers to loudness or space, whereas 'discrepancy' denotes a mismatch in timing and intensity.",
+      "id": 2,
+      "question": "The word \"discrepancy\" in paragraph 2 is closest in meaning to",
+      "target_word": "discrepancy",
+      "type": "Vocabulary"
+    },
+    {
+      "choices": {
+        "A": "To argue that nineteenth-century architects prioritized visual luxury over acoustic performance",
+        "B": "To illustrate why historic concert halls are more expensive to maintain than modern venues",
+        "C": "To explain how historic halls increase their interior volume to extend reverberation time",
+        "D": "To give examples of irregular architectural features that scatter sound waves and prevent harsh echoes"
+      },
+      "correct": "D",
+      "explanation": "Choice D is correct because paragraph 3 explains that flat walls cause \"harsh, repetitive echoes\" and that historic halls avoid this flaw through those features, noting that \"Rather than serving merely as decorative flourishes, these irregular surfaces scatter sound waves evenly in multiple directions.\" Choice A is wrong because the passage explicitly rejects the idea that these elements are merely decorative. Choice B is wrong because maintenance costs are never discussed. Choice C is wrong because interior volume and reverberation time are attributed to a \"tall ceiling,\" not to ornamental details.",
+      "id": 3,
+      "question": "Why does the author mention \"statues, recessed niches, coffered ceilings, and gilded balconies\" in paragraph 3?",
+      "target_word": null,
+      "type": "Rhetorical Purpose"
+    },
+    {
+      "choices": {
+        "A": "contemporary architects",
+        "B": "large orchestras",
+        "C": "vineyard halls",
+        "D": "acousticians"
+      },
+      "correct": "C",
+      "explanation": "Choice C is correct because the final sentence reads, \"While vineyard halls offer closer sightlines and larger capacities, acousticians continue to debate whether they can truly match the enveloping resonance of the traditional shoebox,\" making 'vineyard halls' the plural noun being compared with the traditional shoebox. Choice A is wrong because 'contemporary architects' appeared in the previous sentence and cannot match an acoustic resonance. Choice B is wrong because 'large orchestras' are mentioned much earlier in the paragraph. Choice D is wrong because 'acousticians' are the ones conducting the debate, not the venues being evaluated.",
+      "id": 4,
+      "question": "The word \"they\" in paragraph 4 refers to",
+      "target_word": null,
+      "type": "Reference"
+    },
+    {
+      "choices": {
+        "A": "Modern audiences generally prefer the sound of fan-shaped halls over shoebox halls.",
+        "B": "Financial and visual limitations of the narrow rectangular shape can outweigh its acoustic benefits.",
+        "C": "Contemporary architects lack the technical knowledge required to replicate nineteenth-century ornamentation.",
+        "D": "Vineyard halls have been proven to provide superior reverberation times for symphonic repertoire."
+      },
+      "correct": "B",
+      "explanation": "Choice B is correct because paragraph 4 notes that the shoebox hall's limited capacity makes it \"harder to generate ticket revenue for large orchestras\" and forces back-row listeners into \"sacrificing visual intimacy,\" leading architects to adopt alternative designs \"To reconcile these competing demands.\" Choice A is wrong because the passage never states that audiences prefer fan-shaped halls. Choice C is wrong because no lack of technical skill for ornamentation is mentioned. Choice D is wrong because the passage states that \"acousticians continue to debate whether they can truly match the enveloping resonance of the traditional shoebox.\"",
+      "id": 5,
+      "question": "What can be inferred from paragraph 4 about why some modern cities choose not to build traditional shoebox concert halls?",
+      "target_word": null,
+      "type": "Inference"
+    }
+  ],
+  "title": "The Acoustics of the Shoebox Concert Hall",
+  "topic": "Arts",
+  "vocab": {
+    "acousticians": {
+      "context_sentence": "For more than a century, musicians and acousticians have marveled at why certain nineteenth-century concert halls—such as Vienna's Musikverein and Amsterdam's Concertgebouw—produce a warmth and clarity that many modern venues struggle to replicate.",
+      "definition": "Scientists or engineers who specialize in the study of sound and how it behaves in enclosed spaces.",
+      "etymology": "From Greek 'akoustikos' (relating to hearing), from 'akouein' (to hear), combined with the noun-forming suffix '-ian' (specialist or practitioner) and plural '-s'.",
+      "related_terms": [
+        "acoustics",
+        "acoustic",
+        "auditory",
+        "sound engineer"
+      ],
+      "usage_in_passage": "In 'musicians and acousticians have marveled', it pairs technical experts with performers to establish that the superior sound of historic halls is a widely recognized phenomenon."
+    },
+    "architectural": {
+      "context_sentence": "Researchers now attribute the enduring superiority of these historic spaces not to mystical craftsmanship, but to a deceptively simple architectural geometry: the narrow rectangular enclosure known as the \"shoebox\" hall.",
+      "definition": "Relating to the design, structure, or style of buildings.",
+      "etymology": "From Greek 'arkhi-' (chief) + 'tekton' (builder), via Latin 'architectura', with the adjective suffix '-al' (relating to).",
+      "related_terms": [
+        "architecture",
+        "architect",
+        "structural",
+        "design"
+      ],
+      "usage_in_passage": "In 'architectural geometry', it specifies that the key factor behind the hall's acoustics is the physical design of the building itself."
+    },
+    "constructed": {
+      "context_sentence": "Although contemporary architects have access to sophisticated computer modeling and advanced sound-absorbing materials, newly constructed halls often sound either overly dry or uncomfortably muddy.",
+      "definition": "Built or erected, especially referring to a physical structure.",
+      "etymology": "From Latin 'constructus', past participle of 'construere', combining the prefix 'con-' (together) and the root 'struere' (to pile up or build), with the suffix '-ed'.",
+      "related_terms": [
+        "construction",
+        "build",
+        "erect",
+        "structure"
+      ],
+      "usage_in_passage": "In 'newly constructed halls', it identifies modern venues to contrast their flawed acoustics with the enduring quality of historic halls."
+    },
+    "craftsmanship": {
+      "context_sentence": "Researchers now attribute the enduring superiority of these historic spaces not to mystical craftsmanship, but to a deceptively simple architectural geometry: the narrow rectangular enclosure known as the \"shoebox\" hall.",
+      "definition": "High-quality skill and artistry demonstrated in making or building something.",
+      "etymology": "From Old English 'cræft' (skill or art) + 'man' (person) + the noun suffix '-ship' (state, condition, or skill).",
+      "related_terms": [
+        "craftsman",
+        "workmanship",
+        "artistry",
+        "skill"
+      ],
+      "usage_in_passage": "In 'not to mystical craftsmanship', it represents a romanticized, non-scientific explanation that researchers reject in favor of geometry."
+    },
+    "deceptively": {
+      "context_sentence": "Researchers now attribute the enduring superiority of these historic spaces not to mystical craftsmanship, but to a deceptively simple architectural geometry: the narrow rectangular enclosure known as the \"shoebox\" hall.",
+      "definition": "In a way that gives a misleading impression, appearing different from what is actually true.",
+      "etymology": "From Latin 'decipere' (to catch or cheat, from 'de-' + 'capere', to take), with the adjective suffix '-ive' and the adverb suffix '-ly'.",
+      "related_terms": [
+        "deceptive",
+        "misleadingly",
+        "deceive",
+        "apparently"
+      ],
+      "usage_in_passage": "In 'a deceptively simple architectural geometry', it signals that the shoebox shape looks plain on the surface even though it produces complex acoustic benefits."
+    },
+    "milliseconds": {
+      "context_sentence": "In a shoebox hall, the parallel side walls are relatively close together, ensuring that strong early reflections reach the audience's ears from the left and right within milliseconds of the direct sound.",
+      "definition": "Units of time equal to one thousandth of a second.",
+      "etymology": "From the Latin prefix 'milli-' (one thousandth, from 'mille') combined with 'second' (from Latin 'secunda', the second division of an hour) and plural '-s'.",
+      "related_terms": [
+        "millisecond",
+        "microsecond",
+        "instant",
+        "fraction"
+      ],
+      "usage_in_passage": "In 'within milliseconds of the direct sound', it emphasizes how rapidly the reflected sound follows the direct sound in a narrow hall."
+    },
+    "nineteenth-century": {
+      "context_sentence": "For more than a century, musicians and acousticians have marveled at why certain nineteenth-century concert halls—such as Vienna's Musikverein and Amsterdam's Concertgebouw—produce a warmth and clarity that many modern venues struggle to replicate.",
+      "definition": "Belonging to, built in, or characteristic of the 1800s.",
+      "etymology": "A compound adjective formed from 'nineteenth' (Old English 'nigon' + '-teen' + '-th') and 'century' (from Latin 'centuria', a group of one hundred).",
+      "related_terms": [
+        "historic",
+        "century",
+        "era",
+        "antiquated"
+      ],
+      "usage_in_passage": "In 'certain nineteenth-century concert halls', it specifies the historical era of the exemplary venues being contrasted with modern halls."
+    },
+    "proportions": {
+      "context_sentence": "By examining how sound waves travel and reflect within these proportions, acoustic engineers have uncovered the physical principles that govern our perception of musical richness.",
+      "definition": "The relative dimensions, sizes, or ratios of the parts of a structure.",
+      "etymology": "From Latin 'proportio', combining 'pro-' (for or according to) and 'portio' (part or share), with the plural suffix '-s'.",
+      "related_terms": [
+        "proportion",
+        "dimensions",
+        "ratio",
+        "scale"
+      ],
+      "usage_in_passage": "In 'within these proportions', it refers back to the narrow, rectangular dimensions of the shoebox hall that govern how sound behaves inside."
+    },
+    "rectangular": {
+      "context_sentence": "Researchers now attribute the enduring superiority of these historic spaces not to mystical craftsmanship, but to a deceptively simple architectural geometry: the narrow rectangular enclosure known as the \"shoebox\" hall.",
+      "definition": "Shaped like a rectangle, with four straight sides and four right angles.",
+      "etymology": "From Latin 'rectus' (right or straight) + 'angulus' (angle), combined with the adjective suffix '-ar' (having the shape of).",
+      "related_terms": [
+        "rectangle",
+        "oblong",
+        "geometric",
+        "boxy"
+      ],
+      "usage_in_passage": "In 'the narrow rectangular enclosure', it defines the basic physical shape of the classic shoebox concert hall."
+    },
+    "reflections": {
+      "context_sentence": "In a shoebox hall, the parallel side walls are relatively close together, ensuring that strong early reflections reach the audience's ears from the left and right within milliseconds of the direct sound.",
+      "definition": "Sound waves that bounce back off surfaces such as walls, ceilings, or floors.",
+      "etymology": "From Latin 're-' (back) + 'flectere' (to bend), with the noun suffix '-ion' (action or result) and plural '-s'.",
+      "related_terms": [
+        "reflect",
+        "reflective",
+        "echo",
+        "rebound"
+      ],
+      "usage_in_passage": "In 'strong early reflections reach the audience's ears', it names the bounced sound waves that are essential to creating the shoebox hall's immersive sound."
+    },
+    "researchers": {
+      "context_sentence": "Researchers now attribute the enduring superiority of these historic spaces not to mystical craftsmanship, but to a deceptively simple architectural geometry: the narrow rectangular enclosure known as the \"shoebox\" hall.",
+      "definition": "People who systematically investigate a subject to discover facts or establish new conclusions.",
+      "etymology": "From Old French 're-' (intensive prefix) + 'cerchier' (to search), combined with the agent suffix '-er' (one who does) and plural '-s'.",
+      "related_terms": [
+        "research",
+        "investigators",
+        "scholars",
+        "scientists"
+      ],
+      "usage_in_passage": "In 'Researchers now attribute', it introduces the authoritative source behind the scientific explanation for why historic halls sound better."
+    },
+    "reverberation": {
+      "context_sentence": "A tall ceiling increases the hall's overall volume, allowing sound waves to linger for approximately two seconds after a note is played—a reverberation time considered ideal for symphonic repertoire.",
+      "definition": "The persistence or lingering of sound in an enclosed space after the original sound source has stopped.",
+      "etymology": "From Latin 're-' (back or again) + 'verberare' (to beat or strike), combined with the noun suffix '-ation' (process or result).",
+      "related_terms": [
+        "reverberate",
+        "resonance",
+        "echo",
+        "decay"
+      ],
+      "usage_in_passage": "In 'a reverberation time considered ideal', it provides the technical term for the two-second lingering of sound enabled by a high ceiling."
+    },
+    "sophisticated": {
+      "context_sentence": "Although contemporary architects have access to sophisticated computer modeling and advanced sound-absorbing materials, newly constructed halls often sound either overly dry or uncomfortably muddy.",
+      "definition": "Highly developed, advanced, and complex in design or capability.",
+      "etymology": "From Medieval Latin 'sophisticatus', past participle of 'sophisticare' (to make subtle or complex), from Greek 'sophistes' (wise man or expert), with the adjective suffix '-ed'.",
+      "related_terms": [
+        "advanced",
+        "complex",
+        "refined",
+        "state-of-the-art"
+      ],
+      "usage_in_passage": "In 'sophisticated computer modeling', it highlights the advanced technology available to modern architects, sharpening the contrast with their frequent acoustic failures."
+    },
+    "sound-absorbing": {
+      "context_sentence": "Although contemporary architects have access to sophisticated computer modeling and advanced sound-absorbing materials, newly constructed halls often sound either overly dry or uncomfortably muddy.",
+      "definition": "Designed to take in sound energy and reduce echoes or reverberation rather than reflecting it.",
+      "etymology": "A compound adjective from 'sound' (Latin 'sonus') and 'absorbing' (Latin prefix 'ab-' meaning away + root 'sorbere' meaning to suck in + participle suffix '-ing').",
+      "related_terms": [
+        "absorption",
+        "acoustic",
+        "dampening",
+        "soundproofing"
+      ],
+      "usage_in_passage": "In 'advanced sound-absorbing materials', it names a modern acoustic tool that, despite its sophistication, does not guarantee a warm or clear concert hall."
+    },
+    "spaciousness": {
+      "context_sentence": "The brain interprets this discrepancy as spaciousness, creating the sensation of being enveloped by the music rather than observing it from a distance.",
+      "definition": "The auditory or physical impression of being in a wide, open, and enveloping space.",
+      "etymology": "From Latin 'spatium' (space), with the adjective suffix '-ous' (full of) and the abstract noun suffix '-ness' (state or quality).",
+      "related_terms": [
+        "spacious",
+        "expansiveness",
+        "openness",
+        "envelopment"
+      ],
+      "usage_in_passage": "In 'The brain interprets this discrepancy as spaciousness', it names the perceptual effect that makes listeners feel surrounded by the music."
+    },
+    "superiority": {
+      "context_sentence": "Researchers now attribute the enduring superiority of these historic spaces not to mystical craftsmanship, but to a deceptively simple architectural geometry: the narrow rectangular enclosure known as the \"shoebox\" hall.",
+      "definition": "The state of being better in quality, performance, or value than others.",
+      "etymology": "From Latin 'superior' (higher, comparative of 'superus', above), combined with the abstract noun suffix '-ity' (state or quality of).",
+      "related_terms": [
+        "superior",
+        "excellence",
+        "supremacy",
+        "advantage"
+      ],
+      "usage_in_passage": "In 'the enduring superiority of these historic spaces', it summarizes the lasting acoustic advantage that researchers are trying to explain."
+    },
+    "uncomfortably": {
+      "context_sentence": "Although contemporary architects have access to sophisticated computer modeling and advanced sound-absorbing materials, newly constructed halls often sound either overly dry or uncomfortably muddy.",
+      "definition": "To an unpleasant, awkward, or disagreeable degree.",
+      "etymology": "Formed from the negative prefix 'un-', the root 'comfort' (Latin 'con-' + 'fortis', meaning strong), the adjective suffix '-able', and the adverb suffix '-ly'.",
+      "related_terms": [
+        "uncomfortable",
+        "unpleasantly",
+        "awkwardly",
+        "discomfort"
+      ],
+      "usage_in_passage": "In 'uncomfortably muddy', it intensifies the negative acoustic flaw of modern halls, emphasizing how unpleasant the blurred sound can be for listeners."
+    }
+  },
+  "word_count": 481
+}

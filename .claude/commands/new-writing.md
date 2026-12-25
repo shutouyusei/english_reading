@@ -1,15 +1,15 @@
 ---
-description: Generate one TOEFL writing prompt and add it to docs/data/writing/
+description: Generate one TOEFL writing prompt and add it to data/writing/
 ---
 
 Create a new writing prompt.
 
 1. Decide the format. If the argument says `email` or `discussion`, follow it. Otherwise
-   look at the existing files in `docs/data/writing/` and pick the format with fewer prompts.
+   look at the existing files in `data/writing/` and pick the format with fewer prompts.
 2. Make sure the subject does not overlap with an existing prompt.
-   Read every `title` in `docs/data/writing/index.json` before deciding.
+   Read every `title` in `data/writing/index.json` before deciding.
 3. Decide the next number (`writing_002` comes after `writing_001`).
-4. Write `docs/data/writing/writing_NNN.json`. Follow the schema in the "Question data"
+4. Write `data/writing/writing_NNN.json`. Follow the schema in the "Question data"
    section of `docs/superpowers/specs/2026-08-11-writing-design.md`.
    - `email`: `situation` and `recipient` are required non-empty strings, and `must_include`
      is a non-empty list of non-empty strings. `discussion` is null
@@ -26,21 +26,20 @@ Create a new writing prompt.
      rental car includes insurance that you declined). Do not pile on background
    - `must_include` has **3 items**. Each is a short imperative that starts with a verb
      (`explain what happened…` / `state what you would like…` / `ask when…`).
-     The items are embedded in the grading prompt as they are, so word them so that they
-     read as grading criteria
+     Word them so that they also read as grading criteria
    - A `discussion`, by contrast, should give the student something substantial to read.
      `professor_post` is **150-200 words**, covers a concrete example and both of two
      opposing positions, and ends with a question.
      Each of the `student_posts` is **120-150 words**, and one of them refers to the other
      so that they engage with each other. Each must be an independent argument, not a
      short reply of agreement
-5. Validate: `python3 scripts/validate_writing.py docs/data/writing/writing_NNN.json`
+5. Validate: `python3 scripts/validate_writing.py data/writing/writing_NNN.json`
    If an error is reported, fix it before moving on.
 6. Update the index: `python3 scripts/update_index.py writing`
 7. Confirm and commit
 - Show the user a summary: title, format, situation and required points.
 - After the user approves:
-  `git add docs/data/writing/ && git commit -m "content: add writing_NNN <title>"`
+  `git add data/writing/ && git commit -m "content: add writing_NNN <title>"`
   If a remote is configured, also run `git push`.
 
 Generation happens inside this session, so no API charges are incurred.
