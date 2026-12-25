@@ -34,7 +34,7 @@ a { color: var(--accent); }
   padding: 16px 20px; border-top: 1px solid var(--border);
   font-size: .8em; color: var(--muted); text-align: center;
 }
-/* Collapsing of the disclaimer footer (built by js/footer.js) */
+/* Collapsing of the disclaimer footer (built by js/shared/footer.js) */
 .footer-full { position: relative; }
 .footer-toggle {
   position: absolute; top: -6px; right: 0;

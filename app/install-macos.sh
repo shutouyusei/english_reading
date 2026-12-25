@@ -5,22 +5,22 @@
 set -e
 cd "$(dirname "$0")/.."
 REPO_ROOT="$(pwd)"
-BIN="$REPO_ROOT/app-shell/target/release/app_shell"
+BIN="$REPO_ROOT/app/target/release/app_shell"
 APP="/Applications/TOEFL Study.app"
 
 # Always build: the binary and the screens in app/ui must come from the same version.
-sh app-shell/build.sh
+sh app/build.sh
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 # Build AppIcon.icns from icon.png (rendered from icon.svg; re-render it with
-# `rsvg-convert -w 1024 -h 1024 app-shell/icon.svg -o app-shell/icon.png`).
+# `rsvg-convert -w 1024 -h 1024 app/icon.svg -o app/icon.png`).
 ICONSET="$(mktemp -d)/AppIcon.iconset"
 mkdir "$ICONSET"
 for size in 16 32 128 256 512; do
-  sips -z "$size" "$size" app-shell/icon.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
-  sips -z "$((size * 2))" "$((size * 2))" app-shell/icon.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+  sips -z "$size" "$size" app/icon.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+  sips -z "$((size * 2))" "$((size * 2))" app/icon.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 

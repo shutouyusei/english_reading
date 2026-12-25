@@ -23,11 +23,11 @@ The app does not grade writing. Grades and analyses saved by earlier versions ar
 ## Run
 
 ```bash
-bash app-shell/build.sh
-TOEFL_REPO_ROOT="$(pwd)" app-shell/target/release/app_shell
+sh app/build.sh
+TOEFL_REPO_ROOT="$(pwd)" app/target/release/app_shell
 ```
 
-- **macOS**: `sh app-shell/install-macos.sh` adds `TOEFL Study.app` to `/Applications`.
+- **macOS**: `sh app/install-macos.sh` adds `TOEFL Study.app` to `/Applications`.
   It starts the binary built here, so keep this folder where it is. Run it again after
   pulling a new version
 - **Linux** (Ubuntu 24.04), install these first:
@@ -39,9 +39,8 @@ TOEFL_REPO_ROOT="$(pwd)" app-shell/target/release/app_shell
 
 | Folder | Contents |
 |---|---|
-| `app/ui/` | Every screen: HTML, CSS and plain JavaScript, with no build step |
-| `app-shell/` | Rust: the window, and the requests from the screens |
-| `core/` | Rust: reading files safely and appending records |
+| `app/ui/` | Every screen: HTML, CSS and plain JavaScript, with no build step. `js/` has one folder per section, and `js/shared/` for the rest |
+| `app/src/` | Rust: the window, the requests from the screens, reading files safely and appending records |
 | `data/` | The problems, one JSON file each, plus an `index.json` per section |
 | `scripts/` | Python: check a problem file and rebuild `index.json` |
 | `tests/` | JavaScript and Python tests. Rust tests are next to the code |
@@ -57,8 +56,7 @@ files without a rebuild.
 ```bash
 python3 -m unittest discover -s tests/python   # content scripts
 node --test "tests/js/**/*.test.js"            # screens
-(cd core && cargo test)                        # Rust core
-(cd app-shell && cargo test)                   # Rust app shell
+(cd app && cargo test)                         # Rust
 ```
 
 ## Licence

@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const { splitIntoSentences, cursorLineIndex, sentenceBlurStates, evaluateSummaryTargets } =
-  require("../../app/ui/js/summary-core.js");
+  require("../../app/ui/js/reading/summary-core.js");
 
 test("splitIntoSentences numbers sentences across paragraphs and keeps abbreviations intact", () => {
   const { paragraphs, totalSentences } = splitIntoSentences(

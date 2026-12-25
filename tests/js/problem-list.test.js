@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { problemStatus } = require("../../app/ui/js/problem-list.js");
+const { problemStatus } = require("../../app/ui/js/shared/problem-list.js");
 
 test("problemStatus sorts a problem by its latest counted result", () => {
   const full = { ratio: 1, label: "5/5" };

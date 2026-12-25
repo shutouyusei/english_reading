@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-// The learner's records. A fake bridge stands in for app-shell.
+// The learner's records. A fake bridge stands in for the native side.
 function loadStores(rows, options = {}) {
   const postMessage = async (payload) => {
     if (payload.action === "loadAll") return rows;
@@ -13,8 +13,8 @@ function loadStores(rows, options = {}) {
   global.window = {
     webkit: { messageHandlers: { store: handler, listening: handler, essays: handler, summarizer: handler } },
   };
-  delete require.cache[require.resolve("../../app/ui/js/stores.js")];
-  require("../../app/ui/js/stores.js");
+  delete require.cache[require.resolve("../../app/ui/js/shared/stores.js")];
+  require("../../app/ui/js/shared/stores.js");
   return global.window;
 }
 

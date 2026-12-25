@@ -2,8 +2,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { summarize } = require("../../app/ui/js/dashboard.js");
-const { attemptRecord } = require("../../app/ui/js/records.js");
+const { summarize } = require("../../app/ui/js/home/dashboard.js");
+const { attemptRecord } = require("../../app/ui/js/shared/records.js");
 
 const ITEMS = [
   { id: "passage_001", title: "Peat" },

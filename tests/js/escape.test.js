@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { escapeHtml } = require("../../app/ui/js/escape.js");
+const { escapeHtml } = require("../../app/ui/js/shared/escape.js");
 
 test("escapeHtml escapes HTML characters and accepts values that are not strings", () => {
   assert.equal(escapeHtml('<b>"A" & \'B\'</b>'),

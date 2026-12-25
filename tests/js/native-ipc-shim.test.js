@@ -7,8 +7,8 @@ function loadShim() {
   global.window = {
     ipc: { postMessage: (raw) => sent.push(JSON.parse(raw)) },
   };
-  delete require.cache[require.resolve("../../app/ui/js/native-ipc-shim.js")];
-  require("../../app/ui/js/native-ipc-shim.js");
+  delete require.cache[require.resolve("../../app/ui/js/shared/native-ipc-shim.js")];
+  require("../../app/ui/js/shared/native-ipc-shim.js");
   return { sent };
 }
 
@@ -34,8 +34,8 @@ test("the window.webkit.messageHandlers.ipc that wry set up is not overwritten",
     },
   };
   window.ipc = { postMessage: (raw) => window.webkit.messageHandlers.ipc.postMessage(raw) };
-  delete require.cache[require.resolve("../../app/ui/js/native-ipc-shim.js")];
-  require("../../app/ui/js/native-ipc-shim.js");
+  delete require.cache[require.resolve("../../app/ui/js/shared/native-ipc-shim.js")];
+  require("../../app/ui/js/shared/native-ipc-shim.js");
 
   window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
 

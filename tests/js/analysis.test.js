@@ -3,8 +3,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const { typeBreakdown, weakestRows, nextSet } =
-  require("../../app/ui/js/analysis.js");
-const { latestUsableAttempt } = require("../../app/ui/js/records.js");
+  require("../../app/ui/js/home/analysis.js");
+const { latestUsableAttempt } = require("../../app/ui/js/shared/records.js");
 
 const QUESTIONS = [
   { type: "Factual", correct: "B" },

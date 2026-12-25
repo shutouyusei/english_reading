@@ -22,6 +22,7 @@ records and read results inside the desktop app goes away for now.
 ## Layout
 
 - `app/ui/`: every screen, script and style
+- `app/src/`: the Rust program (was `app-shell/` and `core/`)
 - `data/`: problems (was `docs/data/`)
 - `docs/`: design documents only
 

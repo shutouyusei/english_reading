@@ -2,8 +2,7 @@
 
 /* Speech layer. The native side is meant to synthesize audio from the
    script, put it in audio/ under the data directory, and return it as an audio:// URL.
-   For now the app-shell handler is a placeholder that always returns an error
-   (app-shell/src/ipc/placeholder.rs).
+   For now the native side always returns an error (app/src/ipc.rs).
 
    Note: window.Audio is the browser's standard Audio constructor, and
    window.speechSynthesis is a standard API too. Neither may be overwritten. */
@@ -27,7 +26,7 @@ window.Speech = {
     if (!reply || !reply.url) throw new Error("No audio URL was returned");
 
     // Change the query string so WebKit does not reuse the old content after a rebuild.
-    // The audio:// handler in app-shell looks only at the path, so the suffix is harmless.
+    // The audio:// handler (app/src/content.rs) looks only at the path, so the suffix is harmless.
     const url = force ? `${reply.url}?r=${Date.now()}` : reply.url;
     _urls.set(id, url);
     return { url };

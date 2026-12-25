@@ -1,13 +1,13 @@
+//! Serves files to the screens: app:// for this repository, audio:// for the audio folder.
+
 use crate::byte_range::{parse_byte_range, ByteRangeRequest};
 use crate::path_resolver::resolve_content_path;
 use std::path::Path;
 
-/// The response returned by the scheme handler. The caller converts it directly
-/// into an HTTP response.
-pub struct ContentResponse {
-    pub status: u16,
-    pub headers: Vec<(String, String)>,
-    pub body: Vec<u8>,
+struct ContentResponse {
+    status: u16,
+    headers: Vec<(String, String)>,
+    body: Vec<u8>,
 }
 
 fn mime_type_for(extension: &str) -> &'static str {
@@ -26,15 +26,14 @@ fn mime_type_for(extension: &str) -> &'static str {
 }
 
 /// Reads a real file under the given root, taking any Range request into account.
-/// For root, pass the repository root for app:// and the audio cache for audio://.
-/// In both cases resolve_content_path rejects escapes outside the root.
+/// resolve_content_path rejects escapes outside the root.
 ///
 /// <audio> reads audio files with Range requests. If the whole body keeps coming
 /// back as 200, the audio element drops to networkState=3 (NETWORK_NO_SOURCE) and
 /// never plays (see byte_range.rs for the details).
 ///
-/// Returns None when the file cannot be resolved or read (the caller makes it a 404).
-pub fn build_content_response(
+/// Returns None when the file cannot be resolved or read (respond makes it a 404).
+fn build_content_response(
     root: &Path,
     request_path: &str,
     range_header: Option<&str>,
@@ -80,31 +79,33 @@ pub fn build_content_response(
     })
 }
 
+/// Status, headers and body for one request. A file that cannot be found or read is a 404.
+pub fn respond(root: &Path, request_path: &str, range_header: Option<&str>) -> (u16, Vec<(String, String)>, Vec<u8>) {
+    match build_content_response(root, request_path, range_header) {
+        Some(response) => (response.status, response.headers, response.body),
+        None => (404, Vec::new(), b"not found".to_vec()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_dir::TestDir;
     use std::fs;
 
-    struct TempDir(std::path::PathBuf);
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
-        }
-    }
-
-    fn temp_dir(name: &str) -> TempDir {
-        let dir = std::env::temp_dir().join(format!("content-scheme-test-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        TempDir(dir)
+    #[test]
+    fn escaping_the_root_returns_404() {
+        let dir = TestDir::new();
+        let (status, _, _) = respond(dir.path(), "/../../etc/passwd", None);
+        assert_eq!(status, 404);
     }
 
     #[test]
     fn whole_file_is_200_with_content_type() {
-        let dir = temp_dir("whole");
-        fs::write(dir.0.join("index.html"), "<html></html>").unwrap();
+        let dir = TestDir::new();
+        fs::write(dir.path().join("index.html"), "<html></html>").unwrap();
 
-        let response = build_content_response(&dir.0, "/index.html", None).unwrap();
+        let response = build_content_response(dir.path(), "/index.html", None).unwrap();
 
         assert_eq!(response.status, 200);
         assert_eq!(response.body, b"<html></html>");
@@ -120,10 +121,10 @@ mod tests {
 
     #[test]
     fn partial_range_is_206_with_content_range() {
-        let dir = temp_dir("partial");
-        fs::write(dir.0.join("audio.m4a"), b"0123456789").unwrap();
+        let dir = TestDir::new();
+        fs::write(dir.path().join("audio.m4a"), b"0123456789").unwrap();
 
-        let response = build_content_response(&dir.0, "/audio.m4a", Some("bytes=2-4")).unwrap();
+        let response = build_content_response(dir.path(), "/audio.m4a", Some("bytes=2-4")).unwrap();
 
         assert_eq!(response.status, 206);
         assert_eq!(response.body, b"234");

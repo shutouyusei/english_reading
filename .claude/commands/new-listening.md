@@ -41,7 +41,7 @@ voice.** Nothing checks the name by machine: `validate_listening.py` only requir
 to be non-empty and, in a conversation, different for each speaker.
 
 The app does not generate audio yet: its `speech` handler is a placeholder that always
-returns an error (`app-shell/src/ipc/placeholder.rs`). The voices are recorded so that the
+returns an error (`app/src/ipc.rs`). The voices are recorded so that the
 data is ready when speech synthesis is implemented.
 
 In a conversation, **give the 2 speakers different voices**. With the same voice the
@@ -128,7 +128,7 @@ shorten the script until it fits the range.
 ## 7. Check the item in the app
 Build the app, start it, and open the item.
 ```
-sh app-shell/build.sh && TOEFL_REPO_ROOT="$(pwd)" app-shell/target/release/app_shell
+sh app/build.sh && TOEFL_REPO_ROOT="$(pwd)" app/target/release/app_shell
 ```
 What to check:
 - The item appears in the listening list with its title, type and topic

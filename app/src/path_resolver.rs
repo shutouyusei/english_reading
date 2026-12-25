@@ -48,6 +48,7 @@ fn lexically_normalize(path: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_dir::TestDir;
     use std::fs;
 
     #[test]
@@ -66,17 +67,14 @@ mod tests {
 
     #[test]
     fn rejects_symlink_escape() {
-        let tmp_root = std::env::temp_dir().join(format!("pathresolver-test-{}", std::process::id()));
-        let outside = tmp_root.join("outside");
-        let inside = tmp_root.join("inside");
+        let dir = TestDir::new();
+        let outside = dir.path().join("outside");
+        let inside = dir.path().join("inside");
         fs::create_dir_all(&outside).unwrap();
         fs::create_dir_all(&inside).unwrap();
         fs::write(outside.join("secret.txt"), "secret").unwrap();
         std::os::unix::fs::symlink(&outside, inside.join("escape")).unwrap();
 
-        let result = resolve_content_path(&inside, "/escape/secret.txt");
-
-        fs::remove_dir_all(&tmp_root).unwrap();
-        assert_eq!(result, None);
+        assert_eq!(resolve_content_path(&inside, "/escape/secret.txt"), None);
     }
 }

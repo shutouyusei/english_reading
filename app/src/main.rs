@@ -1,8 +1,15 @@
+mod byte_range;
 mod content;
 mod ipc;
+mod path_resolver;
 mod platform;
+mod records;
+#[cfg(test)]
+mod test_dir;
 
+use std::borrow::Cow;
 use std::cell::RefCell;
+use std::path::PathBuf;
 use std::rc::Rc;
 use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
@@ -54,31 +61,11 @@ fn main() -> wry::Result<()> {
         }
     };
 
-    let app_protocol = {
-        let root = repo_root.clone();
-        move |_id: &str, req: http::Request<Vec<u8>>| {
-            let path = req.uri().path();
-            let range = req.headers().get("Range").and_then(|v| v.to_str().ok());
-            let (status, headers, body) = content::respond(&root, path, range);
-            build_http_response(status, headers, body)
-        }
-    };
-
-    let audio_protocol = {
-        let audio_root = data_dir.join("audio");
-        move |_id: &str, req: http::Request<Vec<u8>>| {
-            let path = req.uri().path();
-            let range = req.headers().get("Range").and_then(|v| v.to_str().ok());
-            let (status, headers, body) = content::respond(&audio_root, path, range);
-            build_http_response(status, headers, body)
-        }
-    };
-
     let builder = WebViewBuilder::new()
         .with_url("app://local/app/ui/index.html")
         .with_ipc_handler(ipc_handler)
-        .with_custom_protocol("app".into(), app_protocol)
-        .with_custom_protocol("audio".into(), audio_protocol);
+        .with_custom_protocol("app".into(), serve_files(repo_root))
+        .with_custom_protocol("audio".into(), serve_files(data_dir.join("audio")));
 
     // Linux: tao's window is GTK, so the WebView is also put in the same window as a
     // GTK widget. `build(&window)` takes the X11 child-window path, which assumes you
@@ -114,26 +101,27 @@ fn main() -> wry::Result<()> {
     });
 }
 
-fn build_http_response(
-    status: u16,
-    headers: Vec<(String, String)>,
-    body: Vec<u8>,
-) -> http::Response<std::borrow::Cow<'static, [u8]>> {
-    let mut builder = http::Response::builder().status(status);
-    for (key, value) in headers {
-        builder = builder.header(key, value);
+/// The handler of a custom protocol that serves the files under `root`.
+fn serve_files(root: PathBuf) -> impl Fn(&str, http::Request<Vec<u8>>) -> http::Response<Cow<'static, [u8]>> {
+    move |_id, req| {
+        let range = req.headers().get("Range").and_then(|v| v.to_str().ok());
+        let (status, headers, body) = content::respond(&root, req.uri().path(), range);
+        let mut builder = http::Response::builder().status(status);
+        for (key, value) in headers {
+            builder = builder.header(key, value);
+        }
+        builder.body(Cow::from(body)).expect("failed to build the response")
     }
-    builder.body(std::borrow::Cow::from(body)).expect("failed to build the response")
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-fn home_dir() -> std::path::PathBuf {
-    std::env::var("HOME").map(std::path::PathBuf::from).expect("HOME is not set")
+fn home_dir() -> PathBuf {
+    std::env::var("HOME").map(PathBuf::from).expect("HOME is not set")
 }
 
 #[cfg(target_os = "windows")]
-fn home_dir() -> std::path::PathBuf {
+fn home_dir() -> PathBuf {
     std::env::var("USERPROFILE")
-        .map(std::path::PathBuf::from)
+        .map(PathBuf::from)
         .expect("USERPROFILE is not set")
 }

@@ -1,10 +1,8 @@
-mod placeholder;
-mod records;
+//! The requests from the screens: reads a message, runs it, and builds the reply script.
 
-use records::{handle_records, RecordLog, ESSAYS, LISTENING, READING, SUMMARIES};
+use crate::records::{handle_records, JsonLinesFile, RecordLog, ESSAYS, LISTENING, READING, SUMMARIES};
 use serde_json::{Map, Value};
 use std::path::Path;
-use toefl_core::jsonlines_log::JsonLinesFile;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Handler {
@@ -98,7 +96,8 @@ pub fn dispatch(request: &IpcRequest, data_dir: &Path) -> String {
         Handler::Listening => records(&LISTENING),
         Handler::Essays => records(&ESSAYS),
         Handler::Summaries => records(&SUMMARIES),
-        Handler::Speech => placeholder::handle_speech(&request.payload).map(Some),
+        // Text-to-speech is left for the future.
+        Handler::Speech => Err("This feature is not available yet".to_string()),
     };
 
     match result {
@@ -110,6 +109,7 @@ pub fn dispatch(request: &IpcRequest, data_dir: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_dir::TestDir;
 
     #[test]
     fn rejected_message_with_a_request_id_still_gets_an_error_reply() {
@@ -139,33 +139,19 @@ mod tests {
 
     #[test]
     fn dispatches_listening_to_its_own_file_separately_from_store() {
-        let dir = std::env::temp_dir().join(format!("ipc-dispatch-test-{}", uuid_like()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = TestDir::new();
         let save = parse_ipc_request(
             r#"{"requestId":"1","handler":"listening","action":"saveAttempt","attempt":{"listeningId":"l1"}}"#,
         )
         .unwrap();
-        dispatch(&save, &dir);
+        dispatch(&save, dir.path());
 
         let store_load = parse_ipc_request(r#"{"requestId":"2","handler":"store","action":"loadAll"}"#).unwrap();
-        assert_eq!(dispatch(&store_load, &dir), r#"window.__toeflIpcResolve("2", [], null)"#);
+        assert_eq!(dispatch(&store_load, dir.path()), r#"window.__toeflIpcResolve("2", [], null)"#);
 
         let listening_load =
             parse_ipc_request(r#"{"requestId":"3","handler":"listening","action":"loadAll"}"#).unwrap();
-        let script = dispatch(&listening_load, &dir);
+        let script = dispatch(&listening_load, dir.path());
         assert!(script.contains("l1"));
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    pub(crate) fn uuid_like() -> String {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        use std::time::{SystemTime, UNIX_EPOCH};
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        format!(
-            "{}-{:?}-{}",
-            std::process::id(),
-            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        )
     }
 }

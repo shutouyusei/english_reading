@@ -1,6 +1,6 @@
 "use strict";
 
-/* The learner's records. The native side (app-shell/src/ipc/records.rs) appends them to
+/* The learner's records. The native side (app/src/records.rs) appends them to
    .jsonl files in the data directory; here they are read once by init() and kept in
    memory, newest first. What did not reach the disk never enters the memory copy. */
 
