@@ -31,8 +31,8 @@ async function saveResult(attempt) {
   const next = nextSection();
   // The next section opens only after this one was saved.
   const leave = (saved) => setButtons(next
-    ? { quit: { label: "Home", run: goHome }, next: { label: "Continue", run: saved && (() => { location.href = sectionUrl(next, examState.run); }) } }
-    : { next: { label: "Home", run: goHome } });
+    ? { quit: HOME_ACTION, next: { label: "Continue", run: saved && (() => { location.href = sectionUrl(next, examState.run); }) } }
+    : { next: HOME_ACTION });
   status.textContent = "Saving…";
   setButtons({ next: { label: next ? "Continue" : "Home", run: null } });
   // When the time ends during a click on "Next", that click must not leave the result.
@@ -72,13 +72,11 @@ function renderResult(result, elapsedSec) {
   }
   const row = (label, { score, total }) => `<tr><td>${label}</td><td>${score} of ${total}</td></tr>`;
   setModuleName("");
-  show(`
-    <div class="exam-page-text">
-      <h1>Result</h1>
-      <p class="exam-score">${result.score} of ${result.total}</p>
-      <p>${timeUpText()}Time ${formatElapsed(elapsedSec)}</p>
-      <table>${finished.map((module, i) => row(`Module ${i + 1}`, module)).join("")}</table>
-      <table>${result.sections.map((section) => row(section.label, section)).join("")}</table>
-      <p class="hint" id="save-status"></p>
-    </div>`);
+  showPage(`
+    <h1>Result</h1>
+    <p class="exam-score">${result.score} of ${result.total}</p>
+    <p>${timeUpText()}Time ${formatElapsed(elapsedSec)}</p>
+    <table>${finished.map((module, i) => row(`Module ${i + 1}`, module)).join("")}</table>
+    <table>${result.sections.map((section) => row(section.label, section)).join("")}</table>
+    <p class="hint" id="save-status"></p>`);
 }
