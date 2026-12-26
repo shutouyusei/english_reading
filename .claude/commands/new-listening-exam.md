@@ -59,6 +59,11 @@ the recording alone, that does not stand out; double quotes only for words that 
 
 Fix the test, not the validator, and run it again until it prints OK.
 
+Then compare the words with the free practice test of ETS, whose text must not be copied:
+`uv run scripts/check_overlap.py listening_NNN`
+
+Rewrite every line it lists, unless nobody could ask the question in other words.
+
 ## 4. Have someone else solve it
 Print each module without its answers, with 0 for the first and 1 for the second:
 

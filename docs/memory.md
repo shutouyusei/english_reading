@@ -18,6 +18,12 @@ Read this at the start of a session. Update it on major decisions.
 
 ## Decisions
 
+- **The app is called Eigo.** It was "TOEFL Study" until 2026-12-26. ETS does not allow its trademarks in
+  the name of a product (<https://www.ets.org/legal/trademarks.html>), so TOEFL only appears in descriptions, with the
+  notice on the home page and in the README. The data folder, `TOEFL_REPO_ROOT` and the model cache keep
+  their old names, so that nothing on the learner's computer is lost
+- **No sentences of ETS**, not even directions. `scripts/check_overlap.py` compares a test and the screens with the
+  free practice test
 - **AI comes back later, if at all.** The removed code (Claude, Gemini and `agy` runners,
   prompts, settings screen) is in git at `bd96489`
 - **One Rust program.** `app-shell/` and `core/` were merged into `app/`. The binary keeps the
@@ -68,4 +74,3 @@ Read this at the start of a session. Update it on major decisions.
 - On macOS 26 another process can put the arrow back on each mouse move, while WebKit sets the
   hand only once. `app/src/cursor.rs` sets the wanted cursor again after each move. Which process
   it is was not proven (WezTerm is the main suspect). Tried without success: CSS, cursor rects,
-  no `acceptsMouseMovedEvents`, and the earlier AppKit handling (`NSTrackingAreaInProcess`)

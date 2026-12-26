@@ -5,7 +5,7 @@
    finished, and are then saved but not scored. The screen follows the one in the ETS test overview:
    the picture in the middle and the time below it. Uses the frame and the state of exam.js. */
 
-const SPEAKING_HEADINGS = { repeat: "Listen and repeat only once.", interview: "Answer the interviewer’s questions." };
+const SPEAKING_HEADINGS = { repeat: "Listen, then say the sentence once.", interview: "Answer the interviewer’s questions." };
 const METER_MS = 100;
 const METER_FLOOR_DB = -50;
 const NOTHING_HEARD = 0.001; // even a silent room is louder, but a muted microphone is not

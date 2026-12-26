@@ -135,9 +135,9 @@ function enableDragging(task, { slots, wordOf, onDrop }) {
 function emailHtml(part) {
   return `
     <p>${escapeHtml(part.situation)}</p>
-    <p>${escapeHtml(part.instruction)} In your email, do the following.</p>
+    <p>${escapeHtml(part.instruction)} Your email should cover these points.</p>
     <ul>${part.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
-    <p>Write as much as you can and in complete sentences.</p>`;
+    <p>Use full sentences, and say as much as the time allows.</p>`;
 }
 
 function postHtml({ name, text }) {
@@ -146,11 +146,10 @@ function postHtml({ name, text }) {
 
 function discussionHtml(part) {
   return `
-    <p>Your professor is teaching a class on ${escapeHtml(part.course)}. Write a post responding to the
-      professor’s question. In your response, you should do the following.</p>
-    <ul><li>Express and support your opinion.</li>
-      <li>Make a contribution to the discussion in your own words.</li></ul>
-    <p>An effective response will contain at least 100 words.</p>
+    <p>This is an online discussion for a class on ${escapeHtml(part.course)}. Read the posts, then add your own.</p>
+    <ul><li>Say what you think, and give your reasons.</li>
+      <li>Bring in an idea that is not in the other posts.</li></ul>
+    <p>Aim for 100 words or more.</p>
     ${postHtml(part.professor)}`;
 }
 

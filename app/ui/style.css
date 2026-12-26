@@ -36,6 +36,7 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 }
 /* Collapsing of the disclaimer footer (built by js/shared/footer.js) */
 .footer-full { position: relative; }
+.footer-full p { margin: 0; padding: 2px 32px 2px 0; }
 .footer-toggle {
   position: absolute; top: -6px; right: 0;
   border: none; background: none; color: var(--muted);

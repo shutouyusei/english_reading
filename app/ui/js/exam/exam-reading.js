@@ -22,7 +22,7 @@ function renderWordsStep(step) {
       aria-label="Question ${index + 1}, ${length} missing letters"
       autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></span>`;
   }).join("");
-  show(`<h1 class="exam-heading">Fill in the missing letters in the paragraph.</h1><p class="gap-text">${text}</p>`);
+  show(`<h1 class="exam-heading">Type the missing letters.</h1><p class="gap-text">${text}</p>`);
 
   const inputs = [...document.querySelectorAll(".gap-input")];
   inputs.forEach((input, i) => {

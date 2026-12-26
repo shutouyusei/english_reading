@@ -8,7 +8,7 @@
       "parts": [
         {
           "type": "repeat",
-          "setting": "You are learning to welcome visitors to a botanical garden. Listen to your supervisor and repeat what he says. Repeat only once.",
+          "setting": "This is your first day as a guide at a botanical garden. Your supervisor says each sentence once. Say it after him.",
           "spots": [
             "gate"
           ],
@@ -98,11 +98,11 @@
       "parts": [
         {
           "type": "interview",
-          "setting": "You have agreed to take part in a research study about learning new skills. You will have a short online interview with a researcher. The researcher will ask you some questions.",
+          "setting": "A researcher wants to know how people learn new skills, and you have offered to help. She asks you four questions in a video call. Answer each one aloud.",
           "lines": [
             {
               "voice": "bf_emma",
-              "text": "Thank you for speaking with me today. I'd like you to think about a skill that you learned recently, such as cooking a dish or using a new app. What did you learn, and how did you learn it?"
+              "text": "Thanks for joining me. I'd like you to think about a skill that you learned recently, such as cooking a dish or using a new app. What did you learn, and how did you learn it?"
             }
           ]
         },
@@ -120,7 +120,7 @@
           "lines": [
             {
               "voice": "bf_emma",
-              "text": "OK. Next, I'd like to ask your opinion. Some people say that online videos are now better than classes for learning practical skills. Do you agree or disagree? Why?"
+              "text": "I see. Now, here is something people disagree about. Some say that online videos are now better than classes for learning practical skills. Do you agree or disagree? Why?"
             }
           ]
         },
@@ -129,7 +129,7 @@
           "lines": [
             {
               "voice": "bf_emma",
-              "text": "Good points. Let me ask you one final question. Some people believe that companies should give their employees paid time to learn new skills, even skills they don't need for their jobs. Do you think this is a good idea? Why or why not?"
+              "text": "That's interesting. This is my last question. Some people believe that companies should give their employees paid time to learn new skills, even skills they don't need for their jobs. Do you think this is a good idea? Why or why not?"
             }
           ]
         }

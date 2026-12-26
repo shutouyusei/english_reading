@@ -45,6 +45,11 @@ in 50-110 words, which ends with a question of opinion; two `students` with oppo
 
 Fix the test, not the validator, and run it again until it prints OK.
 
+Then compare the words with the free practice test of ETS, whose text must not be copied:
+`uv run scripts/check_overlap.py writing_NNN`
+
+Rewrite every line it lists, unless nobody could ask the question in other words.
+
 ## 4. Have someone else solve it
 Print the test as the learner sees it:
 

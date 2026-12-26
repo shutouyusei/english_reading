@@ -1,12 +1,12 @@
 #!/bin/sh
-# Installs a double-clickable launcher, "TOEFL Study.app", into /Applications.
+# Installs a double-clickable launcher, "Eigo.app", into /Applications.
 # The bundle only starts the binary built in this repository, with TOEFL_REPO_ROOT set to
 # it, so the repository must stay where it is. Run this again after moving the repository.
 set -e
 cd "$(dirname "$0")/.."
 REPO_ROOT="$(pwd)"
 BIN="$REPO_ROOT/app/target/release/app_shell"
-APP="/Applications/TOEFL Study.app"
+APP="/Applications/Eigo.app"
 
 # Always build: the binary and the screens in app/ui must come from the same version.
 sh app/build.sh
@@ -36,9 +36,9 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>TOEFL Study</string>
-  <key>CFBundleDisplayName</key><string>TOEFL Study</string>
-  <key>CFBundleIdentifier</key><string>io.github.shutouyusei.toefl-study</string>
+  <key>CFBundleName</key><string>Eigo</string>
+  <key>CFBundleDisplayName</key><string>Eigo</string>
+  <key>CFBundleIdentifier</key><string>io.github.shutouyusei.eigo</string>
   <key>CFBundleExecutable</key><string>launcher</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
