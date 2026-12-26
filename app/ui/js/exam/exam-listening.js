@@ -38,44 +38,15 @@ async function withAudio(begin) {
     begin();
     return;
   }
-  show(`
-    <div class="exam-page-text">
-      <h1>${escapeHtml(examState.exam.title)}</h1>
-      <p>The audio of this test is ${audioState.manifest ? "out of date" : "not on this computer yet"}.
-        Run this command in the folder of the app:</p>
-      <pre class="command">uv run scripts/make_audio.py ${escapeHtml(examState.exam.id)}</pre>
-      <p>The first time, it also downloads the speech model (about 350 MB).</p>
-      <p><button id="check-audio">Check again</button></p>
-    </div>`);
+  showPage(`
+    <h1>${escapeHtml(examState.exam.title)}</h1>
+    <p>The audio of this test is ${audioState.manifest ? "out of date" : "not on this computer yet"}.
+      Run this command in the folder of the app:</p>
+    <pre class="command">uv run scripts/make_audio.py ${escapeHtml(examState.exam.id)}</pre>
+    <p>The first time, it also downloads the speech model (about 350 MB).</p>
+    <p><button id="check-audio">Check again</button></p>`);
   qs("#check-audio").onclick = () => withAudio(begin);
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: null } });
-}
-
-/* ---------- Start ---------- */
-
-function renderListeningStart() {
-  const { exam } = examState;
-  show(`
-    <div class="exam-page-text">
-      ${startHeadingHtml()}
-      <p>${countQuestions(exam).total} questions, about ${exam.minutes} minutes, in ${exam.modules.length} modules.</p>
-      <p><button id="play-sample">Play a sample</button> <span id="sample-status">Set the volume before you start.</span></p>
-      ${taskTableHtml(exam)}
-      <p>You hear each recording once. Then the question appears, and the clock shows the time for it.
-        When the time is up, the test goes on by itself. You cannot go back to an earlier question.</p>
-      <p class="hint">Follows the listening section of the 2026 TOEFL iBT. The time for a question is an
-        estimate, not an official one. The voices are made by a computer.</p>
-      <p class="hint">⚠️ All content is AI-generated. Unofficial material, not affiliated with ETS or TOEFL.</p>
-    </div>`);
-  bindSample();
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: () => startModule(0) } });
-}
-
-function bindSample() {
-  qs("#play-sample").onclick = () => playClip(audioState.manifest.sample, {
-    onEnd: () => {},
-    onFail: () => { qs("#sample-status").textContent = "The sample could not be played."; },
-  });
+  setButtons({ quit: HOME_ACTION, next: { label: "Continue", run: null } });
 }
 
 /* ---------- Sound ---------- */

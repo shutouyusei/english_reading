@@ -7,19 +7,19 @@ modules in 2026-12-25-reading-module-2-design.md.
 import re
 import sys
 
-from extract_hard_words import WORD_RE
 from validation import (
     CHOICE_KEYS,
+    EXAM_FIELDS,
     check_added,
     check_answer_spread,
     check_id,
+    check_length,
     is_positive_int,
     missing_fields,
     missing_quotes,
     run,
 )
 
-REQUIRED_FIELDS = ["id", "title", "minutes", "added", "modules"]
 QUESTION_FIELDS = ["type", "question", "choices", "correct", "explanation"]
 QUESTION_TYPES = {"Main Idea", "Factual", "Negative Factual", "Inference", "Vocabulary", "Rhetorical Purpose"}
 DAILY_FORMATS = {"notice", "email", "post", "message"}
@@ -81,11 +81,7 @@ def _validate_question(question: dict, shown_text: str) -> list[str]:
 def _validate_part(part: dict, count: int) -> list[str]:
     kind = part["type"]
     text = part.get("text" if kind == "words" else "body", "")
-    errors: list[str] = []
-    low, high = WORD_LIMITS[kind]
-    words = len(WORD_RE.findall(GAP_RE.sub(r"\1\2", text)))
-    if not low <= words <= high:
-        errors.append(f"text has {words} words (expected {low}-{high})")
+    errors = check_length("text", GAP_RE.sub(r"\1\2", text), WORD_LIMITS[kind])
     if kind == "words":
         return errors + _validate_words(text, count)
 
@@ -119,7 +115,7 @@ def _validate_module(module: dict) -> list[str]:
 
 def validate_exam(data: dict, filename_stem: str) -> list[str]:
     """Return a list of problems. An empty list means the test is valid."""
-    missing = missing_fields(data, REQUIRED_FIELDS)
+    missing = missing_fields(data, EXAM_FIELDS)
     if missing:
         return missing
     errors = check_id(data, filename_stem) + check_added(data)

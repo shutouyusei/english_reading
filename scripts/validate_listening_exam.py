@@ -7,20 +7,20 @@ from __future__ import annotations
 
 import sys
 
-from extract_hard_words import WORD_RE
 from make_audio import NARRATOR, VOICES
 from validation import (
     CHOICE_KEYS,
+    EXAM_FIELDS,
     check_added,
     check_answer_spread,
     check_id,
+    check_length,
     is_positive_int,
     missing_fields,
     missing_quotes,
     run,
 )
 
-REQUIRED_FIELDS = ["id", "title", "minutes", "added", "modules"]
 QUESTION_FIELDS = ["type", "question", "choices", "correct", "explanation"]
 QUESTION_TYPES = {"Main Idea", "Detail", "Inference", "Purpose", "Function", "Prediction"}
 RESPONSE = "Response"
@@ -47,11 +47,7 @@ def _validate_lines(kind: str, lines: list[dict]) -> list[str]:
             errors.append("a conversation needs two different voices")
     elif len(lines) != 1:
         errors.append(f"expected 1 line, got {len(lines)}")
-    low, high = WORD_LIMITS[kind]
-    words = sum(len(WORD_RE.findall(line["text"])) for line in lines)
-    if not low <= words <= high:
-        errors.append(f"script has {words} words (expected {low}-{high})")
-    return errors
+    return errors + check_length("script", " ".join(line["text"] for line in lines), WORD_LIMITS[kind])
 
 
 def _validate_question(kind: str, question: dict, script: str) -> list[str]:
@@ -113,7 +109,7 @@ def _validate_module(module: dict, layout: list[str]) -> list[str]:
 
 def validate_exam(data: dict, filename_stem: str) -> list[str]:
     """Return a list of problems. An empty list means the test is valid."""
-    missing = missing_fields(data, REQUIRED_FIELDS)
+    missing = missing_fields(data, EXAM_FIELDS)
     if missing:
         return missing
     errors = check_id(data, filename_stem) + check_added(data)

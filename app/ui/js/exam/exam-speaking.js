@@ -16,29 +16,6 @@ const micState = { stream: null, context: null, analyser: null };
 const pictureState = { svg: "" };
 const recordingState = { files: [] }; // one {name, blob} or null for each answer, at the end
 
-/* ---------- Start ---------- */
-
-function renderSpeakingStart() {
-  const { exam } = examState;
-  show(`
-    <div class="exam-page-text">
-      ${startHeadingHtml()}
-      <p>${countQuestions(exam).total} questions, about ${exam.minutes} minutes, in ${exam.modules.length} tasks.</p>
-      <p><button id="play-sample">Play a sample</button> <span id="sample-status">Set the volume before you start.</span></p>
-      ${taskTableHtml(exam)}
-      <p>You hear each recording once. Then speak at once: your answer is recorded until the time is up, and
-        the test goes on by itself. Select <b>Next</b> if you have finished earlier. You cannot go back.</p>
-      <p>Your answers are saved on this computer, but not scored. You can listen to them at the end.</p>
-      <p class="hint">Follows the speaking section of the 2026 TOEFL iBT. The voices are made by a computer.</p>
-      <p class="hint">⚠️ All content is AI-generated. Unofficial material, not affiliated with ETS or TOEFL.</p>
-    </div>`);
-  bindSample();
-  setButtons({
-    quit: { label: "Home", run: goHome },
-    next: { label: "Continue", run: () => withMic(() => startModule(0)) },
-  });
-}
-
 /* ---------- Picture ---------- */
 
 /** Reads the picture of the sentences to repeat. Shows an error and returns false if there is none. */
@@ -100,7 +77,7 @@ function closeMic() {
 /** Runs begin() with an open microphone, and explains what to do when there is none. */
 async function withMic(begin) {
   stopClip();
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: null } });
+  setButtons({ quit: HOME_ACTION, next: { label: "Continue", run: null } });
   try {
     await openMic();
   } catch (err) {
@@ -116,12 +93,10 @@ function renderNoMic(err, begin) {
     ? `The app may not use the microphone. Allow it in the settings of your computer (on a Mac: System Settings,
         Privacy &amp; Security, Microphone), and start the app again.`
     : `The microphone could not be opened (${escapeHtml(err.message || err.name)}). Is one connected?`;
-  show(`
-    <div class="exam-page-text">
-      <h1>No microphone</h1>
-      <p>${reason}</p>
-      <p><button id="retry-mic">Try again</button></p>
-    </div>`);
+  showPage(`
+    <h1>No microphone</h1>
+    <p>${reason}</p>
+    <p><button id="retry-mic">Try again</button></p>`);
   onPress(qs("#retry-mic"), () => withMic(begin));
 }
 
@@ -279,13 +254,11 @@ function bindRecordings() {
 
 function renderSpeakingResult(elapsedSec) {
   setModuleName("");
-  show(`
-    <div class="exam-page-text">
-      <h1>Result</h1>
-      <p>Time ${formatElapsed(elapsedSec)}. Your answers are not scored. Listen to them here:</p>
-      <p class="hint" id="save-status"></p>
-      ${recordingsHtml()}
-    </div>`);
+  showPage(`
+    <h1>Result</h1>
+    <p>Time ${formatElapsed(elapsedSec)}. Your answers are not scored. Listen to them here:</p>
+    <p class="hint" id="save-status"></p>
+    ${recordingsHtml()}`);
   bindRecordings();
 }
 

@@ -4,16 +4,10 @@
    the list of questions -> result (exam-result.js). With ?module=M&part=N only that part is
    shown, without time or saving (the home page links to every question format this way).
    With ?run=ID the section belongs to a full test (exam-full.js).
-   The rules are in exam-core.js, and what only one section does in exam-listening.js,
-   exam-writing.js and exam-speaking.js. */
+   The directions are in exam-start.js, the rules in exam-core.js, and what only one section does in
+   exam-reading.js, exam-listening.js, exam-writing.js and exam-speaking.js. */
 
 const HOME = "index.html";
-const DAILY_HEADINGS = {
-  notice: "Read a notice.",
-  email: "Read an email.",
-  post: "Read a social media post.",
-  message: "Read a text message.",
-};
 const LAST_MINUTE = 60;
 const BREAK_LOCK_MS = 1000;
 const TIME_UP_TEXT = "Time is up. Your answers were submitted automatically. ";
@@ -70,12 +64,14 @@ async function initExam() {
 
 function renderExamError(message) {
   show(`<p class="error">${escapeHtml(message)}</p>`);
-  setButtons({ next: { label: "Home", run: goHome } });
+  setButtons({ next: HOME_ACTION });
 }
 
 function goHome() {
   location.href = HOME;
 }
+
+const HOME_ACTION = { label: "Home", run: goHome };
 
 /* ---------- Frame: the bar at the top and the space below it ---------- */
 
@@ -86,6 +82,11 @@ function show(html) {
   // Takes the focus off the button just pressed, so that holding Enter cannot run through
   // the questions and submit.
   main.focus();
+}
+
+/** A page with text only: directions, a break, a result. */
+function showPage(html) {
+  show(`<div class="exam-page-text">${html}</div>`);
 }
 
 /** The buttons keep their place from screen to screen: the second click of a double click
@@ -127,41 +128,7 @@ function setQuit() {
   onPress(qs("#quit-btn"), run);
 }
 
-/* ---------- Start ---------- */
-
-function taskTableHtml(exam) {
-  const rows = countQuestions(exam).sections.map((s) => `<tr><td>${s.label}</td><td>${s.total} question${s.total === 1 ? "" : "s"}</td></tr>`);
-  return `<table>${rows.join("")}</table>`;
-}
-
-function renderStart() {
-  const { exam } = examState;
-  if (isListening(exam)) {
-    renderListeningStart();
-    return;
-  }
-  if (isWriting(exam)) {
-    renderWritingStart();
-    return;
-  }
-  if (isSpeaking(exam)) {
-    renderSpeakingStart();
-    return;
-  }
-  show(`
-    <div class="exam-page-text">
-      ${startHeadingHtml()}
-      <p>${countQuestions(exam).total} questions, ${exam.minutes} minutes, in ${exam.modules.length} modules. The clock
-        starts when you select <b>Continue</b>.</p>
-      ${taskTableHtml(exam)}
-      <p>Each module has its own time. You can go back and change your answers until you submit the
-        module, but not after that. When the time is up, they are submitted as they are.</p>
-      <p class="hint">Follows the reading section of the 2026 TOEFL iBT. The time limit is an
-        estimate, not an official one.</p>
-      <p class="hint">⚠️ All content is AI-generated. Unofficial material, not affiliated with ETS or TOEFL.</p>
-    </div>`);
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: () => startModule(0) } });
-}
+/* ---------- Start of a module ---------- */
 
 function setModuleName(name) {
   const section = sectionOf(examState.exam);
@@ -263,54 +230,6 @@ function questionRange(step) {
   return from === to ? `Question ${from} of ${total}` : `Questions ${from}–${to} of ${total}`;
 }
 
-function renderWordsStep(step) {
-  let gap = step.first;
-  const text = parseGaps(step.part.text).map((piece) => {
-    if (!piece.missing) return escapeHtml(piece.text);
-    const index = gap++;
-    const length = piece.missing.length;
-    // The browser must not help with the spelling.
-    return `<span class="gap">${escapeHtml(piece.shown)}<input class="gap-input" data-index="${index}"
-      value="${escapeHtml(examState.given[index] || "")}" maxlength="${length}" style="--letters: ${length}"
-      aria-label="Question ${index + 1}, ${length} missing letters"
-      autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></span>`;
-  }).join("");
-  show(`<h1 class="exam-heading">Fill in the missing letters in the paragraph.</h1><p class="gap-text">${text}</p>`);
-
-  const inputs = [...document.querySelectorAll(".gap-input")];
-  inputs.forEach((input, i) => {
-    const onType = (event) => {
-      // With a Japanese input method on, the letters can arrive in full width.
-      const letters = input.value.normalize("NFKC").trim();
-      examState.given[Number(input.dataset.index)] = letters || null;
-      const typedToTheEnd = !event.isComposing && letters.length === input.maxLength;
-      if (typedToTheEnd && inputs[i + 1]) inputs[i + 1].focus();
-    };
-    input.addEventListener("input", onType);
-    input.addEventListener("compositionend", onType);
-  });
-  (inputs.find((input) => !input.value) || inputs[0]).focus();
-}
-
-function partHtml(part) {
-  if (part.type === "academic") {
-    const paragraphs = part.body.split("\n\n").map((text) => `<p>${escapeHtml(text)}</p>`).join("");
-    return `<h2>${escapeHtml(part.title)}</h2>${paragraphs}`;
-  }
-  return `<div class="daily-text"><b>${escapeHtml(part.title)}</b>\n\n${escapeHtml(part.body)}</div>`;
-}
-
-function renderChoiceStep({ part, question, first }) {
-  const heading = part.type === "academic" ? "Read an academic passage." : DAILY_HEADINGS[part.format];
-  show(`
-    <h1 class="exam-heading">${escapeHtml(heading || "Read a text.")}</h1>
-    <div class="exam-split${part.type === "academic" ? " divided" : ""}">
-      <div>${partHtml(part)}</div>
-      <div><p>${escapeHtml(question.question)}</p>${choicesHtml(question, first)}</div>
-    </div>`);
-  bindChoices(first);
-}
-
 function choicesHtml(question, answerIndex) {
   return Object.entries(question.choices).map(([letter, text]) => `
     <label class="option">
@@ -342,13 +261,11 @@ function renderCheck() {
     return `<button class="check-number${answered ? " answered" : ""}" data-step="${stepIndex}">${index + 1}</button>`;
   }));
   qs("#q-pos").textContent = "";
-  show(`
-    <div class="exam-page-text">
-      <h1>Review</h1>
-      <p>${open ? `${open} not answered yet.` : "Every question is answered."} Select a number to go to it.</p>
-      <div class="check-grid">${numbers.join("")}</div>
-      <p>After you submit, you cannot come back to this module.</p>
-    </div>`);
+  showPage(`
+    <h1>Review</h1>
+    <p>${open ? `${open} not answered yet.` : "Every question is answered."} Select a number to go to it.</p>
+    <div class="check-grid">${numbers.join("")}</div>
+    <p>After you submit, you cannot come back to this module.</p>`);
   document.querySelectorAll(".check-number").forEach((button) =>
     button.addEventListener("click", () => goTo(Number(button.dataset.step))));
   setButtons({
@@ -379,12 +296,10 @@ function renderBreak(timedOut) {
   const start = heard
     ? `The first recording of ${moduleName(exam, next)} starts`
     : `${moduleName(exam, next)} has ${exam.modules[next].minutes} minutes. The clock starts`;
-  show(`
-    <div class="exam-page-text">
-      <h1>${moduleName(exam, next - 1)} is finished</h1>
-      <p>${timedOut && !heard ? TIME_UP_TEXT : ""}You cannot go back to it.</p>
-      <p>${start} when you select <b>Continue</b>.</p>
-    </div>`);
+  showPage(`
+    <h1>${moduleName(exam, next - 1)} is finished</h1>
+    <p>${timedOut && !heard ? TIME_UP_TEXT : ""}You cannot go back to it.</p>
+    <p>${start} when you select <b>Continue</b>.</p>`);
   setButtons({ quit: quitAction(), next: { label: "Continue", run: null } });
   // When the time ends during a click on "Next", that click must not start the next module.
   setTimeout(() => {

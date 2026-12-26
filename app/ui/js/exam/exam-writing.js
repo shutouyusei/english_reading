@@ -4,26 +4,6 @@
    Each task is one module. The two texts are saved but not scored.
    Uses the frame and the state of exam.js. */
 
-function renderWritingStart() {
-  const { exam } = examState;
-  const rows = exam.modules.map((module, i) =>
-    `<tr><td>${moduleName(exam, i)}</td><td>${module.minutes} minutes</td></tr>`);
-  show(`
-    <div class="exam-page-text">
-      ${startHeadingHtml()}
-      <p>${countQuestions(exam).total} questions, ${exam.minutes} minutes, in ${exam.modules.length} tasks. The clock
-        starts when you select <b>Continue</b>.</p>
-      <table>${rows.join("")}</table>
-      <p>Each task has its own time. You cannot go back to a task after you submit it. When the time is
-        up, your answers are submitted as they are.</p>
-      <p>The sentences are scored at the end. The email and the discussion post are saved, but not scored.</p>
-      <p class="hint">Follows the writing section of the 2026 TOEFL iBT. The time for Build a Sentence is an
-        estimate, not an official one.</p>
-      <p class="hint">⚠️ All content is AI-generated. Unofficial material, not affiliated with ETS or TOEFL.</p>
-    </div>`);
-  setButtons({ quit: { label: "Home", run: goHome }, next: { label: "Continue", run: () => startModule(0) } });
-}
-
 /* ---------- Build a Sentence ---------- */
 
 const DRAG_START = 5; // pixels; a shorter move is still a click
@@ -211,12 +191,10 @@ function renderTextStep({ part, first }) {
 
 function renderTextCheck() {
   const [text] = examState.given;
-  show(`
-    <div class="exam-page-text">
-      <h1>Submit</h1>
-      <p>${text ? `You have written ${wordsLabel(text)}.` : "You have not written anything yet."}</p>
-      <p>After you submit, you cannot come back to this task.</p>
-    </div>`);
+  showPage(`
+    <h1>Submit</h1>
+    <p>${text ? `You have written ${wordsLabel(text)}.` : "You have not written anything yet."}</p>
+    <p>After you submit, you cannot come back to this task.</p>`);
   setButtons({
     quit: quitAction(),
     back: { label: "Previous", run: () => goTo(0) },
@@ -234,11 +212,9 @@ function renderWritingResult(elapsedSec) {
     return `<tr><td>${moduleName(exam, i)}</td><td>${value}</td></tr>`;
   });
   setModuleName("");
-  show(`
-    <div class="exam-page-text">
-      <h1>Result</h1>
-      <p>${timeUpText()}Time ${formatElapsed(elapsedSec)}</p>
-      <table>${rows.join("")}</table>
-      <p class="hint" id="save-status"></p>
-    </div>`);
+  showPage(`
+    <h1>Result</h1>
+    <p>${timeUpText()}Time ${formatElapsed(elapsedSec)}</p>
+    <table>${rows.join("")}</table>
+    <p class="hint" id="save-status"></p>`);
 }
