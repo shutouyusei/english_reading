@@ -1,66 +1,36 @@
 #!/usr/bin/env python3
-"""Rebuild data/<skill>/index.json from the item files next to it.
+"""Rebuild data/exam/index.json from the practice tests next to it.
 
-Usage: update_index.py [skill ...]   (no argument rebuilds every skill)
+Usage: update_index.py
 """
+from __future__ import annotations
+
 import json
-import sys
-from dataclasses import dataclass
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+EXAM_DIR = Path(__file__).resolve().parent.parent / "data" / "exam"
+SECTIONS = ("reading", "listening", "writing", "speaking")
+FIELDS = ("id", "title", "minutes", "added")
 
 
-@dataclass(frozen=True)
-class Skill:
-    """How one skill's folder maps to its index.json."""
-
-    file_prefix: str
-    index_key: str
-    summary_fields: tuple[str, ...]
-    more_prefixes: tuple[str, ...] = ()
-
-
-SKILLS = {
-    "reading": Skill("passage", "passages", ("id", "title", "topic", "word_count", "added")),
-    "listening": Skill("listening", "items", ("id", "type", "title", "topic", "word_count", "added")),
-    "writing": Skill("writing", "prompts", ("id", "type", "title", "target_minutes", "added")),
-    "exam": Skill("reading", "exams", ("id", "title", "minutes", "added"), more_prefixes=("listening", "writing", "speaking")),
-}
-
-
-def build_index(skill: Skill, items: list[dict]) -> dict:
-    """Reduce full item objects to the summary rows the list screen needs, newest first."""
-    rows = [{name: item[name] for name in skill.summary_fields} for item in items]
+def build_index(exams: list[dict]) -> dict:
+    """Reduce the tests to the rows that the home page needs, newest first."""
+    rows = [{name: exam[name] for name in FIELDS} for exam in exams]
     rows.sort(key=lambda row: (row["added"], row["id"]), reverse=True)
-    return {skill.index_key: rows}
+    return {"exams": rows}
 
 
-def load_items(directory: Path, skill: Skill) -> list[dict]:
-    prefixes = (skill.file_prefix, *skill.more_prefixes)
-    paths = [path for prefix in prefixes for path in sorted(directory.glob(f"{prefix}_*.json"))]
+def load_exams(directory: Path) -> list[dict]:
+    paths = [path for section in SECTIONS for path in sorted(directory.glob(f"{section}_*.json"))]
     return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
 
-def main(argv: list[str]) -> int:
-    names = argv[1:] or list(SKILLS)
-    unknown = [name for name in names if name not in SKILLS]
-    if unknown:
-        print(f"unknown skill: {', '.join(unknown)} (known: {', '.join(SKILLS)})", file=sys.stderr)
-        return 1
-
-    for name in names:
-        skill = SKILLS[name]
-        directory = DATA_DIR / name
-        if not directory.is_dir():
-            print(f"not a directory: {directory}", file=sys.stderr)
-            return 1
-        index = build_index(skill, load_items(directory, skill))
-        index_path = directory / "index.json"
-        index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"{index_path}: {len(index[skill.index_key])} {skill.index_key}")
-    return 0
+def main() -> None:
+    index = build_index(load_exams(EXAM_DIR))
+    path = EXAM_DIR / "index.json"
+    path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{path}: {len(index['exams'])} exams")
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    main()

@@ -1,57 +1,23 @@
-//! The learner's records: which kinds there are, and the append-only files that hold them.
+//! The learner's records: one row for each finished section, in an append-only file.
 
 use serde_json::{Map, Value};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// How one kind of learner record is saved: which file it goes to, which action saves it,
-/// and which payload field holds the row.
-pub struct RecordLog {
-    pub file_name: &'static str,
-    save_action: &'static str,
-    row_field: &'static str,
-    /// Adds `"kind": <row_field>` to each row. essays.jsonl and summaries.jsonl need it
-    /// because they also hold rows of another kind (grades and analyses).
-    tag_kind: bool,
-}
+pub const EXAMS_FILE: &str = "exams.jsonl";
 
-pub const READING: RecordLog =
-    RecordLog { file_name: "attempts.jsonl", save_action: "saveAttempt", row_field: "attempt", tag_kind: false };
-pub const LISTENING: RecordLog =
-    RecordLog { file_name: "listening.jsonl", save_action: "saveAttempt", row_field: "attempt", tag_kind: false };
-pub const EXAMS: RecordLog =
-    RecordLog { file_name: "exams.jsonl", save_action: "saveAttempt", row_field: "attempt", tag_kind: false };
-pub const ESSAYS: RecordLog =
-    RecordLog { file_name: "essays.jsonl", save_action: "saveEssay", row_field: "essay", tag_kind: true };
-pub const SUMMARIES: RecordLog =
-    RecordLog { file_name: "summaries.jsonl", save_action: "saveSummary", row_field: "summary", tag_kind: true };
-
-/// Handles `loadAll` and the save action of one record file.
-pub fn handle_records(
-    payload: &Map<String, Value>,
-    spec: &RecordLog,
-    log: &JsonLinesFile,
-) -> Result<Option<Value>, String> {
-    let action = payload.get("action").and_then(Value::as_str).unwrap_or("");
-    if action == "loadAll" {
-        let rows = log.load_all();
-        return Ok(Some(Value::Array(rows.into_iter().map(Value::Object).collect())));
+/// Handles `{action: "loadAll"}` and `{action: "saveAttempt", attempt: {...}}`.
+pub fn handle_records(payload: &Map<String, Value>, log: &JsonLinesFile) -> Result<Option<Value>, String> {
+    match payload.get("action").and_then(Value::as_str).unwrap_or("") {
+        "loadAll" => Ok(Some(Value::Array(log.load_all().into_iter().map(Value::Object).collect()))),
+        "saveAttempt" => {
+            let row = payload.get("attempt").and_then(Value::as_object).ok_or("attempt is missing")?;
+            log.append(row).map_err(|e| format!("Could not write the file: {e}"))?;
+            Ok(None)
+        }
+        action => Err(format!("unknown action: {action}")),
     }
-    if action != spec.save_action {
-        return Err(format!("unknown action: {action}"));
-    }
-
-    let mut row = payload
-        .get(spec.row_field)
-        .and_then(Value::as_object)
-        .cloned()
-        .ok_or_else(|| format!("{} is missing", spec.row_field))?;
-    if spec.tag_kind {
-        row.insert("kind".to_string(), Value::String(spec.row_field.to_string()));
-    }
-    log.append(&row).map_err(|e| format!("Could not write the file: {e}"))?;
-    Ok(None)
 }
 
 /// Parses JSON Lines data one line at a time.
@@ -65,7 +31,7 @@ fn parse_json_lines(data: &[u8]) -> Vec<Map<String, Value>> {
         .collect()
 }
 
-/// An append-only JSON Lines file. Every kind of record is read and written through this.
+/// An append-only JSON Lines file.
 pub struct JsonLinesFile {
     path: PathBuf,
 }
@@ -113,12 +79,12 @@ mod tests {
 
     #[test]
     fn a_write_cut_off_midway_loses_only_that_line() {
-        let complete = b"{\"passageId\":\"passage_001\"}\n{\"passageId\":\"passage_002\"}\n";
+        let complete = b"{\"examId\":\"reading_001\"}\n{\"examId\":\"reading_002\"}\n";
         // Cut off inside the JSON, and inside a 3-byte UTF-8 character.
-        for tail in [&b"{\"passageId\":\"passage_003\","[..], &[0xE6, 0x97][..]] {
+        for tail in [&b"{\"examId\":\"reading_003\","[..], &[0xE6, 0x97][..]] {
             let rows = parse_json_lines(&[&complete[..], tail].concat());
             assert_eq!(rows.len(), 2, "tail={tail:?}");
-            assert_eq!(rows[0].get("passageId"), Some(&json!("passage_001")));
+            assert_eq!(rows[0].get("examId"), Some(&json!("reading_001")));
         }
     }
 
@@ -152,22 +118,5 @@ mod tests {
         let raw = fs::read_to_string(directory.join("rows.jsonl")).unwrap();
         assert!(raw.ends_with('\n'));
         assert_eq!(raw.split('\n').filter(|l| !l.is_empty()).count(), 3);
-    }
-
-    #[test]
-    fn saving_a_text_tags_it_and_keeps_earlier_results() {
-        for (spec, result_kind) in [(ESSAYS, "grade"), (SUMMARIES, "analysis")] {
-            let dir = TestDir::new();
-            let log = JsonLinesFile::new(dir.path(), spec.file_name);
-            log.append(json!({"kind": result_kind, "score": 8}).as_object().unwrap()).unwrap();
-
-            let mut save = Map::new();
-            save.insert("action".into(), json!(spec.save_action));
-            save.insert(spec.row_field.into(), json!({"text": "Peat stores carbon."}));
-            assert_eq!(handle_records(&save, &spec, &log), Ok(None));
-
-            let kinds: Vec<_> = log.load_all().iter().map(|row| row["kind"].clone()).collect();
-            assert_eq!(kinds, [json!(result_kind), json!(spec.row_field)]);
-        }
     }
 }

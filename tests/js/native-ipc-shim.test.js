@@ -14,7 +14,7 @@ function loadShim() {
 
 test("the promise rejects when the reply carries an error", async () => {
   const { sent } = loadShim();
-  const promise = window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
+  const promise = window.webkit.messageHandlers.exams.postMessage({ action: "loadAll" });
   const requestId = sent[0].requestId;
   window.__toeflIpcResolve(requestId, null, "cannot connect");
   await assert.rejects(promise, /cannot connect/);
@@ -37,9 +37,9 @@ test("the window.webkit.messageHandlers.ipc that wry set up is not overwritten",
   delete require.cache[require.resolve("../../app/ui/js/shared/native-ipc-shim.js")];
   require("../../app/ui/js/shared/native-ipc-shim.js");
 
-  window.webkit.messageHandlers.store.postMessage({ action: "loadAll" });
+  window.webkit.messageHandlers.exams.postMessage({ action: "loadAll" });
 
   assert.equal(nativeIpcCalls.length, 1);
   const sent = JSON.parse(nativeIpcCalls[0]);
-  assert.equal(sent.handler, "store");
+  assert.equal(sent.handler, "exams");
 });

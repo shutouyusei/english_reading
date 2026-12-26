@@ -1,7 +1,7 @@
 "use strict";
 
 /* Neutralizes special characters before insertion into HTML.
-   Some places embed data whose content has not been checked, such as grading results,
+   Some places embed data whose content has not been checked, such as saved records,
    so the rendering side must always pass it through this. */
 
 function escapeHtml(text) {

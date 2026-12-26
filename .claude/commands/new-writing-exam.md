@@ -66,7 +66,7 @@ and anything in the other two tasks that is unclear, unnatural or impossible to 
 Rewrite each sentence with a second possible order, then repeat step 3 and this step.
 
 ## 5. Update the index
-`python3 scripts/update_index.py exam`
+`python3 scripts/update_index.py`
 
 The home page shows a test only when all four sections with the same number are in `data/exam/`. Tell the
 user which of them are still missing.

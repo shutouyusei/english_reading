@@ -65,7 +65,7 @@ The second command turns the clips back into text and lists the differences. Whe
 misread, reword the sentence and run both again. The audio stays on this computer and is not committed.
 
 ## 7. Update the index
-`python3 scripts/update_index.py exam`
+`python3 scripts/update_index.py`
 
 The home page shows a test only when all four sections with the same number are in `data/exam/`. Tell the
 user which of them are still missing.

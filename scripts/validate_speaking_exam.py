@@ -9,10 +9,10 @@ import re
 import sys
 import xml.etree.ElementTree as ElementTree
 
-from extract_hard_words import WORD_RE
 from make_audio import DATA_DIR, NARRATOR, VOICES
 from validation import (
     EXAM_FIELDS,
+    WORD_RE,
     check_added,
     check_exam_name,
     check_id,

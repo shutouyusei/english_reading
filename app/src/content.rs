@@ -1,4 +1,4 @@
-//! Serves files to the screens: app:// for this repository, audio:// for the audio folder.
+//! Serves the files of this repository to the screens (app://).
 
 use crate::byte_range::{parse_byte_range, ByteRangeRequest};
 use crate::path_resolver::resolve_content_path;

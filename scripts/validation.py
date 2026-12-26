@@ -9,11 +9,8 @@ from collections import Counter
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from extract_hard_words import WORD_RE
-
 CHOICE_KEYS = {"A", "B", "C", "D"}
-TOPICS = {"Science", "Society", "History", "Arts", "Environment"}
-WORD_COUNT_TOLERANCE = 10
+WORD_RE = re.compile(r"[A-Za-z]+(?:['-][A-Za-z]+)*")
 EXAM_FIELDS = ["id", "title", "minutes", "added", "modules"]
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Double-quoted text: straight "..." or curly “...”. Nesting is not expected.
@@ -77,7 +74,7 @@ def missing_quotes(text: object, source: str) -> list[str]:
 
     Double quotes are reserved for the exact words of the source, and paraphrases go in single
     quotes, which are not checked. If the source is corrected and a quote is not, the learner
-    reads words that were never there as the evidence (this happened in listening_002).
+    reads words that were never there as the evidence.
 
     Only differences in whitespace are absorbed, because anything fancier would hide real
     mismatches. A period added at the end of a quote is accepted.
@@ -87,18 +84,13 @@ def missing_quotes(text: object, source: str) -> list[str]:
     return [quote for quote in quotes if quote.rstrip(".") not in haystack]
 
 
-def run(
-    description: str | None,
-    validate: Callable[[dict, str], list[str]],
-    length_warning: Callable[[dict], str | None] = lambda data: None,
-) -> int:
+def run(description: str | None, validate: Callable[[dict, str], list[str]]) -> int:
     """Check the file named on the command line and return the exit code.
 
-    validate(data, filename_stem) returns the problems. A length warning is shown as well, but
-    does not make the file invalid.
+    validate(data, filename_stem) returns the problems.
     """
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("path", type=Path, help="path to the JSON file of one problem")
+    parser.add_argument("path", type=Path, help="path to the JSON file of one practice test")
     path = parser.parse_args().path
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -106,9 +98,6 @@ def run(
         print(f"ERROR: cannot read {path.name}: {error}", file=sys.stderr)
         return 1
     errors = validate(data, path.stem)
-    warning = length_warning(data)
-    if warning:
-        print(f"WARNING: {warning}", file=sys.stderr)
     for error in errors:
         print(f"ERROR: {error}", file=sys.stderr)
     if errors:
