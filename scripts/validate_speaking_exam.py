@@ -11,10 +11,17 @@ import xml.etree.ElementTree as ElementTree
 
 from extract_hard_words import WORD_RE
 from make_audio import DATA_DIR, NARRATOR, VOICES
-from validation import check_added, check_id, missing_fields, run
+from validation import (
+    EXAM_FIELDS,
+    check_added,
+    check_exam_name,
+    check_id,
+    check_length,
+    is_text,
+    missing_fields,
+    run,
+)
 
-REQUIRED_FIELDS = ["id", "title", "minutes", "added", "modules"]
-ID_RE = re.compile(r"speaking_\d{3}")
 MINUTES = 8
 # The tasks in order: type, number of parts, words of what is said.
 LAYOUT = [("repeat", 7, (4, 16)), ("interview", 4, (20, 65))]
@@ -27,21 +34,11 @@ SPOT_RE = re.compile(r"[a-z][a-z0-9-]*")
 SHAPES = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
 
 
-def _is_text(value: object) -> bool:
-    return isinstance(value, str) and bool(value.strip())
-
-
-def _check_length(name: str, text: str, limits: tuple[int, int]) -> list[str]:
-    words = len(WORD_RE.findall(text))
-    low, high = limits
-    return [] if low <= words <= high else [f"{name} has {words} words (expected {low}-{high})"]
-
-
 def _validate_part(part: dict, is_first: bool, limits: tuple[int, int]) -> list[str]:
     lines = part.get("lines")
-    if not isinstance(lines, list) or len(lines) != 1 or not isinstance(lines[0], dict) or not _is_text(lines[0].get("text")):
+    if not isinstance(lines, list) or len(lines) != 1 or not isinstance(lines[0], dict) or not is_text(lines[0].get("text")):
         return ["expected 1 line with a text"]
-    errors = _check_length("the line", lines[0]["text"], limits)
+    errors = check_length("the line", lines[0]["text"], limits)
     voice = lines[0].get("voice")
     if voice not in VOICES or voice == NARRATOR:
         errors.append(f"unknown voice {voice!r}, or the voice of the narrator")
@@ -50,9 +47,9 @@ def _validate_part(part: dict, is_first: bool, limits: tuple[int, int]) -> list[
         errors.append("write digits and symbols as words, because the speech model misreads them")
     if not is_first:
         return errors + (["only the first part has a setting"] if setting else [])
-    if not _is_text(setting):
+    if not is_text(setting):
         return [*errors, "missing setting"]
-    return errors + _check_length("the setting", setting, INTRODUCTION_WORDS)
+    return errors + check_length("the setting", setting, INTRODUCTION_WORDS)
 
 
 def _validate_spots(part: dict) -> list[str]:
@@ -114,14 +111,10 @@ def _validate_module(module: dict, kind: str, count: int, limits: tuple[int, int
 
 def validate_exam(data: dict, filename_stem: str) -> list[str]:
     """Return a list of problems. An empty list means the test is valid."""
-    missing = missing_fields(data, REQUIRED_FIELDS)
+    missing = missing_fields(data, EXAM_FIELDS)
     if missing:
         return missing
-    errors = check_id(data, filename_stem) + check_added(data)
-    if not ID_RE.fullmatch(str(data["id"])):
-        errors.append(f"id must look like speaking_001, got {data['id']!r}")
-    if not _is_text(data["title"]):
-        errors.append("title must be a non-empty text")
+    errors = check_id(data, filename_stem) + check_added(data) + check_exam_name(data, "speaking")
     if data["minutes"] != MINUTES:
         errors.append(f"minutes must be {MINUTES}, got {data['minutes']!r}")
     modules = data["modules"]

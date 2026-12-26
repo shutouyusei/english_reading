@@ -8,11 +8,17 @@ from __future__ import annotations
 import re
 import sys
 
-from extract_hard_words import WORD_RE
-from validation import check_added, check_id, missing_fields, run
+from validation import (
+    EXAM_FIELDS,
+    check_added,
+    check_exam_name,
+    check_id,
+    check_length,
+    is_text,
+    missing_fields,
+    run,
+)
 
-REQUIRED_FIELDS = ["id", "title", "minutes", "added", "modules"]
-ID_RE = re.compile(r"writing_\d{3}")
 # The tasks in order: type, number of parts, minutes.
 LAYOUT = [("sentence", 10, 6), ("email", 1, 7), ("discussion", 1, 10)]
 PART_FIELDS = {
@@ -30,21 +36,11 @@ PROFESSOR_WORDS = (50, 110)
 STUDENT_WORDS = (35, 70)
 
 
-def _is_text(value: object) -> bool:
-    return isinstance(value, str) and bool(value.strip())
-
-
-def _check_length(name: str, text: str, limits: tuple[int, int]) -> list[str]:
-    words = len(WORD_RE.findall(text))
-    low, high = limits
-    return [] if low <= words <= high else [f"{name} has {words} words (expected {low}-{high})"]
-
-
 def _validate_sentence(part: dict) -> list[str]:
-    if not _is_text(part["prompt"]) or not _is_text(part["reply"]):
+    if not is_text(part["prompt"]) or not is_text(part["reply"]):
         return ["prompt and reply must be non-empty texts"]
     extra = part["extra"]
-    if not isinstance(extra, list) or len(extra) > MAX_EXTRA or not all(map(_is_text, extra)):
+    if not isinstance(extra, list) or len(extra) > MAX_EXTRA or not all(map(is_text, extra)):
         return [f"extra must be a list of at most {MAX_EXTRA} word"]
     errors: list[str] = []
     slots = SLOT_RE.findall(part["reply"])
@@ -71,12 +67,12 @@ def _validate_email(part: dict) -> list[str]:
     errors = [
         f"{name} must be a non-empty text"
         for name in ("situation", "instruction", "to", "subject")
-        if not _is_text(part[name])
+        if not is_text(part[name])
     ]
     points = part["points"]
-    if not isinstance(points, list) or len(points) != POINT_COUNT or not all(map(_is_text, points)):
+    if not isinstance(points, list) or len(points) != POINT_COUNT or not all(map(is_text, points)):
         errors.append(f"points must be {POINT_COUNT} non-empty texts")
-    return errors or _check_length("situation", part["situation"], SITUATION_WORDS)
+    return errors or check_length("situation", part["situation"], SITUATION_WORDS)
 
 
 def _validate_discussion(part: dict) -> list[str]:
@@ -84,14 +80,14 @@ def _validate_discussion(part: dict) -> list[str]:
     if not isinstance(students, list) or len(students) != STUDENT_COUNT:
         return [f"expected {STUDENT_COUNT} students"]
     posts = [part["professor"], *students]
-    if not all(isinstance(post, dict) and _is_text(post.get("name")) and _is_text(post.get("text")) for post in posts):
+    if not all(isinstance(post, dict) and is_text(post.get("name")) and is_text(post.get("text")) for post in posts):
         return ["every post needs a name and a text"]
-    errors = [] if _is_text(part["course"]) else ["course must be a non-empty text"]
+    errors = [] if is_text(part["course"]) else ["course must be a non-empty text"]
     if "?" not in part["professor"]["text"]:
         errors.append("the professor must ask a question")
-    errors.extend(_check_length("the professor's post", part["professor"]["text"], PROFESSOR_WORDS))
+    errors.extend(check_length("the professor's post", part["professor"]["text"], PROFESSOR_WORDS))
     for student in students:
-        errors.extend(_check_length(f"the post of {student['name']}", student["text"], STUDENT_WORDS))
+        errors.extend(check_length(f"the post of {student['name']}", student["text"], STUDENT_WORDS))
     return errors
 
 
@@ -114,14 +110,10 @@ def _validate_module(module: dict, kind: str, count: int, minutes: int) -> list[
 
 def validate_exam(data: dict, filename_stem: str) -> list[str]:
     """Return a list of problems. An empty list means the test is valid."""
-    missing = missing_fields(data, REQUIRED_FIELDS)
+    missing = missing_fields(data, EXAM_FIELDS)
     if missing:
         return missing
-    errors = check_id(data, filename_stem) + check_added(data)
-    if not ID_RE.fullmatch(str(data["id"])):
-        errors.append(f"id must look like writing_001, got {data['id']!r}")
-    if not _is_text(data["title"]):
-        errors.append("title must be a non-empty text")
+    errors = check_id(data, filename_stem) + check_added(data) + check_exam_name(data, "writing")
     total = sum(minutes for _, _, minutes in LAYOUT)
     if data["minutes"] != total:
         errors.append(f"minutes must be {total}, got {data['minutes']!r}")

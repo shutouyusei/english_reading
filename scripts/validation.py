@@ -9,9 +9,12 @@ from collections import Counter
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
+from extract_hard_words import WORD_RE
+
 CHOICE_KEYS = {"A", "B", "C", "D"}
 TOPICS = {"Science", "Society", "History", "Arts", "Environment"}
 WORD_COUNT_TOLERANCE = 10
+EXAM_FIELDS = ["id", "title", "minutes", "added", "modules"]
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Double-quoted text: straight "..." or curly “...”. Nesting is not expected.
 # Single quotes are deliberately not matched (see missing_quotes).
@@ -26,6 +29,17 @@ def is_positive_int(value: object) -> bool:
     return type(value) is int and value > 0  # type(), because True is an int as well
 
 
+def is_text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def check_length(name: str, text: str, limits: tuple[int, int]) -> list[str]:
+    """Report a text with too few or too many words."""
+    words = len(WORD_RE.findall(text))
+    low, high = limits
+    return [] if low <= words <= high else [f"{name} has {words} words (expected {low}-{high})"]
+
+
 def check_id(data: dict, filename_stem: str) -> list[str]:
     if data["id"] == filename_stem:
         return []
@@ -36,6 +50,16 @@ def check_added(data: dict) -> list[str]:
     if DATE_RE.match(str(data["added"])):
         return []
     return [f"added must be YYYY-MM-DD, got {data['added']!r}"]
+
+
+def check_exam_name(data: dict, section: str) -> list[str]:
+    """Check the form of the id and the title of a practice test."""
+    errors: list[str] = []
+    if not re.fullmatch(rf"{section}_\d{{3}}", str(data["id"])):
+        errors.append(f"id must look like {section}_001, got {data['id']!r}")
+    if not is_text(data["title"]):
+        errors.append("title must be a non-empty text")
+    return errors
 
 
 def check_answer_spread(questions: Iterable[dict], limit: int) -> list[str]:
