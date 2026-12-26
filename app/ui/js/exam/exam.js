@@ -52,7 +52,7 @@ async function initExam() {
     return;
   }
   if (isSpeaking(examState.exam) && !await loadPicture()) return;
-  document.title = `${examState.exam.title} — TOEFL Study`;
+  document.title = `${examState.exam.title} — Eigo`;
   setModuleName("");
   const begin = params.has("part")
     ? () => startPreview(Number(params.get("module")), Number(params.get("part")))

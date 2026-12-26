@@ -2,9 +2,9 @@
 
 <img src="docs/images/icon.png" width="120" alt="">
 
-# TOEFL Study
+# Eigo
 
-**A full TOEFL iBT practice test, on your own computer.**
+**An unofficial app to practice for the TOEFL iBT® test.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-086a6d)](LICENSE)
 ![macOS | Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-086a6d)
@@ -37,7 +37,7 @@ You need [Rust](https://rustup.rs) and [uv](https://docs.astral.sh/uv/). On macO
 git clone https://github.com/shutouyusei/english_reading.git
 cd english_reading
 uv run scripts/make_audio.py   # makes the voices, once (downloads about 350 MB)
-sh app/install-macos.sh        # adds TOEFL Study to your Applications
+sh app/install-macos.sh        # adds Eigo to your Applications
 ```
 
 Keep the folder: the app runs from it.
@@ -99,8 +99,9 @@ python3 -m unittest discover -s tests/python
 
 ## Good to know
 
-All questions are AI-generated and were not reviewed by an expert. This is unofficial material, not affiliated with
-or endorsed by ETS. TOEFL iBT is a trademark of ETS.
+All questions are AI-generated and were not reviewed by an expert.
+
+TOEFL and TOEFL iBT are registered trademarks of ETS. This product is not endorsed or approved by ETS.
 
 The voices come from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) and are made on your computer.
 

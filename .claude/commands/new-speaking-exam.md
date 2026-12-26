@@ -17,15 +17,15 @@ complete example of the JSON.
 
 ## 2. Write the two tasks
 **Listen and Repeat**: 7 parts of type `repeat`. The first has a `setting`, which the narrator reads:
-"You are learning to ... Listen to your manager and repeat what she says. Repeat only once."
+"This is your first day as ... Your manager says each sentence once. Say it after her."
 - The situation is in academic or campus life, and one person says all seven sentences
 - They get longer, from 4-6 words to 14-16, and more complex: first a single clause, at the end a
   relative clause, a condition or a passive
 - Each one must make sense alone and be remembered after one hearing. No names, numbers or lists of
   more than three things
 
-**Take an Interview**: 4 parts of type `interview`. The first has a `setting`: "You have agreed to ... The
-researcher will ask you some questions."
+**Take an Interview**: 4 parts of type `interview`. The first has a `setting`: who
+asks, what about, and that the learner answers each question aloud.
 - 20 to 65 words each. The interviewer reacts in a word or two ("Great."), gives a thought or two
   sides, and asks. The questions belong to one subject
 - The first asks about the learner's own experience, the second about a preference, the third for an
@@ -50,6 +50,11 @@ not the narrator's. "She" and "he" in the `setting` must fit (`af_`, `bf_` women
 `python3 scripts/validate_speaking_exam.py data/exam/speaking_NNN.json`
 
 Fix the test, not the validator, and run it again until it prints OK.
+
+Then compare the words with the free practice test of ETS, whose text must not be copied:
+`uv run scripts/check_overlap.py speaking_NNN`
+
+Rewrite every line it lists, unless nobody could ask the question in other words.
 
 ## 5. Have someone else read it
 Give the file to a fresh subagent. Ask for every sentence that is unnatural, hard to say or hard to

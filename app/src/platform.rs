@@ -60,8 +60,8 @@ pub fn install_macos_menu() {
 
     // App menu
     let app_menu_item = NSMenuItem::new(mtm);
-    let app_menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str("TOEFL Study"));
-    add_item(&app_menu, "Hide TOEFL Study", sel!(hide:), "h", None);
+    let app_menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str("Eigo"));
+    add_item(&app_menu, "Hide Eigo", sel!(hide:), "h", None);
     add_item(
         &app_menu,
         "Hide Others",
@@ -71,7 +71,7 @@ pub fn install_macos_menu() {
     );
     add_item(&app_menu, "Show All", sel!(unhideAllApplications:), "", None);
     app_menu.addItem(&NSMenuItem::separatorItem(mtm));
-    add_item(&app_menu, "Quit TOEFL Study", sel!(terminate:), "q", None);
+    add_item(&app_menu, "Quit Eigo", sel!(terminate:), "q", None);
     app_menu_item.setSubmenu(Some(&app_menu));
     main_menu.addItem(&app_menu_item);
 
