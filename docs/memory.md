@@ -5,7 +5,6 @@ Read this at the start of a session. Update it on major decisions.
 ## Current state (2026-12-26)
 
 - Desktop app only. No public site, no Anki, no AI calls inside the app
-  (design: `superpowers/specs/2026-12-25-app-only-design.md`)
 - The home page has only full practice tests: the four sections with the same number, one after the other,
   each saved on its own with the same `run` (`superpowers/specs/2026-12-26-full-test-design.md`). `reading_002`
   waits for the other three. Folded up below: every question format on its own, for development
@@ -13,8 +12,9 @@ Read this at the start of a session. Update it on major decisions.
   (design and stages: `superpowers/specs/2026-12-25-reading-exam-design.md`, `2026-12-25-reading-module-2-design.md`,
   `2026-12-25-listening-exam-design.md`, `2026-12-25-writing-exam-design.md` and
   `2026-12-25-speaking-exam-design.md`)
-- The earlier screens (long reading passages, listening, writing) still work but nothing links
-  to them. The old dashboard is in git at `d67a287`
+- The practice test is the only feature. The earlier screens (long reading passages with word notes and
+  summary training, listening, writing), their problems and commands, and all documents from before the
+  practice test were removed on 2026-12-26. The last commit with them is `f7b44c3`
 
 ## Decisions
 
@@ -22,8 +22,7 @@ Read this at the start of a session. Update it on major decisions.
   prompts, settings screen) is in git at `bd96489`
 - **One Rust program.** `app-shell/` and `core/` were merged into `app/`. The binary keeps the
   name `app_shell`, because macOS stores the settings of the screens under that name
-- **The 2026 TOEFL iBT is the target.** The 450-500 word passages in `data/reading/` are longer
-  than anything in it (about 200 words)
+- **The 2026 TOEFL iBT is the target.** Its longest text has about 200 words
 - **The practice test copies the layout of the real one**: buttons at the top right, time below
   them, one task in the whole window. Sources are in the design document
 - **The home page is the list of full practice tests**, simple and in the colours of the test
@@ -44,10 +43,11 @@ Read this at the start of a session. Update it on major decisions.
   `exams.jsonl`). The learner wants Claude Code to score them later, and to leave the connection to an
   AI open until then. The ETS scoring guides are linked in the design document
 - **No worktrees**: work on a branch in the main checkout
-- **Records are append-only** and their format must stay readable. `essays.jsonl` and
-  `summaries.jsonl` still hold grade and analysis rows from the time the app had AI
-- Everything new in the repository is written in English. Design documents from before
-  2026-12-25 contain Japanese and stay as they are
+- **Records are append-only** and their format must stay readable. The data directory of the learner
+  still holds files of the removed screens (`attempts.jsonl`, `essays.jsonl`, `summaries.jsonl`, `listening.jsonl`,
+  `audio/`). The app no longer reads them. Never delete them
+- Everything in the repository is written in English
+- **Design documents stay, plans do not**: a plan is deleted when its work is merged
 
 ## Next
 
@@ -64,9 +64,6 @@ Read this at the start of a session. Update it on major decisions.
 - Set the position of an `<audio>` only after `loadedmetadata`. Set earlier, the clip starts at 0
 - `app/ui/js/shared/native-ipc-shim.js` must not replace `window.webkit`: on macOS that breaks
   wry's own channel and recurses forever
-- Documents under `docs/superpowers/` from before 2026-12-25 use the old paths
-  (`docs/data/` is now `data/`, `docs/js/` is now `app/ui/js/`, `app-shell/` and `core/` are
-  now `app/`)
 - The binary and `app/ui/` must match, so rebuild after pulling (`sh app/build.sh`)
 - On macOS 26 another process can put the arrow back on each mouse move, while WebKit sets the
   hand only once. `app/src/cursor.rs` sets the wanted cursor again after each move. Which process

@@ -1,8 +1,7 @@
 # TOEFL Study App
 
-A desktop app for macOS and Linux to practise for the TOEFL. Problems and your records stay
-on your computer. The only thing that needs the internet is the link from a word to the
-Cambridge Dictionary.
+A desktop app for macOS and Linux to take practice tests in the style of the 2026 TOEFL iBT. The
+tests and your records stay on your computer, and the app does not need the internet.
 
 > ⚠️ All passages, questions and explanations are AI-generated and not reviewed by an
 > expert. Unofficial material, not affiliated with ETS or TOEFL.
@@ -13,7 +12,7 @@ The home page has full practice tests: the four sections one after the other, ab
 section is saved when it ends, so you can stop between two sections and continue another day.
 
 - **Reading**: two 20-question modules in the layout of the 2026 TOEFL iBT, with 12
-  minutes each. The result shows the score for each task type
+  minutes each
 - **Listening**: two modules, 34 questions. Each recording is played once, and each
   question has its own time
 - **Writing**: ten sentences to put in order, an email and a post in a class discussion,
@@ -22,9 +21,6 @@ section is saved when it ends, so you can stop between two sections and continue
   minutes. Your answers are recorded and saved, but not scored. You can listen to them at the end
 - **Question formats** (folded up at the bottom): every format on its own, without a time limit and without saving. This
   is for looking at a format while it is being developed
-
-The screens of earlier versions (long reading passages with word notes and a summary mode,
-listening, writing) are still in `app/ui/`, but the home page no longer links to them.
 
 ## Run
 
@@ -60,17 +56,16 @@ this was only tried on macOS.
 
 | Folder | Contents |
 |---|---|
-| `app/ui/` | Every screen: HTML, CSS and plain JavaScript, with no build step. `js/` has one folder per section, and `js/shared/` for the rest |
+| `app/ui/` | Every screen: HTML, CSS and plain JavaScript, with no build step. In `js/`: `home/`, `exam/` (the test) and `shared/` |
 | `app/src/` | Rust: the window, the requests from the screens, reading files safely and appending records |
-| `data/` | The problems, one JSON file each, plus an `index.json` per section. `data/audio/` is made on your computer |
-| `scripts/` | Python: check a problem file, rebuild `index.json`, make and check audio |
+| `data/` | `exam/`: the tests, one JSON file per section, and the list `index.json`. `audio/` is made on your computer |
+| `scripts/` | Python: check a test, rebuild `index.json`, make and check audio |
 | `tests/` | JavaScript and Python tests. Rust tests are next to the code |
-| `docs/` | Project notes (`memory.md`) and past design documents |
+| `docs/` | Project notes (`memory.md`) and the design documents of the test |
 
-## Add problems
+## Add tests
 
 Run `/new-exam` (reading), `/new-listening-exam`, `/new-writing-exam` or `/new-speaking-exam` in Claude Code to write and check a new practice test.
-For the earlier screens, run `/new-passage`, `/new-listening` or `/new-writing`.
 Sections with the same number make one full test. It appears on the home page when all four are there.
 The app picks up new files without a rebuild.
 
@@ -84,5 +79,4 @@ node --test "tests/js/**/*.test.js"            # screens
 
 ## Licence
 
-[MIT](LICENSE). The common-words list in `scripts/common_words.txt` comes from
-[google-10000-english](https://github.com/first20hours/google-10000-english).
+[MIT](LICENSE).
