@@ -91,7 +91,7 @@ Compare the answers with the key. Rewrite each question it missed or doubted unl
 clearly settles it, then repeat step 3. After larger changes, repeat this step with a new subagent.
 
 ## 5. Update the index and look at it
-`python3 scripts/update_index.py exam`
+`python3 scripts/update_index.py`
 
 The home page shows a test only when all four sections with the same number are in `data/exam/`. Tell the
 user which of them are still missing.

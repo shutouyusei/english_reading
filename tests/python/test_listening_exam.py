@@ -2,7 +2,6 @@
 import copy
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from make_audio import NARRATOR, clip_file, clip_sources
-from update_index import SKILLS, load_items
 from validate_listening_exam import validate_exam
 
 WOMAN, MAN = "af_heart", "bm_george"
@@ -94,15 +92,6 @@ class AudioTest(unittest.TestCase):
             changed["lines"][0][name] = value
             self.assertNotEqual(clip_file("1-9", changed), clip_file("1-9", source))
         self.assertEqual(clip_file("1-9", copy.deepcopy(source)), clip_file("1-9", source))
-
-
-class IndexTest(unittest.TestCase):
-    def test_the_exam_index_lists_both_sections(self):
-        with tempfile.TemporaryDirectory() as folder:
-            for name in ("reading_001", "listening_001", "notes_001"):
-                (Path(folder) / f"{name}.json").write_text(json.dumps({"id": name}), encoding="utf-8")
-            items = load_items(Path(folder), SKILLS["exam"])
-        self.assertEqual({item["id"] for item in items}, {"reading_001", "listening_001"})
 
 
 class DataTest(unittest.TestCase):

@@ -28,7 +28,6 @@ fn main() -> wry::Result<()> {
     let home = home_dir();
     let data_dir = platform::default_data_dir(&home);
     std::fs::create_dir_all(&data_dir).ok();
-    std::fs::create_dir_all(data_dir.join("audio")).ok();
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let window = WindowBuilder::new()
@@ -67,8 +66,7 @@ fn main() -> wry::Result<()> {
             PermissionKind::Microphone => PermissionResponse::Allow,
             _ => PermissionResponse::Default,
         })
-        .with_custom_protocol("app".into(), serve_files(repo_root))
-        .with_custom_protocol("audio".into(), serve_files(data_dir.join("audio")));
+        .with_custom_protocol("app".into(), serve_files(repo_root));
 
     // Linux: tao's window is GTK, so the WebView is also put in the same window as a
     // GTK widget. `build(&window)` takes the X11 child-window path, which assumes you

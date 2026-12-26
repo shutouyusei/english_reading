@@ -9,9 +9,7 @@ pub fn resolve_repo_root(env: &HashMap<String, String>, current_dir: &Path) -> P
     }
 }
 
-/// The default data directory for each OS. The Windows branch is not built or verified
-/// in this development environment
-/// (see docs/superpowers/specs/2026-09-03-cross-platform-shell-design.md).
+/// The default data directory for each OS. The Windows branch was never built or tried.
 #[cfg(target_os = "macos")]
 pub fn default_data_dir(home: &Path) -> PathBuf {
     home.join("Documents/TOEFLReading")

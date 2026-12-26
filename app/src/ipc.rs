@@ -1,19 +1,14 @@
 //! The requests from the screens: reads a message, runs it, and builds the reply script.
 
 use crate::recordings::handle_recordings;
-use crate::records::{handle_records, JsonLinesFile, RecordLog, ESSAYS, EXAMS, LISTENING, READING, SUMMARIES};
+use crate::records::{handle_records, JsonLinesFile, EXAMS_FILE};
 use serde_json::{Map, Value};
 use std::path::Path;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Handler {
-    Store,
-    Listening,
     Exams,
-    Essays,
     Recordings,
-    Speech,
-    Summaries,
 }
 
 #[derive(Debug, PartialEq)]
@@ -50,13 +45,8 @@ pub fn parse_ipc_request(raw: &str) -> Result<IpcRequest, IpcParseError> {
     };
 
     let handler = match handler_name.as_str() {
-        "store" => Handler::Store,
-        "listening" => Handler::Listening,
         "exams" => Handler::Exams,
-        "essays" => Handler::Essays,
         "recordings" => Handler::Recordings,
-        "speech" => Handler::Speech,
-        "summarizer" => Handler::Summaries,
         other => return Err(IpcParseError::UnknownHandler(other.to_string())),
     };
 
@@ -93,18 +83,9 @@ pub fn format_parse_failure_script(raw: &str, error: &IpcParseError) -> Option<S
 /// Handlers run synchronously. The caller (main.rs) always calls this from a background
 /// thread, so the UI thread is not blocked.
 pub fn dispatch(request: &IpcRequest, data_dir: &Path) -> String {
-    let records = |spec: &RecordLog| {
-        handle_records(&request.payload, spec, &JsonLinesFile::new(data_dir, spec.file_name))
-    };
     let result = match request.handler {
-        Handler::Store => records(&READING),
-        Handler::Listening => records(&LISTENING),
-        Handler::Exams => records(&EXAMS),
-        Handler::Essays => records(&ESSAYS),
-        Handler::Summaries => records(&SUMMARIES),
+        Handler::Exams => handle_records(&request.payload, &JsonLinesFile::new(data_dir, EXAMS_FILE)),
         Handler::Recordings => handle_recordings(&request.payload, &data_dir.join("recordings")),
-        // Text-to-speech is left for the future.
-        Handler::Speech => Err("This feature is not available yet".to_string()),
     };
 
     match result {
@@ -126,7 +107,7 @@ mod tests {
         assert!(script.starts_with(r#"window.__toeflIpcResolve("7", null, "#), "script={script}");
         assert!(script.contains("dictionary"));
 
-        let without_id = r#"{"handler":"store"}"#;
+        let without_id = r#"{"handler":"exams"}"#;
         let error = parse_ipc_request(without_id).unwrap_err();
         assert_eq!(format_parse_failure_script(without_id, &error), None);
     }
@@ -145,20 +126,14 @@ mod tests {
     }
 
     #[test]
-    fn dispatches_listening_to_its_own_file_separately_from_store() {
+    fn a_saved_attempt_is_loaded_again() {
         let dir = TestDir::new();
-        let save = parse_ipc_request(
-            r#"{"requestId":"1","handler":"listening","action":"saveAttempt","attempt":{"listeningId":"l1"}}"#,
-        )
-        .unwrap();
-        dispatch(&save, dir.path());
+        let run = |raw: &str| dispatch(&parse_ipc_request(raw).unwrap(), dir.path());
+        let load = r#"{"requestId":"2","handler":"exams","action":"loadAll"}"#;
+        assert_eq!(run(load), r#"window.__toeflIpcResolve("2", [], null)"#);
 
-        let store_load = parse_ipc_request(r#"{"requestId":"2","handler":"store","action":"loadAll"}"#).unwrap();
-        assert_eq!(dispatch(&store_load, dir.path()), r#"window.__toeflIpcResolve("2", [], null)"#);
-
-        let listening_load =
-            parse_ipc_request(r#"{"requestId":"3","handler":"listening","action":"loadAll"}"#).unwrap();
-        let script = dispatch(&listening_load, dir.path());
-        assert!(script.contains("l1"));
+        let save = r#"{"requestId":"1","handler":"exams","action":"saveAttempt","attempt":{"examId":"reading_001"}}"#;
+        assert_eq!(run(save), r#"window.__toeflIpcResolve("1", null, null)"#);
+        assert_eq!(run(load), r#"window.__toeflIpcResolve("2", [{"examId":"reading_001"}], null)"#);
     }
 }
